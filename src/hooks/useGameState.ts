@@ -128,11 +128,11 @@ export const useGameState = () => {
 
   const canPlayCard = useCallback((player: Player, card: Card): boolean => {
     if (player.status === 'ghost') {
-      return canGhostPlay(card);
+      return currentRules.enableGhostMode && canGhostPlay(card);
     }
     if (player.status === 'eliminated') return false;
     return true;
-  }, []);
+  }, [currentRules]);
 
   const getValidTargets = useCallback((card: Card): Player[] => {
     if (!gameState) return [];
@@ -186,7 +186,15 @@ export const useGameState = () => {
       const actualDamage = target.beans - newBeans;
 
       const wasGhost = target.status === 'ghost';
-      const newStatus = newBeans === 0 ? (wasGhost ? 'eliminated' : 'ghost') : target.status;
+      let newStatus = target.status;
+      
+      if (newBeans === 0) {
+        if (currentRules.enableGhostMode) {
+          newStatus = wasGhost ? 'eliminated' : 'ghost';
+        } else {
+          newStatus = 'eliminated';
+        }
+      }
       
       newPlayers[targetIndex] = {
         ...newPlayers[targetIndex],
@@ -198,10 +206,16 @@ export const useGameState = () => {
       addFloatingText(`-${actualDamage}`, target.id, '#e74c3c');
       addLog(`${target.name} took ${actualDamage} damage!`);
 
-      if (newBeans === 0 && !wasGhost) {
-        addLog(`${target.name} became a Ghost! 👻`);
-      } else if (wasGhost && newBeans === 0) {
-        addLog(`${target.name} is Double Dead! ☠️`);
+      if (newBeans === 0) {
+        if (currentRules.enableGhostMode) {
+          if (!wasGhost) {
+            addLog(`${target.name} became a Ghost! 👻`);
+          } else {
+            addLog(`${target.name} is Double Dead! ☠️`);
+          }
+        } else {
+          addLog(`${target.name} is eliminated! ☠️`);
+        }
       }
     }
 
@@ -223,7 +237,7 @@ export const useGameState = () => {
     });
 
     setDefensePrompt(null);
-  }, [gameState, addLog, addFloatingText]);
+  }, [gameState, addLog, addFloatingText, currentRules]);
 
   const playDefenseCard = useCallback((defenseCard: Card) => {
     if (!defensePrompt) return;
@@ -316,11 +330,19 @@ export const useGameState = () => {
       const wasTargetGhost = target.status === 'ghost';
       const targetNewBeans = target.beans - stealAmount;
       
+      let targetNewStatus = target.status;
+      if (targetNewBeans === 0) {
+        if (currentRules.enableGhostMode) {
+          targetNewStatus = wasTargetGhost ? 'eliminated' : 'ghost';
+        } else {
+          targetNewStatus = 'eliminated';
+        }
+      }
+      
       newPlayers[targetIndex] = {
         ...newPlayers[targetIndex],
         beans: targetNewBeans,
-        status: targetNewBeans === 0 ? 
-          (wasTargetGhost ? 'eliminated' : 'ghost') : target.status,
+        status: targetNewStatus,
       };
 
       const wasPlayerGhost = newPlayers[playerIndex].status === 'ghost';
@@ -336,14 +358,20 @@ export const useGameState = () => {
       addFloatingText(`+${stealAmount}`, currentPlayer.id, '#27ae60');
       addLog(`${currentPlayer.name} stole ${stealAmount} bean(s) from ${target.name}!`);
 
-      if (wasPlayerGhost && playerNewBeans > 0) {
+      if (wasPlayerGhost && playerNewBeans > 0 && currentRules.enableGhostMode) {
         addLog(`${currentPlayer.name} revived from Ghost! 🎉`);
       }
       
-      if (targetNewBeans === 0 && !wasTargetGhost) {
-        addLog(`${target.name} became a Ghost! 👻`);
-      } else if (wasTargetGhost && targetNewBeans === 0) {
-        addLog(`${target.name} is Double Dead! ☠️`);
+      if (targetNewBeans === 0) {
+        if (currentRules.enableGhostMode) {
+          if (!wasTargetGhost) {
+            addLog(`${target.name} became a Ghost! 👻`);
+          } else {
+            addLog(`${target.name} is Double Dead! ☠️`);
+          }
+        } else {
+          addLog(`${target.name} is eliminated! ☠️`);
+        }
       }
     }
 
@@ -398,6 +426,7 @@ export const useGameState = () => {
     if (card.effect.halfBeansToPot) {
       let totalAdded = 0;
       const beanLosses: { playerId: string; loss: number }[] = [];
+      const newlyEliminated: string[] = [];
       
       newPlayers = newPlayers.map(p => {
         if (p.status === 'eliminated') return p;
@@ -406,10 +435,23 @@ export const useGameState = () => {
         beanLosses.push({ playerId: p.id, loss });
         const newBeans = p.beans - loss;
         const wasGhost = p.status === 'ghost';
+        
+        let newStatus = p.status;
+        if (newBeans === 0) {
+          if (currentRules.enableGhostMode) {
+            newStatus = wasGhost ? 'eliminated' : 'ghost';
+          } else {
+            newStatus = 'eliminated';
+          }
+          if (newStatus === 'eliminated' || newStatus === 'ghost') {
+            newlyEliminated.push(p.id);
+          }
+        }
+        
         return {
           ...p,
           beans: newBeans,
-          status: newBeans === 0 ? (wasGhost ? 'eliminated' : 'ghost') : p.status,
+          status: newStatus,
         };
       });
       newPot += totalAdded;
@@ -439,7 +481,7 @@ export const useGameState = () => {
         addFloatingText(`+${jackpotAmount} JACKPOT!`, currentPlayer.id, '#f1c40f');
         addLog(`${currentPlayer.name} took the JACKPOT! 🎉 (+${jackpotAmount} beans)`);
 
-        if (wasGhost && newBeans > 0) {
+        if (wasGhost && newBeans > 0 && currentRules.enableGhostMode) {
           addLog(`${currentPlayer.name} revived from Ghost! 🎉`);
         }
       } else {
@@ -472,7 +514,7 @@ export const useGameState = () => {
     });
 
     setTargetSelection(null);
-  }, [gameState, addLog, addFloatingText, triggerConfetti, initiateAttack]);
+  }, [gameState, addLog, addFloatingText, triggerConfetti, initiateAttack, currentRules]);
 
   const playCard = useCallback((card: Card, targetId?: string) => {
     if (!gameState || gameState.phase !== 'action') return;

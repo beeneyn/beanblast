@@ -214,7 +214,7 @@ export const Game = () => {
           Final Bean Count: {gameState.winner.beans}
         </p>
         <button
-          onClick={() => initializeGame(gameState.players.length)}
+          onClick={() => initializeGame(gameState.players.length, customRules)}
           style={{
             marginTop: '24px',
             background: 'linear-gradient(145deg, #27ae60, #1e8449)',

@@ -1,13 +1,15 @@
 # Lotta Beans - Battle Royale Card Game
 
 ## Overview
-Lotta Beans is a digital card game where 2-5 players compete to be the last one with beans remaining. The game features a wooden tabletop aesthetic and engaging mechanics including Ghost Mode for eliminated players.
+Lotta Beans is a digital card game where 2-5 players compete to be the last one with beans remaining. The game features a wooden tabletop aesthetic, engaging mechanics including optional Ghost Mode, and a fully customizable rules system.
 
 ## Current State
 - Fully playable single-player vs CPU opponents
 - All card types implemented (Attack, Steal, Healing, Defense, Special)
-- Ghost Mode mechanics working
+- Ghost Mode mechanics (optional toggle)
 - Visual feedback with floating text and confetti effects
+- Rules customization dashboard with localStorage persistence
+- CPU AI targets random opponents
 
 ## Project Architecture
 
@@ -20,7 +22,8 @@ Lotta Beans is a digital card game where 2-5 players compete to be the last one 
 ```
 src/
 ├── components/       # React UI components
-│   ├── Game.tsx          # Main game component
+│   ├── Game.tsx          # Main game component with rules integration
+│   ├── RulesPanel.tsx    # Settings/rules customization overlay
 │   ├── Card.tsx          # Card display component
 │   ├── BeanContainer.tsx # Plate/Pot/Can containers
 │   ├── PlayerArea.tsx    # Player avatar and stats
@@ -31,7 +34,7 @@ src/
 ├── hooks/
 │   └── useGameState.ts   # Game logic and state management
 ├── types/
-│   └── game.ts           # TypeScript type definitions
+│   └── game.ts           # TypeScript type definitions (includes RulesConfig)
 ├── data/
 │   └── cards.ts          # Card database and deck creation
 ├── App.tsx               # Root component
