@@ -1,10 +1,12 @@
 # Lotta Beans - Battle Royale Card Game
 
 ## Overview
-Lotta Beans is a digital card game where 2-5 players compete to be the last one with beans remaining. The game features a wooden tabletop aesthetic, engaging mechanics including optional Ghost Mode, and a fully customizable rules system.
+Lotta Beans is a digital card game where 2-5 players compete to be the last one with beans remaining. The game features a wooden tabletop aesthetic, engaging mechanics including optional Ghost Mode, and a fully customizable rules system. Supports both offline play against CPU opponents and online multiplayer with friends.
 
 ## Current State
-- Fully playable single-player vs CPU opponents
+- Full-stack application with custom email/password authentication
+- Offline mode: Play against CPU opponents
+- Online mode: Create/join games with friends via 6-digit codes
 - All card types implemented (Attack, Steal, Healing, Defense, Special)
 - Ghost Mode mechanics (optional toggle)
 - Visual feedback with floating text and confetti effects
@@ -17,32 +19,51 @@ Lotta Beans is a digital card game where 2-5 players compete to be the last one 
 ## Project Architecture
 
 ### Tech Stack
-- React 18 with TypeScript
-- Vite for bundling
-- CSS-in-JS styling (inline styles)
+- Frontend: React 18 with TypeScript, Vite bundler
+- Backend: Express.js with TypeScript
+- Database: PostgreSQL with Drizzle ORM
+- Real-time: WebSocket for multiplayer sync
+- Authentication: Custom email/password with bcrypt + sessions
+- CSS: Inline styles (CSS-in-JS)
 
 ### Directory Structure
 ```
 src/
-├── components/       # React UI components
-│   ├── Game.tsx          # Main game component with rules integration
-│   ├── RulesPanel.tsx    # Settings/rules customization overlay
-│   ├── Card.tsx          # Card display component
-│   ├── BeanContainer.tsx # Plate/Pot/Can containers
-│   ├── PlayerArea.tsx    # Player avatar and stats
-│   ├── DefensePrompt.tsx # Defense card selection
-│   ├── TargetSelector.tsx # Target player selection
-│   ├── Confetti.tsx      # Victory particle effects
-│   └── GameLog.tsx       # Game event log
+├── components/           # React UI components
+│   ├── Game.tsx              # Main game component
+│   ├── AuthForm.tsx          # Login/Signup form
+│   ├── MainMenu.tsx          # Game mode selection
+│   ├── GameLobby.tsx         # Online game lobby
+│   ├── RulesPanel.tsx        # Rules customization overlay
+│   ├── Card.tsx              # Card display component
+│   ├── BeanContainer.tsx     # Plate/Pot/Can containers
+│   ├── PlayerArea.tsx        # Player avatar and stats
+│   ├── DefensePrompt.tsx     # Defense card selection
+│   ├── TargetSelector.tsx    # Target player selection
+│   ├── Confetti.tsx          # Victory particle effects
+│   └── GameLog.tsx           # Game event log
+├── context/
+│   └── AuthContext.tsx       # Authentication state management
 ├── hooks/
-│   └── useGameState.ts   # Game logic and state management
+│   └── useGameState.ts       # Game logic and state management
 ├── types/
-│   └── game.ts           # TypeScript type definitions (includes RulesConfig)
+│   └── game.ts               # TypeScript type definitions
 ├── data/
-│   └── cards.ts          # Card database and deck creation
-├── App.tsx               # Root component
-├── App.css               # Global styles and animations
-└── index.tsx             # Entry point
+│   └── cards.ts              # Card database and deck creation
+├── App.tsx                   # Root component with routing
+├── App.css                   # Global styles and animations
+└── index.tsx                 # Entry point
+
+server/
+├── index.ts                  # Express server entry point
+├── routes.ts                 # API routes and WebSocket handling
+├── auth.ts                   # Authentication middleware
+├── storage.ts                # Database operations
+├── db.ts                     # Database connection
+└── gameEngine.ts             # Server-side game logic
+
+shared/
+└── schema.ts                 # Drizzle database schema
 ```
 
 ### Key Game Mechanics
@@ -75,15 +96,38 @@ src/
    - Structure ready for adding new card packs
    - Cards can be added via AVAILABLE_EXPANSIONS array
 
+### API Endpoints
+- POST /api/auth/signup - Create new account
+- POST /api/auth/login - Login with email/password
+- POST /api/auth/logout - End session
+- GET /api/auth/user - Get current user
+- POST /api/games - Create new game
+- GET /api/games - List waiting games
+- GET /api/games/:id - Get game details
+- POST /api/games/join - Join game with code
+- POST /api/games/:id/add-cpu - Add CPU player
+- POST /api/games/:id/start - Start the game
+
+### Database Tables
+- users: Player accounts with stats
+- sessions: Session storage for auth
+- games: Game instances with state
+- game_players: Players in each game
+
 ## Recent Changes
+- December 2, 2025: Added custom authentication system
+- December 2, 2025: Added online multiplayer infrastructure
+- December 2, 2025: Created game lobby system
 - December 2, 2025: Initial implementation of complete game
-- Implemented all card effects from README specification
-- Added defense prompt system for blocking attacks
-- Added CPU AI with basic decision making
-- Added visual feedback (floating text, confetti)
 
 ## Running the Project
 ```bash
 npm run dev
 ```
-The game runs on port 5000.
+Frontend runs on port 5000, Backend API on port 3000.
+
+## Database Commands
+```bash
+npm run db:push   # Push schema changes to database
+npm run db:studio # Open Drizzle Studio
+```

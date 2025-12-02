@@ -1,0 +1,411 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
+import { v4 as uuidv4 } from "uuid";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated, hashPassword, verifyPassword } from "./auth";
+import { 
+  initializeServerGame, 
+  addCpuPlayer, 
+  getPublicGameState,
+  type ServerGameState,
+  type RulesConfig,
+  DEFAULT_RULES
+} from "./gameEngine";
+
+const activeGames = new Map<string, ServerGameState>();
+const playerConnections = new Map<string, { ws: WebSocket; gameId: string; userId: string }>();
+
+function generateJoinCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}
+
+function broadcastToGame(gameId: string, message: any, excludeUserId?: string) {
+  playerConnections.forEach((conn) => {
+    if (conn.gameId === gameId && conn.ws.readyState === WebSocket.OPEN) {
+      if (!excludeUserId || conn.userId !== excludeUserId) {
+        conn.ws.send(JSON.stringify(message));
+      }
+    }
+  });
+}
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  setupAuth(app);
+
+  app.post('/api/auth/signup', async (req, res) => {
+    try {
+      const { email, username, password, displayName } = req.body;
+
+      if (!email || !username || !password) {
+        return res.status(400).json({ message: "Email, username, and password are required" });
+      }
+
+      if (password.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      }
+
+      const existingEmail = await storage.getUserByEmail(email);
+      if (existingEmail) {
+        return res.status(400).json({ message: "Email already registered" });
+      }
+
+      const existingUsername = await storage.getUserByUsername(username);
+      if (existingUsername) {
+        return res.status(400).json({ message: "Username already taken" });
+      }
+
+      const passwordHash = await hashPassword(password);
+      const user = await storage.createUser({
+        email,
+        username,
+        passwordHash,
+        displayName: displayName || username,
+      });
+
+      req.session.userId = user.id;
+      
+      res.json({ 
+        user: { 
+          id: user.id, 
+          email: user.email, 
+          username: user.username, 
+          displayName: user.displayName,
+          avatar: user.avatar,
+          gamesPlayed: user.gamesPlayed,
+          gamesWon: user.gamesWon,
+        } 
+      });
+    } catch (error) {
+      console.error("Signup error:", error);
+      res.status(500).json({ message: "Failed to create account" });
+    }
+  });
+
+  app.post('/api/auth/login', async (req, res) => {
+    try {
+      const { email, password } = req.body;
+
+      if (!email || !password) {
+        return res.status(400).json({ message: "Email and password are required" });
+      }
+
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+
+      const validPassword = await verifyPassword(password, user.passwordHash);
+      if (!validPassword) {
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+
+      req.session.userId = user.id;
+      
+      res.json({ 
+        user: { 
+          id: user.id, 
+          email: user.email, 
+          username: user.username, 
+          displayName: user.displayName,
+          avatar: user.avatar,
+          gamesPlayed: user.gamesPlayed,
+          gamesWon: user.gamesWon,
+        } 
+      });
+    } catch (error) {
+      console.error("Login error:", error);
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
+
+  app.post('/api/auth/logout', (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ message: "Logout failed" });
+      }
+      res.json({ message: "Logged out" });
+    });
+  });
+
+  app.get('/api/auth/user', isAuthenticated, async (req, res) => {
+    try {
+      const user = await storage.getUser(req.session.userId!);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json({ 
+        id: user.id, 
+        email: user.email, 
+        username: user.username, 
+        displayName: user.displayName,
+        avatar: user.avatar,
+        gamesPlayed: user.gamesPlayed,
+        gamesWon: user.gamesWon,
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  app.post('/api/games', isAuthenticated, async (req, res) => {
+    try {
+      const { maxPlayers = 4, rules } = req.body;
+      const userId = req.session.userId!;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const joinCode = generateJoinCode();
+      const gameRules: RulesConfig = rules ? { ...DEFAULT_RULES, ...rules } : DEFAULT_RULES;
+
+      const game = await storage.createGame({
+        hostUserId: userId,
+        maxPlayers,
+        joinCode,
+        rulesJson: gameRules,
+        status: "waiting",
+      });
+
+      await storage.addGamePlayer({
+        gameId: game.id,
+        userId,
+        seatIndex: 0,
+        isCpu: false,
+        isHost: true,
+        playerName: user.displayName || user.username,
+        avatar: user.avatar,
+      });
+
+      res.json({ game: { ...game, players: [{ userId, name: user.displayName || user.username, isHost: true }] } });
+    } catch (error) {
+      console.error("Create game error:", error);
+      res.status(500).json({ message: "Failed to create game" });
+    }
+  });
+
+  app.get('/api/games', async (req, res) => {
+    try {
+      const games = await storage.getWaitingGames();
+      res.json({ games });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch games" });
+    }
+  });
+
+  app.get('/api/games/:id', async (req, res) => {
+    try {
+      const game = await storage.getGame(req.params.id);
+      if (!game) {
+        return res.status(404).json({ message: "Game not found" });
+      }
+      const players = await storage.getGamePlayers(game.id);
+      res.json({ game: { ...game, players } });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch game" });
+    }
+  });
+
+  app.post('/api/games/join', isAuthenticated, async (req, res) => {
+    try {
+      const { joinCode } = req.body;
+      const userId = req.session.userId!;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const game = await storage.getGameByJoinCode(joinCode);
+      if (!game) {
+        return res.status(404).json({ message: "Game not found" });
+      }
+
+      if (game.status !== "waiting") {
+        return res.status(400).json({ message: "Game already started" });
+      }
+
+      const players = await storage.getGamePlayers(game.id);
+      if (players.length >= game.maxPlayers) {
+        return res.status(400).json({ message: "Game is full" });
+      }
+
+      const alreadyJoined = players.some(p => p.userId === userId);
+      if (alreadyJoined) {
+        return res.status(400).json({ message: "Already in this game" });
+      }
+
+      await storage.addGamePlayer({
+        gameId: game.id,
+        userId,
+        seatIndex: players.length,
+        isCpu: false,
+        isHost: false,
+        playerName: user.displayName || user.username,
+        avatar: user.avatar,
+      });
+
+      await storage.updateGame(game.id, { currentPlayers: players.length + 1 });
+
+      broadcastToGame(game.id, { 
+        type: 'player_joined', 
+        player: { userId, name: user.displayName || user.username } 
+      });
+
+      const updatedPlayers = await storage.getGamePlayers(game.id);
+      res.json({ game: { ...game, players: updatedPlayers } });
+    } catch (error) {
+      console.error("Join game error:", error);
+      res.status(500).json({ message: "Failed to join game" });
+    }
+  });
+
+  app.post('/api/games/:id/add-cpu', isAuthenticated, async (req, res) => {
+    try {
+      const game = await storage.getGame(req.params.id);
+      if (!game) {
+        return res.status(404).json({ message: "Game not found" });
+      }
+
+      if (game.hostUserId !== req.session.userId) {
+        return res.status(403).json({ message: "Only host can add CPU players" });
+      }
+
+      const players = await storage.getGamePlayers(game.id);
+      if (players.length >= game.maxPlayers) {
+        return res.status(400).json({ message: "Game is full" });
+      }
+
+      const cpuNames = ['Bean Bot', 'Roast Master', 'Can Crusher', 'Spoon Slinger', 'Pot Grabber'];
+      const cpuAvatars = ['🤖', '🔥', '🥫', '🥄', '💰'];
+      const cpuIndex = players.filter(p => p.isCpu).length;
+
+      await storage.addGamePlayer({
+        gameId: game.id,
+        seatIndex: players.length,
+        isCpu: true,
+        isHost: false,
+        playerName: cpuNames[cpuIndex % cpuNames.length],
+        avatar: cpuAvatars[cpuIndex % cpuAvatars.length],
+      });
+
+      await storage.updateGame(game.id, { currentPlayers: players.length + 1 });
+
+      broadcastToGame(game.id, { type: 'player_joined', player: { name: cpuNames[cpuIndex % cpuNames.length], isCpu: true } });
+
+      const updatedPlayers = await storage.getGamePlayers(game.id);
+      res.json({ game: { ...game, players: updatedPlayers } });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to add CPU" });
+    }
+  });
+
+  app.post('/api/games/:id/start', isAuthenticated, async (req, res) => {
+    try {
+      const game = await storage.getGame(req.params.id);
+      if (!game) {
+        return res.status(404).json({ message: "Game not found" });
+      }
+
+      if (game.hostUserId !== req.session.userId) {
+        return res.status(403).json({ message: "Only host can start the game" });
+      }
+
+      const players = await storage.getGamePlayers(game.id);
+      if (players.length < 2) {
+        return res.status(400).json({ message: "Need at least 2 players" });
+      }
+
+      const rules = (game.rulesJson as RulesConfig) || DEFAULT_RULES;
+      const playerInfos = players.map(p => ({
+        name: p.playerName,
+        userId: p.userId || undefined,
+        isCpu: p.isCpu,
+        avatar: p.avatar || undefined,
+      }));
+
+      const gameState = initializeServerGame(game.id, playerInfos, rules);
+      activeGames.set(game.id, gameState);
+
+      await storage.updateGame(game.id, { 
+        status: "active", 
+        startedAt: new Date(),
+        gameStateJson: gameState,
+      });
+
+      broadcastToGame(game.id, { type: 'game_started', gameState: getPublicGameState(gameState) });
+
+      res.json({ gameState: getPublicGameState(gameState) });
+    } catch (error) {
+      console.error("Start game error:", error);
+      res.status(500).json({ message: "Failed to start game" });
+    }
+  });
+
+  const httpServer = createServer(app);
+
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+
+  wss.on('connection', (ws, req) => {
+    let userId: string | null = null;
+    let gameId: string | null = null;
+    const connectionId = uuidv4();
+
+    ws.on('message', async (message) => {
+      try {
+        const data = JSON.parse(message.toString());
+
+        switch (data.type) {
+          case 'authenticate':
+            userId = data.userId;
+            gameId = data.gameId;
+            if (userId && gameId) {
+              playerConnections.set(connectionId, { ws, gameId, userId });
+              
+              const gameState = activeGames.get(gameId);
+              if (gameState) {
+                ws.send(JSON.stringify({ 
+                  type: 'game_state', 
+                  gameState: getPublicGameState(gameState, userId) 
+                }));
+              }
+            }
+            break;
+
+          case 'game_action':
+            if (!gameId || !userId) break;
+            const state = activeGames.get(gameId);
+            if (!state) break;
+
+            ws.send(JSON.stringify({ 
+              type: 'action_received', 
+              action: data.action 
+            }));
+            break;
+
+          case 'ping':
+            ws.send(JSON.stringify({ type: 'pong' }));
+            break;
+        }
+      } catch (error) {
+        console.error("WebSocket message error:", error);
+      }
+    });
+
+    ws.on('close', () => {
+      playerConnections.delete(connectionId);
+      if (gameId) {
+        broadcastToGame(gameId, { type: 'player_disconnected', playerId: userId }, userId);
+      }
+    });
+  });
+
+  return httpServer;
+}

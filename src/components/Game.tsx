@@ -40,7 +40,13 @@ const saveRules = (rules: RulesConfig) => {
   }
 };
 
-export const Game = () => {
+interface GameProps {
+  initialGameState?: any;
+  isOnline?: boolean;
+  onExit?: () => void;
+}
+
+export const Game = ({ initialGameState, isOnline = false, onExit }: GameProps) => {
   const {
     gameState,
     floatingTexts,

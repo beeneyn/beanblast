@@ -1,6 +1,134 @@
+import { useState } from 'react';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthForm } from './components/AuthForm';
+import { MainMenu } from './components/MainMenu';
+import { GameLobby } from './components/GameLobby';
 import { Game } from './components/Game';
 import './App.css';
 
+type AppState = 
+  | { screen: 'auth' }
+  | { screen: 'menu' }
+  | { screen: 'lobby'; gameId: string }
+  | { screen: 'game'; gameState?: any; isOnline: boolean }
+  | { screen: 'offline' };
+
+function AppContent() {
+  const { user, loading } = useAuth();
+  const [state, setState] = useState<AppState>({ screen: 'auth' });
+  const [error, setError] = useState('');
+
+  if (loading) {
+    return (
+      <div style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'linear-gradient(135deg, #2d5a27 0%, #1a3518 100%)',
+        color: '#f4e4bc',
+        fontSize: '24px',
+      }}>
+        Loading...
+      </div>
+    );
+  }
+
+  if (state.screen === 'auth' && !user) {
+    return (
+      <AuthForm 
+        onPlayOffline={() => setState({ screen: 'offline' })}
+      />
+    );
+  }
+
+  if (state.screen === 'auth' && user) {
+    setState({ screen: 'menu' });
+    return null;
+  }
+
+  if (state.screen === 'menu') {
+    return (
+      <MainMenu
+        onPlayOffline={() => setState({ screen: 'offline' })}
+        onCreateGame={async () => {
+          try {
+            const response = await fetch('/api/games', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ maxPlayers: 4 }),
+              credentials: 'include',
+            });
+            if (response.ok) {
+              const data = await response.json();
+              setState({ screen: 'lobby', gameId: data.game.id });
+            } else {
+              const data = await response.json();
+              setError(data.message || 'Failed to create game');
+            }
+          } catch (e) {
+            setError('Failed to create game');
+          }
+        }}
+        onJoinGame={async (code) => {
+          try {
+            const response = await fetch('/api/games/join', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ joinCode: code }),
+              credentials: 'include',
+            });
+            if (response.ok) {
+              const data = await response.json();
+              setState({ screen: 'lobby', gameId: data.game.id });
+            } else {
+              const data = await response.json();
+              setError(data.message || 'Failed to join game');
+            }
+          } catch (e) {
+            setError('Failed to join game');
+          }
+        }}
+      />
+    );
+  }
+
+  if (state.screen === 'lobby') {
+    return (
+      <GameLobby
+        gameId={state.gameId}
+        onStart={(gameState) => setState({ screen: 'game', gameState, isOnline: true })}
+        onLeave={() => setState({ screen: 'menu' })}
+      />
+    );
+  }
+
+  if (state.screen === 'game' && state.isOnline) {
+    return (
+      <Game 
+        initialGameState={state.gameState}
+        isOnline={true}
+        onExit={() => setState({ screen: 'menu' })}
+      />
+    );
+  }
+
+  if (state.screen === 'offline') {
+    return (
+      <Game 
+        isOnline={false}
+        onExit={() => setState(user ? { screen: 'menu' } : { screen: 'auth' })}
+      />
+    );
+  }
+
+  return null;
+}
+
 export default function App() {
-  return <Game />;
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  );
 }
