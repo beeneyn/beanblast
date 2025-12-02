@@ -8,7 +8,7 @@ import { Confetti } from './Confetti';
 import { TargetSelector } from './TargetSelector';
 import { DefensePrompt } from './DefensePrompt';
 import { RulesPanel } from './RulesPanel';
-import { RulesConfig, DEFAULT_RULES } from '../types/game';
+import { RulesConfig, DEFAULT_RULES, GAME_MODE_PRESETS } from '../types/game';
 
 const STORAGE_KEY = 'lottaBeans_customRules';
 
@@ -16,12 +16,20 @@ const loadSavedRules = (): RulesConfig => {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
-      return { ...DEFAULT_RULES, ...JSON.parse(saved) };
+      const parsed = JSON.parse(saved);
+      const merged = { ...DEFAULT_RULES, ...parsed };
+      if (!merged.gameMode) {
+        merged.gameMode = 'normal';
+      }
+      if (!merged.enabledExpansions) {
+        merged.enabledExpansions = [];
+      }
+      return merged;
     }
   } catch (e) {
     console.error('Failed to load saved rules:', e);
   }
-  return DEFAULT_RULES;
+  return { ...DEFAULT_RULES };
 };
 
 const saveRules = (rules: RulesConfig) => {
@@ -112,18 +120,50 @@ export const Game = () => {
           Battle Royale Card Game
         </p>
 
-        <div style={{
-          marginTop: '8px',
-          padding: '12px 20px',
-          background: 'rgba(241, 196, 15, 0.1)',
-          borderRadius: '8px',
-          border: '1px solid rgba(241, 196, 15, 0.3)',
-        }}>
-          <div style={{ color: '#f1c40f', fontSize: '12px', textAlign: 'center' }}>
-            {customRules.startingBeans} beans | {customRules.startingHandSize} cards | {customRules.actionsPerTurn} actions | 
-            {customRules.enableGhostMode ? ' Ghosts ON' : ' Ghosts OFF'}
-          </div>
-        </div>
+        {(() => {
+          const modeIcons: Record<string, string> = {
+            normal: '🎮',
+            hardcore: '💀',
+            shields_out: '⚔️',
+            custom: '🔧',
+          };
+          const modeColors: Record<string, string> = {
+            normal: '#27ae60',
+            hardcore: '#e74c3c',
+            shields_out: '#e67e22',
+            custom: '#9b59b6',
+          };
+          const currentMode = customRules.gameMode;
+          const modeColor = modeColors[currentMode];
+          
+          return (
+            <div style={{
+              marginTop: '8px',
+              padding: '16px 24px',
+              background: `rgba(${currentMode === 'normal' ? '39, 174, 96' : currentMode === 'hardcore' ? '231, 76, 60' : currentMode === 'shields_out' ? '230, 126, 34' : '155, 89, 182'}, 0.15)`,
+              borderRadius: '12px',
+              border: `2px solid ${modeColor}`,
+              textAlign: 'center',
+            }}>
+              <div style={{ 
+                color: modeColor, 
+                fontSize: '18px', 
+                fontWeight: 'bold',
+                marginBottom: '8px',
+              }}>
+                {modeIcons[currentMode]} {GAME_MODE_PRESETS[currentMode].name}
+              </div>
+              <div style={{ color: '#d4a574', fontSize: '11px', marginBottom: '6px' }}>
+                {GAME_MODE_PRESETS[currentMode].description}
+              </div>
+              <div style={{ color: '#f1c40f', fontSize: '11px' }}>
+                {customRules.startingBeans} beans | {customRules.startingHandSize} cards | {customRules.actionsPerTurn} actions | 
+                {customRules.enableGhostMode ? ' Ghosts ON' : ' Ghosts OFF'} |
+                {' '}{Object.values(customRules.cardCounts).reduce((a, b) => a + b, 0)} cards
+              </div>
+            </div>
+          );
+        })()}
 
         <button
           onClick={() => setShowRulesPanel(true)}
@@ -131,16 +171,23 @@ export const Game = () => {
             background: 'rgba(255, 255, 255, 0.1)',
             border: '2px solid rgba(255, 255, 255, 0.3)',
             borderRadius: '8px',
-            padding: '10px 24px',
+            padding: '12px 28px',
             color: '#f5deb3',
             fontSize: '14px',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
+            transition: 'all 0.2s',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
           }}
         >
-          ⚙️ Customize Rules
+          ⚙️ Change Mode & Rules
         </button>
         
         <div style={{ display: 'flex', gap: '16px', marginTop: '16px' }}>

@@ -1,4 +1,4 @@
-import { RulesConfig, DEFAULT_RULES } from '../types/game';
+import { RulesConfig, DEFAULT_RULES, GameMode, GAME_MODE_PRESETS, BASE_CARD_COUNTS, HEALING_CARDS, DEFENSE_CARDS } from '../types/game';
 
 interface RulesPanelProps {
   rules: RulesConfig;
@@ -18,8 +18,47 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
     });
   };
 
+  const selectMode = (mode: GameMode) => {
+    const preset = GAME_MODE_PRESETS[mode];
+    
+    if (mode === 'custom') {
+      onChange({
+        ...rules,
+        gameMode: 'custom',
+      });
+    } else {
+      onChange({
+        ...DEFAULT_RULES,
+        ...preset.rules,
+        gameMode: mode,
+        startingBeans: rules.startingBeans,
+        startingHandSize: rules.startingHandSize,
+        actionsPerTurn: rules.actionsPerTurn,
+        canStartingBeans: rules.canStartingBeans,
+        potStartingBeans: rules.potStartingBeans,
+      });
+    }
+  };
+
   const resetToDefaults = () => {
     onChange({ ...DEFAULT_RULES });
+  };
+
+  const currentPreset = GAME_MODE_PRESETS[rules.gameMode];
+  const isCustomMode = rules.gameMode === 'custom';
+
+  const modeIcons: Record<GameMode, string> = {
+    normal: '🎮',
+    hardcore: '💀',
+    shields_out: '⚔️',
+    custom: '🔧',
+  };
+
+  const modeColors: Record<GameMode, string> = {
+    normal: '#27ae60',
+    hardcore: '#e74c3c',
+    shields_out: '#e67e22',
+    custom: '#9b59b6',
   };
 
   const cardGroups = {
@@ -44,6 +83,13 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
     'The Big Spoon': '🥄',
   };
 
+  const isCardDisabled = (cardName: string): boolean => {
+    if (isCustomMode) return false;
+    if (rules.gameMode === 'hardcore' && HEALING_CARDS.includes(cardName)) return true;
+    if (rules.gameMode === 'shields_out' && DEFENSE_CARDS.includes(cardName)) return true;
+    return false;
+  };
+
   return (
     <div style={{
       position: 'fixed',
@@ -63,9 +109,9 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
         borderRadius: '20px',
         padding: '24px',
         border: '4px solid #8b5a2b',
-        maxWidth: '600px',
+        maxWidth: '700px',
         width: '100%',
-        maxHeight: '80vh',
+        maxHeight: '85vh',
         overflowY: 'auto',
       }}>
         <div style={{
@@ -75,7 +121,7 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
           marginBottom: '20px',
         }}>
           <h2 style={{ color: '#f5deb3', margin: 0, fontSize: '24px' }}>
-            Customize Rules
+            Game Setup
           </h2>
           <button
             onClick={onClose}
@@ -89,6 +135,64 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
           >
             ✕
           </button>
+        </div>
+
+        <div style={{
+          background: 'rgba(0, 0, 0, 0.3)',
+          borderRadius: '12px',
+          padding: '16px',
+          marginBottom: '16px',
+        }}>
+          <h3 style={{ color: '#f1c40f', margin: '0 0 12px 0', fontSize: '16px' }}>
+            Select Game Mode
+          </h3>
+          
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
+            {(Object.keys(GAME_MODE_PRESETS) as GameMode[]).map(mode => (
+              <button
+                key={mode}
+                onClick={() => selectMode(mode)}
+                style={{
+                  background: rules.gameMode === mode 
+                    ? `linear-gradient(145deg, ${modeColors[mode]}, ${modeColors[mode]}aa)`
+                    : 'rgba(255, 255, 255, 0.1)',
+                  border: rules.gameMode === mode 
+                    ? `3px solid ${modeColors[mode]}`
+                    : '2px solid rgba(255, 255, 255, 0.2)',
+                  borderRadius: '12px',
+                  padding: '12px 8px',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                }}
+              >
+                <div style={{ fontSize: '24px', marginBottom: '4px' }}>
+                  {modeIcons[mode]}
+                </div>
+                <div style={{ 
+                  color: rules.gameMode === mode ? 'white' : '#f5deb3',
+                  fontSize: '11px',
+                  fontWeight: rules.gameMode === mode ? 'bold' : 'normal',
+                }}>
+                  {GAME_MODE_PRESETS[mode].name.replace(' Mode', '')}
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <div style={{
+            marginTop: '12px',
+            padding: '10px',
+            background: `rgba(${rules.gameMode === 'normal' ? '39, 174, 96' : rules.gameMode === 'hardcore' ? '231, 76, 60' : rules.gameMode === 'shields_out' ? '230, 126, 34' : '155, 89, 182'}, 0.2)`,
+            borderRadius: '8px',
+            border: `1px solid ${modeColors[rules.gameMode]}`,
+          }}>
+            <div style={{ color: modeColors[rules.gameMode], fontSize: '14px', fontWeight: 'bold' }}>
+              {currentPreset.name}
+            </div>
+            <div style={{ color: '#d4a574', fontSize: '12px', marginTop: '4px' }}>
+              {currentPreset.description}
+            </div>
+          </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -192,9 +296,27 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
             borderRadius: '12px',
             padding: '16px',
           }}>
-            <h3 style={{ color: '#f1c40f', margin: '0 0 12px 0', fontSize: '16px' }}>
-              Card Counts
-            </h3>
+            <div style={{ 
+              display: 'flex', 
+              justifyContent: 'space-between', 
+              alignItems: 'center',
+              marginBottom: '12px',
+            }}>
+              <h3 style={{ color: '#f1c40f', margin: 0, fontSize: '16px' }}>
+                Deck Customization
+              </h3>
+              {!isCustomMode && (
+                <div style={{ 
+                  color: '#9b59b6', 
+                  fontSize: '11px',
+                  background: 'rgba(155, 89, 182, 0.2)',
+                  padding: '4px 8px',
+                  borderRadius: '4px',
+                }}>
+                  Switch to Custom mode to edit all cards
+                </div>
+              )}
+            </div>
             
             {Object.entries(cardGroups).map(([groupName, cards]) => (
               <div key={groupName} style={{ marginBottom: '12px' }}>
@@ -208,34 +330,64 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
                   {groupName}
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                  {cards.map(cardName => (
-                    <div key={cardName} style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      background: 'rgba(255, 255, 255, 0.1)',
-                      borderRadius: '8px',
-                      padding: '6px 10px',
-                    }}>
-                      <span style={{ fontSize: '16px' }}>{cardEmojis[cardName]}</span>
-                      <span style={{ color: '#f5deb3', fontSize: '12px' }}>{cardName}</span>
-                      <input
-                        type="number"
-                        min="0"
-                        max="10"
-                        value={rules.cardCounts[cardName] ?? DEFAULT_RULES.cardCounts[cardName]}
-                        onChange={(e) => updateCardCount(cardName, parseInt(e.target.value) || 0)}
-                        style={{
-                          ...inputStyle,
-                          width: '50px',
-                          padding: '4px 6px',
-                        }}
-                      />
-                    </div>
-                  ))}
+                  {cards.map(cardName => {
+                    const disabled = isCardDisabled(cardName);
+                    return (
+                      <div key={cardName} style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        background: disabled 
+                          ? 'rgba(231, 76, 60, 0.2)' 
+                          : 'rgba(255, 255, 255, 0.1)',
+                        borderRadius: '8px',
+                        padding: '6px 10px',
+                        opacity: disabled ? 0.6 : 1,
+                        border: disabled ? '1px solid rgba(231, 76, 60, 0.5)' : 'none',
+                      }}>
+                        <span style={{ fontSize: '16px' }}>{cardEmojis[cardName]}</span>
+                        <span style={{ 
+                          color: disabled ? '#e74c3c' : '#f5deb3', 
+                          fontSize: '12px',
+                          textDecoration: disabled ? 'line-through' : 'none',
+                        }}>
+                          {cardName}
+                        </span>
+                        <input
+                          type="number"
+                          min="0"
+                          max="10"
+                          value={rules.cardCounts[cardName] ?? BASE_CARD_COUNTS[cardName]}
+                          onChange={(e) => updateCardCount(cardName, parseInt(e.target.value) || 0)}
+                          disabled={disabled}
+                          style={{
+                            ...inputStyle,
+                            width: '50px',
+                            padding: '4px 6px',
+                            opacity: disabled ? 0.5 : 1,
+                            cursor: disabled ? 'not-allowed' : 'text',
+                          }}
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             ))}
+          </div>
+
+          <div style={{
+            background: 'rgba(0, 0, 0, 0.2)',
+            borderRadius: '12px',
+            padding: '12px 16px',
+            border: '1px dashed rgba(255, 255, 255, 0.2)',
+          }}>
+            <h3 style={{ color: '#7f8c8d', margin: '0 0 8px 0', fontSize: '14px' }}>
+              📦 Expansion Packs
+            </h3>
+            <p style={{ color: '#95a5a6', fontSize: '12px', margin: 0 }}>
+              Expansion packs with new cards coming soon! Stay tuned for new game mechanics and card types.
+            </p>
           </div>
         </div>
 
@@ -279,11 +431,14 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
         <div style={{
           marginTop: '16px',
           padding: '12px',
-          background: 'rgba(241, 196, 15, 0.1)',
+          background: `rgba(${rules.gameMode === 'normal' ? '39, 174, 96' : rules.gameMode === 'hardcore' ? '231, 76, 60' : rules.gameMode === 'shields_out' ? '230, 126, 34' : '155, 89, 182'}, 0.15)`,
           borderRadius: '8px',
-          border: '1px solid rgba(241, 196, 15, 0.3)',
+          border: `1px solid ${modeColors[rules.gameMode]}`,
         }}>
-          <div style={{ color: '#f1c40f', fontSize: '12px', textAlign: 'center' }}>
+          <div style={{ color: modeColors[rules.gameMode], fontSize: '12px', textAlign: 'center', fontWeight: 'bold' }}>
+            {modeIcons[rules.gameMode]} {currentPreset.name}
+          </div>
+          <div style={{ color: '#f1c40f', fontSize: '11px', textAlign: 'center', marginTop: '4px' }}>
             {rules.startingBeans} beans | {rules.startingHandSize} cards | {rules.actionsPerTurn} actions | 
             {rules.enableGhostMode ? ' Ghosts ON' : ' Ghosts OFF'} | 
             {' '}{Object.values(rules.cardCounts).reduce((a, b) => a + b, 0)} cards in deck
