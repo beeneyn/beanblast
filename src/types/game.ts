@@ -1,38 +1,98 @@
 export type CardType = 'attack' | 'steal' | 'healing' | 'defense' | 'special';
 
+export type GameMode = 'normal' | 'hardcore' | 'shields_out' | 'custom';
+
+export interface ExpansionPack {
+  id: string;
+  name: string;
+  description: string;
+  enabled: boolean;
+}
+
 export interface RulesConfig {
+  gameMode: GameMode;
   startingBeans: number;
   startingHandSize: number;
   actionsPerTurn: number;
   canStartingBeans: number;
   potStartingBeans: number;
   enableGhostMode: boolean;
+  enabledExpansions: string[];
   cardCounts: {
     [cardName: string]: number;
   };
 }
 
+export const BASE_CARD_COUNTS: { [cardName: string]: number } = {
+  'Flick!': 6,
+  'Roast': 5,
+  'Musical Fruit': 3,
+  'Bean Burrito': 4,
+  'Fresh Can': 5,
+  'Magic Stalk': 3,
+  'Coffee Bean': 3,
+  'Tin Can': 6,
+  'Kick The Can': 3,
+  'Market Crash': 2,
+  'The Big Spoon': 2,
+};
+
 export const DEFAULT_RULES: RulesConfig = {
+  gameMode: 'normal',
   startingBeans: 10,
   startingHandSize: 5,
   actionsPerTurn: 2,
   canStartingBeans: 50,
   potStartingBeans: 0,
   enableGhostMode: true,
-  cardCounts: {
-    'Flick!': 6,
-    'Roast': 5,
-    'Musical Fruit': 3,
-    'Bean Burrito': 4,
-    'Fresh Can': 5,
-    'Magic Stalk': 3,
-    'Coffee Bean': 3,
-    'Tin Can': 6,
-    'Kick The Can': 3,
-    'Market Crash': 2,
-    'The Big Spoon': 2,
+  enabledExpansions: [],
+  cardCounts: { ...BASE_CARD_COUNTS },
+};
+
+export const GAME_MODE_PRESETS: { [key in GameMode]: { name: string; description: string; rules: Partial<RulesConfig> } } = {
+  normal: {
+    name: 'Normal Mode',
+    description: 'The classic Lotta Beans experience with all cards and mechanics.',
+    rules: {
+      enableGhostMode: true,
+      cardCounts: { ...BASE_CARD_COUNTS },
+    },
+  },
+  hardcore: {
+    name: 'Hardcore Mode',
+    description: 'No healing cards! Fight to survive with what you have.',
+    rules: {
+      enableGhostMode: true,
+      cardCounts: {
+        ...BASE_CARD_COUNTS,
+        'Fresh Can': 0,
+        'Magic Stalk': 0,
+        'Coffee Bean': 0,
+      },
+    },
+  },
+  shields_out: {
+    name: 'Shields Out Mode',
+    description: 'No defense cards! Every attack lands. Pure aggression.',
+    rules: {
+      enableGhostMode: true,
+      cardCounts: {
+        ...BASE_CARD_COUNTS,
+        'Tin Can': 0,
+      },
+    },
+  },
+  custom: {
+    name: 'Custom Rules',
+    description: 'Create your own game with fully customizable rules and deck.',
+    rules: {},
   },
 };
+
+export const AVAILABLE_EXPANSIONS: ExpansionPack[] = [];
+
+export const HEALING_CARDS = ['Fresh Can', 'Magic Stalk', 'Coffee Bean'];
+export const DEFENSE_CARDS = ['Tin Can'];
 
 export interface Card {
   id: string;
