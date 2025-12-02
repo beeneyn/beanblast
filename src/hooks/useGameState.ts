@@ -579,8 +579,7 @@ export const useGameState = () => {
           const validTargets = getValidTargets(cardToPlay);
           
           if (validTargets.length > 0) {
-            const humanTarget = validTargets.find(t => t.isHuman);
-            const target = humanTarget || validTargets[Math.floor(Math.random() * validTargets.length)];
+            const target = validTargets[Math.floor(Math.random() * validTargets.length)];
             setTimeout(() => executeCard(cardToPlay!, target.id), 1000);
           } else if (!cardToPlay.effect.damage && !cardToPlay.effect.steal && !cardToPlay.effect.discardRandom) {
             setTimeout(() => executeCard(cardToPlay!), 1000);
