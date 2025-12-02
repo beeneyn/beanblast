@@ -6,6 +6,7 @@ import { PlayerArea } from './PlayerArea';
 import { GameLog } from './GameLog';
 import { Confetti } from './Confetti';
 import { TargetSelector } from './TargetSelector';
+import { DefensePrompt } from './DefensePrompt';
 
 export const Game = () => {
   const {
@@ -14,6 +15,7 @@ export const Game = () => {
     gameLogs,
     showConfetti,
     targetSelection,
+    defensePrompt,
     initializeGame,
     drawCard,
     playCard,
@@ -22,6 +24,8 @@ export const Game = () => {
     endTurn,
     cpuTurn,
     canPlayCard,
+    playDefenseCard,
+    skipDefense,
   } = useGameState();
 
   useEffect(() => {
@@ -177,6 +181,17 @@ export const Game = () => {
           validTargets={targetSelection.validTargets}
           onSelect={selectTarget}
           onCancel={cancelTargetSelection}
+        />
+      )}
+
+      {defensePrompt && (
+        <DefensePrompt
+          attacker={defensePrompt.attacker}
+          target={defensePrompt.target}
+          attackCard={defensePrompt.attackCard}
+          defenseCards={defensePrompt.defenseCards}
+          onDefend={playDefenseCard}
+          onSkip={skipDefense}
         />
       )}
 

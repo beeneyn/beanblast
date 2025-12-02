@@ -30,6 +30,12 @@ export const useGameState = () => {
   const [gameLogs, setGameLogs] = useState<GameLog[]>([]);
   const [showConfetti, setShowConfetti] = useState(false);
   const [targetSelection, setTargetSelection] = useState<{ card: Card; validTargets: Player[] } | null>(null);
+  const [defensePrompt, setDefensePrompt] = useState<{
+    attacker: Player;
+    target: Player;
+    attackCard: Card;
+    defenseCards: Card[];
+  } | null>(null);
 
   const addFloatingText = useCallback((text: string, playerId: string, color: string) => {
     const id = `float-${Date.now()}-${Math.random()}`;
@@ -78,6 +84,7 @@ export const useGameState = () => {
     });
 
     setGameLogs([]);
+    setDefensePrompt(null);
     addLog('Game started! Each player has 10 beans and 5 cards.');
   }, [addLog]);
 
@@ -144,37 +151,149 @@ export const useGameState = () => {
     return [];
   }, [gameState]);
 
-  const playCard = useCallback((card: Card, targetId?: string) => {
-    if (!gameState || gameState.phase !== 'action') return;
-    if (gameState.actionsRemaining < card.actionCost) return;
+  const resolveAttack = useCallback((
+    attackCard: Card,
+    attacker: Player,
+    target: Player,
+    blocked: boolean,
+    defenseCard: Card | null
+  ) => {
+    if (!gameState) return;
 
-    const currentPlayer = gameState.players[gameState.currentPlayerIndex];
-    if (!canPlayCard(currentPlayer, card)) return;
+    let newPlayers = [...gameState.players];
+    let newPot = gameState.pot;
+    let newDiscardPile = [...gameState.discardPile, attackCard];
 
-    const needsTarget = card.effect.damage || card.effect.steal || card.effect.discardRandom;
-    
-    if (needsTarget && !targetId) {
-      const validTargets = getValidTargets(card);
-      if (validTargets.length === 0) {
-        addLog('No valid targets for this card!');
-        return;
-      }
-      if (validTargets.length === 1) {
-        targetId = validTargets[0].id;
-      } else {
-        setTargetSelection({ card, validTargets });
-        return;
+    const attackerIndex = newPlayers.findIndex(p => p.id === attacker.id);
+    const targetIndex = newPlayers.findIndex(p => p.id === target.id);
+
+    newPlayers[attackerIndex] = {
+      ...newPlayers[attackerIndex],
+      hand: newPlayers[attackerIndex].hand.filter(c => c.id !== attackCard.id),
+    };
+
+    if (blocked && defenseCard) {
+      newPlayers[targetIndex] = {
+        ...newPlayers[targetIndex],
+        hand: newPlayers[targetIndex].hand.filter(c => c.id !== defenseCard.id),
+      };
+      newDiscardPile.push(defenseCard);
+      
+      addFloatingText('BLOCKED!', target.id, '#3498db');
+      addLog(`${target.name} blocked the attack with ${defenseCard.emoji} ${defenseCard.name}!`);
+    } else {
+      const damage = attackCard.effect.damage || 0;
+      const newBeans = Math.max(0, target.beans - damage);
+      const actualDamage = target.beans - newBeans;
+
+      const wasGhost = target.status === 'ghost';
+      const newStatus = newBeans === 0 ? (wasGhost ? 'eliminated' : 'ghost') : target.status;
+      
+      newPlayers[targetIndex] = {
+        ...newPlayers[targetIndex],
+        beans: newBeans,
+        status: newStatus,
+      };
+      newPot += actualDamage;
+
+      addFloatingText(`-${actualDamage}`, target.id, '#e74c3c');
+      addLog(`${target.name} took ${actualDamage} damage!`);
+
+      if (newBeans === 0 && !wasGhost) {
+        addLog(`${target.name} became a Ghost! 👻`);
+      } else if (wasGhost && newBeans === 0) {
+        addLog(`${target.name} is Double Dead! ☠️`);
       }
     }
 
-    executeCard(card, targetId);
-  }, [gameState, canPlayCard, getValidTargets, addLog]);
+    const alivePlayers = newPlayers.filter(p => p.status !== 'eliminated');
+    let winner = null;
+    if (alivePlayers.length === 1) {
+      winner = alivePlayers[0];
+    }
+
+    setGameState({
+      ...gameState,
+      players: newPlayers,
+      pot: newPot,
+      discardPile: newDiscardPile,
+      actionsRemaining: gameState.actionsRemaining - attackCard.actionCost,
+      winner,
+      phase: winner ? 'gameOver' : 'action',
+      pendingAttack: null,
+    });
+
+    setDefensePrompt(null);
+  }, [gameState, addLog, addFloatingText]);
+
+  const playDefenseCard = useCallback((defenseCard: Card) => {
+    if (!defensePrompt) return;
+    resolveAttack(
+      defensePrompt.attackCard,
+      defensePrompt.attacker,
+      defensePrompt.target,
+      true,
+      defenseCard
+    );
+  }, [defensePrompt, resolveAttack]);
+
+  const skipDefense = useCallback(() => {
+    if (!defensePrompt) return;
+    resolveAttack(
+      defensePrompt.attackCard,
+      defensePrompt.attacker,
+      defensePrompt.target,
+      false,
+      null
+    );
+  }, [defensePrompt, resolveAttack]);
+
+  const initiateAttack = useCallback((card: Card, targetId: string) => {
+    if (!gameState) return;
+
+    const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+    const target = gameState.players.find(p => p.id === targetId);
+    if (!target) return;
+
+    addLog(`${currentPlayer.name} played ${card.emoji} ${card.name} on ${target.name}!`);
+
+    const defenseCards = target.hand.filter(c => c.effect.blockAttack);
+
+    if (defenseCards.length > 0) {
+      if (target.isHuman) {
+        setDefensePrompt({
+          attacker: currentPlayer,
+          target,
+          attackCard: card,
+          defenseCards,
+        });
+      } else {
+        const shouldDefend = Math.random() > 0.3;
+        if (shouldDefend) {
+          const defenseCard = defenseCards[0];
+          setTimeout(() => {
+            resolveAttack(card, currentPlayer, target, true, defenseCard);
+          }, 800);
+        } else {
+          setTimeout(() => {
+            resolveAttack(card, currentPlayer, target, false, null);
+          }, 800);
+        }
+      }
+    } else {
+      resolveAttack(card, currentPlayer, target, false, null);
+    }
+  }, [gameState, addLog, resolveAttack]);
 
   const executeCard = useCallback((card: Card, targetId?: string) => {
     if (!gameState) return;
 
+    if (card.effect.damage && targetId) {
+      initiateAttack(card, targetId);
+      return;
+    }
+
     const currentPlayer = gameState.players[gameState.currentPlayerIndex];
-    let newState = { ...gameState };
     let newPlayers = [...gameState.players];
     let newPot = gameState.pot;
     let newCan = gameState.can;
@@ -192,50 +311,40 @@ export const useGameState = () => {
 
     addLog(`${currentPlayer.name} played ${card.emoji} ${card.name}!`);
 
-    if (card.effect.damage && target) {
-      const damage = card.effect.damage;
-      const newBeans = Math.max(0, target.beans - damage);
-      const actualDamage = target.beans - newBeans;
-      
-      newPlayers[targetIndex] = {
-        ...newPlayers[targetIndex],
-        beans: newBeans,
-        status: newBeans === 0 ? (target.status === 'ghost' ? 'eliminated' : 'ghost') : target.status,
-      };
-      newPot += actualDamage;
-
-      addFloatingText(`-${actualDamage}`, target.id, '#e74c3c');
-      addLog(`${target.name} took ${actualDamage} damage!`);
-
-      if (newBeans === 0 && target.status === 'alive') {
-        addLog(`${target.name} became a Ghost! 👻`);
-      } else if (target.status === 'ghost' && newBeans === 0) {
-        addLog(`${target.name} is Double Dead! ☠️`);
-      }
-    }
-
     if (card.effect.steal && target) {
       const stealAmount = Math.min(card.effect.steal, target.beans);
       
+      const wasTargetGhost = target.status === 'ghost';
+      const targetNewBeans = target.beans - stealAmount;
+      
       newPlayers[targetIndex] = {
         ...newPlayers[targetIndex],
-        beans: target.beans - stealAmount,
-        status: target.beans - stealAmount === 0 ? 
-          (target.status === 'ghost' ? 'eliminated' : 'ghost') : target.status,
+        beans: targetNewBeans,
+        status: targetNewBeans === 0 ? 
+          (wasTargetGhost ? 'eliminated' : 'ghost') : target.status,
       };
+
+      const wasPlayerGhost = newPlayers[playerIndex].status === 'ghost';
+      const playerNewBeans = newPlayers[playerIndex].beans + stealAmount;
+      
       newPlayers[playerIndex] = {
         ...newPlayers[playerIndex],
-        beans: newPlayers[playerIndex].beans + stealAmount,
-        status: newPlayers[playerIndex].beans + stealAmount > 0 ? 'alive' : newPlayers[playerIndex].status,
+        beans: playerNewBeans,
+        status: playerNewBeans > 0 ? 'alive' : newPlayers[playerIndex].status,
       };
 
       addFloatingText(`-${stealAmount}`, target.id, '#f39c12');
       addFloatingText(`+${stealAmount}`, currentPlayer.id, '#27ae60');
       addLog(`${currentPlayer.name} stole ${stealAmount} bean(s) from ${target.name}!`);
 
-      if (newPlayers[playerIndex].status === 'ghost' && newPlayers[playerIndex].beans > 0) {
-        newPlayers[playerIndex].status = 'alive';
+      if (wasPlayerGhost && playerNewBeans > 0) {
         addLog(`${currentPlayer.name} revived from Ghost! 🎉`);
+      }
+      
+      if (targetNewBeans === 0 && !wasTargetGhost) {
+        addLog(`${target.name} became a Ghost! 👻`);
+      } else if (wasTargetGhost && targetNewBeans === 0) {
+        addLog(`${target.name} is Double Dead! ☠️`);
       }
     }
 
@@ -289,22 +398,26 @@ export const useGameState = () => {
 
     if (card.effect.halfBeansToPot) {
       let totalAdded = 0;
+      const beanLosses: { playerId: string; loss: number }[] = [];
+      
       newPlayers = newPlayers.map(p => {
         if (p.status === 'eliminated') return p;
         const loss = Math.floor(p.beans / 2);
         totalAdded += loss;
+        beanLosses.push({ playerId: p.id, loss });
         const newBeans = p.beans - loss;
+        const wasGhost = p.status === 'ghost';
         return {
           ...p,
           beans: newBeans,
-          status: newBeans === 0 ? (p.status === 'ghost' ? 'eliminated' : 'ghost') : p.status,
+          status: newBeans === 0 ? (wasGhost ? 'eliminated' : 'ghost') : p.status,
         };
       });
       newPot += totalAdded;
 
-      newPlayers.forEach(p => {
-        if (p.status !== 'eliminated') {
-          addFloatingText(`-${Math.floor(p.beans)}`, p.id, '#8e44ad');
+      beanLosses.forEach(({ playerId, loss }) => {
+        if (loss > 0) {
+          addFloatingText(`-${loss}`, playerId, '#8e44ad');
         }
       });
       addLog(`Market Crash! ${totalAdded} beans went to The Pot!`);
@@ -312,10 +425,13 @@ export const useGameState = () => {
 
     if (card.effect.takeJackpot) {
       const jackpotAmount = newPot;
+      const wasGhost = newPlayers[playerIndex].status === 'ghost';
+      const newBeans = newPlayers[playerIndex].beans + jackpotAmount;
+      
       newPlayers[playerIndex] = {
         ...newPlayers[playerIndex],
-        beans: newPlayers[playerIndex].beans + jackpotAmount,
-        status: newPlayers[playerIndex].beans + jackpotAmount > 0 ? 'alive' : newPlayers[playerIndex].status,
+        beans: newBeans,
+        status: newBeans > 0 ? 'alive' : newPlayers[playerIndex].status,
       };
       newPot = 0;
 
@@ -324,10 +440,11 @@ export const useGameState = () => {
         addFloatingText(`+${jackpotAmount} JACKPOT!`, currentPlayer.id, '#f1c40f');
         addLog(`${currentPlayer.name} took the JACKPOT! 🎉 (+${jackpotAmount} beans)`);
 
-        if (newPlayers[playerIndex].status === 'ghost' && newPlayers[playerIndex].beans > 0) {
-          newPlayers[playerIndex].status = 'alive';
+        if (wasGhost && newBeans > 0) {
           addLog(`${currentPlayer.name} revived from Ghost! 🎉`);
         }
+      } else {
+        addLog(`The Pot was empty!`);
       }
     }
 
@@ -344,7 +461,7 @@ export const useGameState = () => {
     }
 
     setGameState({
-      ...newState,
+      ...gameState,
       players: newPlayers,
       pot: newPot,
       can: newCan,
@@ -356,7 +473,34 @@ export const useGameState = () => {
     });
 
     setTargetSelection(null);
-  }, [gameState, addLog, addFloatingText, triggerConfetti]);
+  }, [gameState, addLog, addFloatingText, triggerConfetti, initiateAttack]);
+
+  const playCard = useCallback((card: Card, targetId?: string) => {
+    if (!gameState || gameState.phase !== 'action') return;
+    if (gameState.actionsRemaining < card.actionCost) return;
+    if (defensePrompt) return;
+
+    const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+    if (!canPlayCard(currentPlayer, card)) return;
+
+    const needsTarget = card.effect.damage || card.effect.steal || card.effect.discardRandom;
+    
+    if (needsTarget && !targetId) {
+      const validTargets = getValidTargets(card);
+      if (validTargets.length === 0) {
+        addLog('No valid targets for this card!');
+        return;
+      }
+      if (validTargets.length === 1) {
+        targetId = validTargets[0].id;
+      } else {
+        setTargetSelection({ card, validTargets });
+        return;
+      }
+    }
+
+    executeCard(card, targetId);
+  }, [gameState, canPlayCard, getValidTargets, addLog, executeCard, defensePrompt]);
 
   const selectTarget = useCallback((targetId: string) => {
     if (!targetSelection) return;
@@ -369,6 +513,7 @@ export const useGameState = () => {
 
   const endTurn = useCallback(() => {
     if (!gameState || gameState.phase === 'gameOver') return;
+    if (defensePrompt) return;
 
     const currentPlayer = gameState.players[gameState.currentPlayerIndex];
     addLog(`${currentPlayer.name} ended their turn.`);
@@ -387,10 +532,11 @@ export const useGameState = () => {
       actionsRemaining: 2,
       turnNumber: gameState.turnNumber + 1,
     });
-  }, [gameState, addLog]);
+  }, [gameState, addLog, defensePrompt]);
 
   const cpuTurn = useCallback(() => {
     if (!gameState) return;
+    if (defensePrompt) return;
     
     const currentPlayer = gameState.players[gameState.currentPlayerIndex];
     if (currentPlayer.isHuman || currentPlayer.status === 'eliminated') return;
@@ -402,18 +548,45 @@ export const useGameState = () => {
 
     if (gameState.phase === 'action' && gameState.actionsRemaining > 0) {
       const playableCards = currentPlayer.hand.filter(card => 
-        canPlayCard(currentPlayer, card) && card.actionCost <= gameState.actionsRemaining
+        canPlayCard(currentPlayer, card) && 
+        card.actionCost <= gameState.actionsRemaining &&
+        !card.effect.blockAttack
       );
 
       if (playableCards.length > 0) {
-        const card = playableCards[Math.floor(Math.random() * playableCards.length)];
-        const validTargets = getValidTargets(card);
+        const attackCards = playableCards.filter(c => c.effect.damage);
+        const healCards = playableCards.filter(c => c.effect.heal);
+        const jackpotCards = playableCards.filter(c => c.effect.takeJackpot);
         
-        if (validTargets.length > 0) {
-          const target = validTargets[Math.floor(Math.random() * validTargets.length)];
-          setTimeout(() => executeCard(card, target.id), 1000);
-        } else if (!card.effect.damage && !card.effect.steal && !card.effect.discardRandom) {
-          setTimeout(() => executeCard(card), 1000);
+        let cardToPlay: Card | null = null;
+        
+        if (currentPlayer.status === 'ghost') {
+          const ghostCards = playableCards.filter(c => canGhostPlay(c));
+          if (ghostCards.length > 0) {
+            cardToPlay = ghostCards[0];
+          }
+        } else if (currentPlayer.beans < 5 && healCards.length > 0) {
+          cardToPlay = healCards[0];
+        } else if (gameState.pot >= 5 && jackpotCards.length > 0) {
+          cardToPlay = jackpotCards[0];
+        } else if (attackCards.length > 0) {
+          cardToPlay = attackCards[Math.floor(Math.random() * attackCards.length)];
+        } else {
+          cardToPlay = playableCards[Math.floor(Math.random() * playableCards.length)];
+        }
+
+        if (cardToPlay) {
+          const validTargets = getValidTargets(cardToPlay);
+          
+          if (validTargets.length > 0) {
+            const humanTarget = validTargets.find(t => t.isHuman);
+            const target = humanTarget || validTargets[Math.floor(Math.random() * validTargets.length)];
+            setTimeout(() => executeCard(cardToPlay!, target.id), 1000);
+          } else if (!cardToPlay.effect.damage && !cardToPlay.effect.steal && !cardToPlay.effect.discardRandom) {
+            setTimeout(() => executeCard(cardToPlay!), 1000);
+          } else {
+            setTimeout(() => endTurn(), 800);
+          }
         } else {
           setTimeout(() => endTurn(), 800);
         }
@@ -426,7 +599,7 @@ export const useGameState = () => {
     if (gameState.phase === 'action' && gameState.actionsRemaining === 0) {
       setTimeout(() => endTurn(), 800);
     }
-  }, [gameState, drawCard, canPlayCard, getValidTargets, executeCard, endTurn]);
+  }, [gameState, drawCard, canPlayCard, getValidTargets, executeCard, endTurn, defensePrompt]);
 
   return {
     gameState,
@@ -434,6 +607,7 @@ export const useGameState = () => {
     gameLogs,
     showConfetti,
     targetSelection,
+    defensePrompt,
     initializeGame,
     drawCard,
     playCard,
@@ -442,5 +616,7 @@ export const useGameState = () => {
     endTurn,
     cpuTurn,
     canPlayCard,
+    playDefenseCard,
+    skipDefense,
   };
 };
