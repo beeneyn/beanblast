@@ -1,5 +1,39 @@
 export type CardType = 'attack' | 'steal' | 'healing' | 'defense' | 'special';
 
+export interface RulesConfig {
+  startingBeans: number;
+  startingHandSize: number;
+  actionsPerTurn: number;
+  canStartingBeans: number;
+  potStartingBeans: number;
+  enableGhostMode: boolean;
+  cardCounts: {
+    [cardName: string]: number;
+  };
+}
+
+export const DEFAULT_RULES: RulesConfig = {
+  startingBeans: 10,
+  startingHandSize: 5,
+  actionsPerTurn: 2,
+  canStartingBeans: 50,
+  potStartingBeans: 0,
+  enableGhostMode: true,
+  cardCounts: {
+    'Flick!': 6,
+    'Roast': 5,
+    'Musical Fruit': 3,
+    'Bean Burrito': 4,
+    'Fresh Can': 5,
+    'Magic Stalk': 3,
+    'Coffee Bean': 3,
+    'Tin Can': 6,
+    'Kick The Can': 3,
+    'Market Crash': 2,
+    'The Big Spoon': 2,
+  },
+};
+
 export interface Card {
   id: string;
   name: string;

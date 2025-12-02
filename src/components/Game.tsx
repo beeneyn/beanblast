@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useGameState } from '../hooks/useGameState';
 import { Card } from './Card';
 import { BeanContainer } from './BeanContainer';
@@ -7,6 +7,30 @@ import { GameLog } from './GameLog';
 import { Confetti } from './Confetti';
 import { TargetSelector } from './TargetSelector';
 import { DefensePrompt } from './DefensePrompt';
+import { RulesPanel } from './RulesPanel';
+import { RulesConfig, DEFAULT_RULES } from '../types/game';
+
+const STORAGE_KEY = 'lottaBeans_customRules';
+
+const loadSavedRules = (): RulesConfig => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      return { ...DEFAULT_RULES, ...JSON.parse(saved) };
+    }
+  } catch (e) {
+    console.error('Failed to load saved rules:', e);
+  }
+  return DEFAULT_RULES;
+};
+
+const saveRules = (rules: RulesConfig) => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(rules));
+  } catch (e) {
+    console.error('Failed to save rules:', e);
+  }
+};
 
 export const Game = () => {
   const {
@@ -16,6 +40,7 @@ export const Game = () => {
     showConfetti,
     targetSelection,
     defensePrompt,
+    currentRules,
     initializeGame,
     drawCard,
     playCard,
@@ -27,6 +52,18 @@ export const Game = () => {
     playDefenseCard,
     skipDefense,
   } = useGameState();
+
+  const [showRulesPanel, setShowRulesPanel] = useState(false);
+  const [customRules, setCustomRules] = useState<RulesConfig>(loadSavedRules);
+
+  const handleRulesChange = (newRules: RulesConfig) => {
+    setCustomRules(newRules);
+    saveRules(newRules);
+  };
+
+  const startGame = (playerCount: number) => {
+    initializeGame(playerCount, customRules);
+  };
 
   useEffect(() => {
     if (!gameState) return;
@@ -50,6 +87,14 @@ export const Game = () => {
         gap: '24px',
         fontFamily: '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif',
       }}>
+        {showRulesPanel && (
+          <RulesPanel
+            rules={customRules}
+            onChange={handleRulesChange}
+            onClose={() => setShowRulesPanel(false)}
+          />
+        )}
+
         <div style={{ fontSize: '80px' }}>🫘</div>
         <h1 style={{ 
           fontSize: '48px', 
@@ -66,12 +111,43 @@ export const Game = () => {
         }}>
           Battle Royale Card Game
         </p>
+
+        <div style={{
+          marginTop: '8px',
+          padding: '12px 20px',
+          background: 'rgba(241, 196, 15, 0.1)',
+          borderRadius: '8px',
+          border: '1px solid rgba(241, 196, 15, 0.3)',
+        }}>
+          <div style={{ color: '#f1c40f', fontSize: '12px', textAlign: 'center' }}>
+            {customRules.startingBeans} beans | {customRules.startingHandSize} cards | {customRules.actionsPerTurn} actions | 
+            {customRules.enableGhostMode ? ' Ghosts ON' : ' Ghosts OFF'}
+          </div>
+        </div>
+
+        <button
+          onClick={() => setShowRulesPanel(true)}
+          style={{
+            background: 'rgba(255, 255, 255, 0.1)',
+            border: '2px solid rgba(255, 255, 255, 0.3)',
+            borderRadius: '8px',
+            padding: '10px 24px',
+            color: '#f5deb3',
+            fontSize: '14px',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          ⚙️ Customize Rules
+        </button>
         
-        <div style={{ display: 'flex', gap: '16px', marginTop: '24px' }}>
+        <div style={{ display: 'flex', gap: '16px', marginTop: '16px' }}>
           {[2, 3, 4, 5].map(count => (
             <button
               key={count}
-              onClick={() => initializeGame(count)}
+              onClick={() => startGame(count)}
               style={{
                 background: 'linear-gradient(145deg, #8b5a2b, #6b3a1b)',
                 border: '3px solid #a67c52',

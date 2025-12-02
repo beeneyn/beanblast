@@ -1,17 +1,13 @@
 import { useState, useCallback } from 'react';
-import { GameState, Player, Card, FloatingText, GameLog } from '../types/game';
+import { GameState, Player, Card, FloatingText, GameLog, RulesConfig, DEFAULT_RULES } from '../types/game';
 import { createDeck, canGhostPlay, shuffleDeck } from '../data/cards';
-
-const STARTING_BEANS = 10;
-const STARTING_HAND_SIZE = 5;
-const CAN_STARTING_BEANS = 50;
 
 const PLAYER_AVATARS = ['🧑', '🤖', '👽', '🦊', '🐼'];
 
-const createPlayer = (id: string, name: string, isHuman: boolean, index: number): Player => ({
+const createPlayer = (id: string, name: string, isHuman: boolean, index: number, startingBeans: number): Player => ({
   id,
   name,
-  beans: STARTING_BEANS,
+  beans: startingBeans,
   hand: [],
   status: 'alive',
   isHuman,
@@ -36,6 +32,7 @@ export const useGameState = () => {
     attackCard: Card;
     defenseCards: Card[];
   } | null>(null);
+  const [currentRules, setCurrentRules] = useState<RulesConfig>(DEFAULT_RULES);
 
   const addFloatingText = useCallback((text: string, playerId: string, color: string) => {
     const id = `float-${Date.now()}-${Math.random()}`;
@@ -54,17 +51,19 @@ export const useGameState = () => {
     setTimeout(() => setShowConfetti(false), 3000);
   }, []);
 
-  const initializeGame = useCallback((playerCount: number) => {
-    let deck = createDeck();
+  const initializeGame = useCallback((playerCount: number, rules: RulesConfig = currentRules) => {
+    setCurrentRules(rules);
+    
+    let deck = createDeck(rules.cardCounts);
     const players: Player[] = [];
     
-    players.push(createPlayer('player-0', 'You', true, 0));
+    players.push(createPlayer('player-0', 'You', true, 0, rules.startingBeans));
     for (let i = 1; i < playerCount; i++) {
-      players.push(createPlayer(`cpu-${i}`, `CPU ${i}`, false, i));
+      players.push(createPlayer(`cpu-${i}`, `CPU ${i}`, false, i, rules.startingBeans));
     }
 
     for (const player of players) {
-      const { drawn, remaining } = drawCards(deck, STARTING_HAND_SIZE);
+      const { drawn, remaining } = drawCards(deck, rules.startingHandSize);
       player.hand = drawn;
       deck = remaining;
     }
@@ -72,12 +71,12 @@ export const useGameState = () => {
     setGameState({
       players,
       currentPlayerIndex: 0,
-      pot: 0,
-      can: CAN_STARTING_BEANS,
+      pot: rules.potStartingBeans,
+      can: rules.canStartingBeans,
       deck,
       discardPile: [],
       phase: 'draw',
-      actionsRemaining: 2,
+      actionsRemaining: rules.actionsPerTurn,
       turnNumber: 1,
       winner: null,
       pendingAttack: null,
@@ -85,8 +84,8 @@ export const useGameState = () => {
 
     setGameLogs([]);
     setDefensePrompt(null);
-    addLog('Game started! Each player has 10 beans and 5 cards.');
-  }, [addLog]);
+    addLog(`Game started! Each player has ${rules.startingBeans} beans and ${rules.startingHandSize} cards.`);
+  }, [addLog, currentRules]);
 
   const drawCard = useCallback(() => {
     if (!gameState || gameState.phase !== 'draw') return;
@@ -529,10 +528,10 @@ export const useGameState = () => {
       ...gameState,
       currentPlayerIndex: nextIndex,
       phase: 'draw',
-      actionsRemaining: 2,
+      actionsRemaining: currentRules.actionsPerTurn,
       turnNumber: gameState.turnNumber + 1,
     });
-  }, [gameState, addLog, defensePrompt]);
+  }, [gameState, addLog, defensePrompt, currentRules]);
 
   const cpuTurn = useCallback(() => {
     if (!gameState) return;
@@ -607,6 +606,7 @@ export const useGameState = () => {
     showConfetti,
     targetSelection,
     defensePrompt,
+    currentRules,
     initializeGame,
     drawCard,
     playCard,

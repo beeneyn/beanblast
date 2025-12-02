@@ -1,40 +1,48 @@
-import { Card } from '../types/game';
+import { Card, RulesConfig, DEFAULT_RULES } from '../types/game';
 
-const createCard = (
-  name: string,
-  type: Card['type'],
-  description: string,
-  effect: Card['effect'],
-  emoji: string,
-  color: string,
-  count: number
-): Card[] => {
+interface CardDefinition {
+  name: string;
+  type: Card['type'];
+  description: string;
+  effect: Card['effect'];
+  emoji: string;
+  color: string;
+}
+
+const CARD_DEFINITIONS: CardDefinition[] = [
+  { name: 'Flick!', type: 'attack', description: 'Deal 1 damage to an opponent.', effect: { damage: 1 }, emoji: '👆', color: '#e74c3c' },
+  { name: 'Roast', type: 'attack', description: 'Deal 2 damage to an opponent.', effect: { damage: 2 }, emoji: '🔥', color: '#c0392b' },
+  { name: 'Musical Fruit', type: 'attack', description: 'Force opponent to discard 1 random card.', effect: { discardRandom: 1 }, emoji: '🎵', color: '#9b59b6' },
+  { name: 'Bean Burrito', type: 'steal', description: 'Steal 1 Bean directly from an opponent. Ghosts can play this!', effect: { steal: 1 }, emoji: '🌯', color: '#f39c12' },
+  { name: 'Fresh Can', type: 'healing', description: 'Take 2 Beans from The Can.', effect: { heal: 2 }, emoji: '🥫', color: '#27ae60' },
+  { name: 'Magic Stalk', type: 'healing', description: 'Draw 3 cards instantly.', effect: { draw: 3 }, emoji: '🌱', color: '#2ecc71' },
+  { name: 'Coffee Bean', type: 'healing', description: 'Gain +2 Actions this turn.', effect: { extraActions: 2 }, emoji: '☕', color: '#8b4513' },
+  { name: 'Tin Can', type: 'defense', description: 'Negate an incoming attack.', effect: { blockAttack: true }, emoji: '🛡️', color: '#3498db' },
+  { name: 'Kick The Can', type: 'special', description: 'Add 3 Beans from The Can to The Pot.', effect: { addToPot: 3 }, emoji: '🦵', color: '#e67e22' },
+  { name: 'Market Crash', type: 'special', description: 'Every player loses half their beans to The Pot.', effect: { halfBeansToPot: true }, emoji: '📉', color: '#8e44ad' },
+  { name: 'The Big Spoon', type: 'special', description: 'JACKPOT! Take all beans from The Pot. Ghosts can play this!', effect: { takeJackpot: true }, emoji: '🥄', color: '#f1c40f' },
+];
+
+const createCards = (def: CardDefinition, count: number): Card[] => {
   return Array.from({ length: count }, (_, i) => ({
-    id: `${name.toLowerCase().replace(/\s+/g, '-')}-${i + 1}`,
-    name,
-    type,
-    description,
+    id: `${def.name.toLowerCase().replace(/\s+/g, '-')}-${i + 1}`,
+    name: def.name,
+    type: def.type,
+    description: def.description,
     actionCost: 1,
-    effect,
-    emoji,
-    color,
+    effect: def.effect,
+    emoji: def.emoji,
+    color: def.color,
   }));
 };
 
-export const createDeck = (): Card[] => {
-  const allCards: Card[] = [
-    ...createCard('Flick!', 'attack', 'Deal 1 damage to an opponent.', { damage: 1 }, '👆', '#e74c3c', 6),
-    ...createCard('Roast', 'attack', 'Deal 2 damage to an opponent.', { damage: 2 }, '🔥', '#c0392b', 5),
-    ...createCard('Musical Fruit', 'attack', 'Force opponent to discard 1 random card.', { discardRandom: 1 }, '🎵', '#9b59b6', 3),
-    ...createCard('Bean Burrito', 'steal', 'Steal 1 Bean directly from an opponent. Ghosts can play this!', { steal: 1 }, '🌯', '#f39c12', 4),
-    ...createCard('Fresh Can', 'healing', 'Take 2 Beans from The Can.', { heal: 2 }, '🥫', '#27ae60', 5),
-    ...createCard('Magic Stalk', 'healing', 'Draw 3 cards instantly.', { draw: 3 }, '🌱', '#2ecc71', 3),
-    ...createCard('Coffee Bean', 'healing', 'Gain +2 Actions this turn.', { extraActions: 2 }, '☕', '#8b4513', 3),
-    ...createCard('Tin Can', 'defense', 'Negate an incoming attack.', { blockAttack: true }, '🛡️', '#3498db', 6),
-    ...createCard('Kick The Can', 'special', 'Add 3 Beans from The Can to The Pot.', { addToPot: 3 }, '🦵', '#e67e22', 3),
-    ...createCard('Market Crash', 'special', 'Every player loses half their beans to The Pot.', { halfBeansToPot: true }, '📉', '#8e44ad', 2),
-    ...createCard('The Big Spoon', 'special', 'JACKPOT! Take all beans from The Pot. Ghosts can play this!', { takeJackpot: true }, '🥄', '#f1c40f', 2),
-  ];
+export const createDeck = (cardCounts?: RulesConfig['cardCounts']): Card[] => {
+  const counts = cardCounts || DEFAULT_RULES.cardCounts;
+  
+  const allCards: Card[] = CARD_DEFINITIONS.flatMap(def => {
+    const count = counts[def.name] ?? DEFAULT_RULES.cardCounts[def.name] ?? 0;
+    return createCards(def, count);
+  });
 
   return shuffleDeck(allCards);
 };
