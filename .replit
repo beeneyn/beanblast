@@ -12,7 +12,6 @@ language = "nodejs"
 [deployment]
 deploymentTarget = "autoscale"
 build = ["npm", "run", "build"]
-publicDir = "dist"
 run = ["npm", "run", "start"]
 
 [[ports]]
@@ -30,6 +29,10 @@ externalPort = 3000
 [[ports]]
 localPort = 5173
 externalPort = 5173
+
+[[ports]]
+localPort = 42279
+externalPort = 3001
 
 [agent]
 expertMode = true
