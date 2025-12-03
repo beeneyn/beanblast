@@ -1,13 +1,14 @@
 {
-  "name": "react-typescript",
+  "name": "bean-blast",
   "version": "1.0.0",
   "type": "module",
-  "description": "React TypeScript on Replit, using Vite bundler",
+  "description": "Bean Blast - Battle Royale Card Game",
   "scripts": {
     "dev": "concurrently \"tsx server/index.ts\" \"vite\"",
     "server": "tsx server/index.ts",
     "client": "vite",
     "build": "vite build",
+    "start": "NODE_ENV=production tsx server/index.ts",
     "preview": "vite preview",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio"

@@ -122,9 +122,17 @@ shared/
 
 ## Running the Project
 ```bash
-npm run dev
+npm run dev      # Development mode
+npm run build    # Build for production
+npm run start    # Production server
 ```
-Frontend runs on port 5000, Backend API on port 3000.
+Development: Frontend on port 5000, Backend on port 3000
+Production: Full-stack on port 5000
+
+## Deployment
+The app is configured for autoscale deployment:
+- Build: `npm run build` (compiles React frontend)
+- Run: `npm run start` (serves app in production mode)
 
 ## Database Commands
 ```bash
