@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 interface MainMenuProps {
   onPlayOffline: () => void;
   onCreateGame: () => void;
-  onJoinGame: (code: string) => void;
+  onJoinGame: (code: string) => Promise<{ success: boolean; error?: string }>;
 }
 
 export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame }: MainMenuProps) {
@@ -13,12 +13,25 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame }: MainMenuPr
   const [joinCode, setJoinCode] = useState('');
   const [error, setError] = useState('');
 
-  const handleJoin = () => {
+  const [joining, setJoining] = useState(false);
+
+  const handleJoin = async () => {
     if (joinCode.length !== 6) {
       setError('Game code must be 6 characters');
       return;
     }
-    onJoinGame(joinCode.toUpperCase());
+    setJoining(true);
+    setError('');
+    try {
+      const result = await onJoinGame(joinCode.toUpperCase());
+      if (!result.success) {
+        setError(result.error || 'Failed to join game');
+      }
+    } catch (e) {
+      setError('Failed to join game');
+    } finally {
+      setJoining(false);
+    }
   };
 
   return (
@@ -248,18 +261,19 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame }: MainMenuPr
               />
               <button
                 onClick={handleJoin}
+                disabled={joining}
                 style={{
                   padding: '16px 28px',
                   borderRadius: '12px',
                   border: 'none',
-                  background: 'linear-gradient(135deg, #ff6b35, #e55a2b)',
+                  background: joining ? 'rgba(255,107,53,0.5)' : 'linear-gradient(135deg, #ff6b35, #e55a2b)',
                   color: 'white',
                   fontSize: '16px',
                   fontWeight: '600',
-                  cursor: 'pointer',
+                  cursor: joining ? 'not-allowed' : 'pointer',
                 }}
               >
-                Join
+                {joining ? '...' : 'Join'}
               </button>
             </div>
             {error && (

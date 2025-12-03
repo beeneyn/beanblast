@@ -401,7 +401,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     ws.on('close', () => {
       playerConnections.delete(connectionId);
-      if (gameId) {
+      if (gameId && userId) {
         broadcastToGame(gameId, { type: 'player_disconnected', playerId: userId }, userId);
       }
     });

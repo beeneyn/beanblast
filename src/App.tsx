@@ -81,12 +81,13 @@ function AppContent() {
             if (response.ok) {
               const data = await response.json();
               setState({ screen: 'lobby', gameId: data.game.id });
+              return { success: true };
             } else {
               const data = await response.json();
-              setError(data.message || 'Failed to join game');
+              return { success: false, error: data.message || 'Failed to join game' };
             }
           } catch (e) {
-            setError('Failed to join game');
+            return { success: false, error: 'Failed to join game' };
           }
         }}
       />
