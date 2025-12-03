@@ -109,6 +109,7 @@ function AppContent() {
       <Game 
         initialGameState={state.gameState}
         isOnline={true}
+        currentUserId={user?.id}
         onExit={() => setState({ screen: 'menu' })}
       />
     );

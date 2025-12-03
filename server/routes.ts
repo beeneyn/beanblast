@@ -211,9 +211,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (game.status === 'active') {
         const gameState = activeGames.get(game.id);
         if (gameState) {
+          const userId = req.session?.userId;
           return res.json({ 
             game: { ...game, players },
-            gameState: getPublicGameState(gameState)
+            gameState: getPublicGameState(gameState, userId)
           });
         }
       }

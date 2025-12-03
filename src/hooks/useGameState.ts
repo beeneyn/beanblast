@@ -436,7 +436,7 @@ export const useGameState = () => {
         const newBeans = p.beans - loss;
         const wasGhost = p.status === 'ghost';
         
-        let newStatus = p.status;
+        let newStatus: 'alive' | 'ghost' | 'eliminated' = p.status;
         if (newBeans === 0) {
           if (currentRules.enableGhostMode) {
             newStatus = wasGhost ? 'eliminated' : 'ghost';

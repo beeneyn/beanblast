@@ -43,10 +43,11 @@ const saveRules = (rules: RulesConfig) => {
 interface GameProps {
   initialGameState?: any;
   isOnline?: boolean;
+  currentUserId?: string;
   onExit?: () => void;
 }
 
-export const Game = ({ initialGameState, isOnline = false, onExit }: GameProps) => {
+export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit }: GameProps) => {
   const {
     gameState,
     floatingTexts,
@@ -238,9 +239,11 @@ export const Game = ({ initialGameState, isOnline = false, onExit }: GameProps) 
   }
 
   const currentPlayer = gameState.players[gameState.currentPlayerIndex];
-  const humanPlayer = gameState.players.find(p => p.isHuman)!;
-  const opponents = gameState.players.filter(p => !p.isHuman);
-  const isHumanTurn = currentPlayer.isHuman;
+  const localPlayer = isOnline && currentUserId
+    ? gameState.players.find(p => p.id === currentUserId) || gameState.players[0]
+    : gameState.players.find(p => p.isHuman)!;
+  const opponents = gameState.players.filter(p => p.id !== localPlayer.id);
+  const isLocalPlayerTurn = currentPlayer.id === localPlayer.id;
 
   if (gameState.phase === 'gameOver' && gameState.winner) {
     return (
@@ -256,7 +259,7 @@ export const Game = ({ initialGameState, isOnline = false, onExit }: GameProps) 
       }}>
         <Confetti show={true} />
         <div style={{ fontSize: '80px' }}>
-          {gameState.winner.isHuman ? '🏆' : '😢'}
+          {gameState.winner.id === localPlayer.id ? '🏆' : '😢'}
         </div>
         <h1 style={{ 
           fontSize: '48px', 
@@ -264,7 +267,7 @@ export const Game = ({ initialGameState, isOnline = false, onExit }: GameProps) 
           textShadow: '0 4px 8px rgba(0,0,0,0.5)',
           margin: 0,
         }}>
-          {gameState.winner.isHuman ? 'You Win!' : `${gameState.winner.name} Wins!`}
+          {gameState.winner.id === localPlayer.id ? 'You Win!' : `${gameState.winner.name} Wins!`}
         </h1>
         <p style={{ 
           color: '#d4a574',
@@ -346,7 +349,7 @@ export const Game = ({ initialGameState, isOnline = false, onExit }: GameProps) 
           <span style={{ color: '#f5deb3', fontSize: '14px' }}>
             Phase: <strong>{gameState.phase}</strong>
           </span>
-          {isHumanTurn && (
+          {isLocalPlayerTurn && (
             <span style={{ 
               color: '#f1c40f', 
               fontSize: '14px',
@@ -396,8 +399,8 @@ export const Game = ({ initialGameState, isOnline = false, onExit }: GameProps) 
         marginTop: '8px',
       }}>
         <PlayerArea
-          player={humanPlayer}
-          isCurrentPlayer={currentPlayer.id === humanPlayer.id}
+          player={localPlayer}
+          isCurrentPlayer={currentPlayer.id === localPlayer.id}
           floatingTexts={floatingTexts}
         />
       </div>
@@ -418,7 +421,7 @@ export const Game = ({ initialGameState, isOnline = false, onExit }: GameProps) 
           fontSize: '14px',
           fontWeight: 'bold',
         }}>
-          Your Hand ({humanPlayer.hand.length} cards)
+          Your Hand ({localPlayer.hand.length} cards)
         </div>
         
         <div style={{
@@ -428,17 +431,17 @@ export const Game = ({ initialGameState, isOnline = false, onExit }: GameProps) 
           flexWrap: 'wrap',
           padding: '8px',
         }}>
-          {humanPlayer.hand.map((card, index) => (
+          {localPlayer.hand.map((card, index) => (
             <Card
               key={card.id}
               card={card}
               index={index}
-              totalCards={humanPlayer.hand.length}
+              totalCards={localPlayer.hand.length}
               disabled={
-                !isHumanTurn || 
+                !isLocalPlayerTurn || 
                 gameState.phase !== 'action' || 
                 gameState.actionsRemaining < card.actionCost ||
-                !canPlayCard(humanPlayer, card)
+                !canPlayCard(localPlayer, card)
               }
               onClick={() => playCard(card)}
             />
@@ -446,7 +449,7 @@ export const Game = ({ initialGameState, isOnline = false, onExit }: GameProps) 
         </div>
 
         <div style={{ display: 'flex', gap: '16px' }}>
-          {isHumanTurn && gameState.phase === 'draw' && (
+          {isLocalPlayerTurn && gameState.phase === 'draw' && (
             <button
               onClick={drawCard}
               style={{
@@ -465,7 +468,7 @@ export const Game = ({ initialGameState, isOnline = false, onExit }: GameProps) 
             </button>
           )}
           
-          {isHumanTurn && gameState.phase === 'action' && (
+          {isLocalPlayerTurn && gameState.phase === 'action' && (
             <button
               onClick={endTurn}
               style={{
