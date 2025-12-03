@@ -641,6 +641,38 @@ export const useGameState = () => {
     }
   }, [gameState, drawCard, canPlayCard, getValidTargets, executeCard, endTurn, defensePrompt]);
 
+  const setOnlineGameState = useCallback((serverState: any) => {
+    if (!serverState) return;
+    
+    const players: Player[] = serverState.players.map((p: any, index: number) => ({
+      id: p.id,
+      name: p.name,
+      beans: p.beans,
+      hand: p.hand || [],
+      status: (p.status as 'alive' | 'ghost' | 'eliminated') || 'alive',
+      isHuman: !p.isCpu,
+      avatar: p.avatar || PLAYER_AVATARS[index % PLAYER_AVATARS.length],
+    }));
+
+    setGameState({
+      players,
+      currentPlayerIndex: serverState.currentPlayerIndex || 0,
+      pot: serverState.pot || 0,
+      can: serverState.can || 50,
+      deck: [],
+      discardPile: [],
+      phase: serverState.phase || 'draw',
+      actionsRemaining: serverState.actionsRemaining || 2,
+      turnNumber: serverState.turnNumber || 1,
+      winner: serverState.winner || null,
+      pendingAttack: null,
+    });
+
+    if (serverState.rules) {
+      setCurrentRules(serverState.rules);
+    }
+  }, []);
+
   return {
     gameState,
     floatingTexts,
@@ -650,6 +682,7 @@ export const useGameState = () => {
     defensePrompt,
     currentRules,
     initializeGame,
+    setOnlineGameState,
     drawCard,
     playCard,
     selectTarget,

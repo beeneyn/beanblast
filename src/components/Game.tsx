@@ -56,6 +56,7 @@ export const Game = ({ initialGameState, isOnline = false, onExit }: GameProps) 
     defensePrompt,
     currentRules,
     initializeGame,
+    setOnlineGameState,
     drawCard,
     playCard,
     selectTarget,
@@ -78,6 +79,12 @@ export const Game = ({ initialGameState, isOnline = false, onExit }: GameProps) 
   const startGame = (playerCount: number) => {
     initializeGame(playerCount, customRules);
   };
+
+  useEffect(() => {
+    if (isOnline && initialGameState && !gameState) {
+      setOnlineGameState(initialGameState);
+    }
+  }, [isOnline, initialGameState, gameState, setOnlineGameState]);
 
   useEffect(() => {
     if (!gameState) return;
