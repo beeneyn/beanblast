@@ -21,97 +21,78 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame }: MainMenuPr
     onJoinGame(joinCode.toUpperCase());
   };
 
-  const containerStyle: React.CSSProperties = {
-    minHeight: '100vh',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    background: 'linear-gradient(135deg, #2d5a27 0%, #1a3518 100%)',
-    padding: '40px 20px',
-  };
-
-  const menuBoxStyle: React.CSSProperties = {
-    background: 'linear-gradient(145deg, #8B4513, #654321)',
-    borderRadius: '16px',
-    padding: '32px',
-    boxShadow: '0 8px 32px rgba(0,0,0,0.3), inset 0 2px 0 rgba(255,255,255,0.1)',
-    border: '3px solid #4a3728',
-    maxWidth: '450px',
-    width: '100%',
-  };
-
-  const buttonStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '16px',
-    borderRadius: '8px',
-    border: 'none',
-    fontSize: '18px',
-    fontWeight: 'bold',
-    cursor: 'pointer',
-    transition: 'all 0.2s',
-    marginBottom: '12px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '10px',
-  };
-
-  const primaryButtonStyle: React.CSSProperties = {
-    ...buttonStyle,
-    background: 'linear-gradient(145deg, #2ecc71, #27ae60)',
-    color: 'white',
-    boxShadow: '0 4px 0 #1e8449',
-  };
-
-  const secondaryButtonStyle: React.CSSProperties = {
-    ...buttonStyle,
-    background: 'linear-gradient(145deg, #3498db, #2980b9)',
-    color: 'white',
-    boxShadow: '0 4px 0 #1f618d',
-  };
-
-  const tertiaryButtonStyle: React.CSSProperties = {
-    ...buttonStyle,
-    background: 'linear-gradient(145deg, #f39c12, #d68910)',
-    color: 'white',
-    boxShadow: '0 4px 0 #b9770e',
-  };
-
   return (
-    <div style={containerStyle}>
-      <h1 style={{
-        fontSize: '56px',
-        color: '#f4e4bc',
-        textShadow: '3px 3px 6px rgba(0,0,0,0.5)',
-        marginBottom: '16px',
-        fontFamily: 'serif',
-      }}>
-        Bean Blast
-      </h1>
+    <div style={{
+      minHeight: '100vh',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+      padding: '40px 20px',
+      position: 'relative',
+      overflow: 'hidden',
+    }}>
+      <div style={{
+        position: 'absolute',
+        top: '5%',
+        left: '10%',
+        fontSize: '100px',
+        opacity: 0.05,
+        transform: 'rotate(-10deg)',
+      }}>🫘</div>
+      <div style={{
+        position: 'absolute',
+        bottom: '10%',
+        right: '5%',
+        fontSize: '120px',
+        opacity: 0.05,
+        transform: 'rotate(15deg)',
+      }}>💥</div>
 
       {user && (
         <div style={{
-          background: 'rgba(0,0,0,0.3)',
-          padding: '12px 24px',
-          borderRadius: '20px',
-          marginBottom: '32px',
-          color: '#f4e4bc',
+          position: 'absolute',
+          top: '24px',
+          right: '24px',
           display: 'flex',
           alignItems: 'center',
-          gap: '12px',
+          gap: '16px',
+          background: 'rgba(255,255,255,0.05)',
+          padding: '12px 20px',
+          borderRadius: '50px',
+          border: '1px solid rgba(255,255,255,0.1)',
         }}>
-          <span style={{ fontSize: '24px' }}>{user.avatar || '👤'}</span>
-          <span>Welcome, <strong>{user.displayName || user.username}</strong>!</span>
+          <div style={{
+            width: '40px',
+            height: '40px',
+            borderRadius: '50%',
+            background: 'linear-gradient(135deg, #ff6b35, #e55a2b)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '20px',
+          }}>
+            {user.avatar || '👤'}
+          </div>
+          <div>
+            <div style={{ color: 'white', fontWeight: '600', fontSize: '14px' }}>
+              {user.displayName || user.username}
+            </div>
+            <div style={{ color: '#888', fontSize: '12px' }}>
+              {user.gamesWon}W / {user.gamesPlayed}G
+            </div>
+          </div>
           <button
             onClick={logout}
             style={{
-              background: 'transparent',
-              border: '1px solid rgba(255,255,255,0.3)',
-              color: '#f4e4bc',
-              padding: '4px 12px',
-              borderRadius: '12px',
+              background: 'rgba(255,255,255,0.1)',
+              border: 'none',
+              color: '#aaa',
+              padding: '8px 16px',
+              borderRadius: '20px',
               cursor: 'pointer',
-              fontSize: '14px',
+              fontSize: '13px',
+              marginLeft: '8px',
             }}
           >
             Logout
@@ -119,38 +100,131 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame }: MainMenuPr
         </div>
       )}
 
-      <div style={menuBoxStyle}>
-        <h2 style={{
-          color: '#f4e4bc',
-          textAlign: 'center',
-          marginBottom: '24px',
-          fontSize: '24px',
-        }}>
-          Choose Your Game Mode
-        </h2>
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '20px',
+        marginTop: '60px',
+        marginBottom: '48px',
+      }}>
+        <span style={{ fontSize: '72px' }}>🫘</span>
+        <div>
+          <h1 style={{
+            fontSize: '64px',
+            fontWeight: '800',
+            background: 'linear-gradient(135deg, #ff6b35, #f7c59f)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            margin: 0,
+            letterSpacing: '-2px',
+          }}>
+            Bean Blast
+          </h1>
+          <p style={{
+            color: '#666',
+            fontSize: '16px',
+            margin: '8px 0 0 4px',
+            letterSpacing: '2px',
+          }}>
+            BATTLE ROYALE CARD GAME
+          </p>
+        </div>
+      </div>
 
+      <div style={{
+        display: 'grid',
+        gap: '16px',
+        maxWidth: '500px',
+        width: '100%',
+      }}>
         <button
           onClick={onCreateGame}
-          style={primaryButtonStyle}
+          style={{
+            padding: '24px 32px',
+            borderRadius: '20px',
+            border: 'none',
+            background: 'linear-gradient(135deg, #ff6b35, #e55a2b)',
+            color: 'white',
+            fontSize: '18px',
+            fontWeight: '700',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '16px',
+            boxShadow: '0 10px 40px rgba(255, 107, 53, 0.3)',
+            transition: 'all 0.3s ease',
+          }}
         >
-          <span style={{ fontSize: '24px' }}>🎮</span>
-          Create Online Game
+          <div style={{
+            width: '56px',
+            height: '56px',
+            borderRadius: '16px',
+            background: 'rgba(255,255,255,0.2)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '28px',
+          }}>
+            🎮
+          </div>
+          <div style={{ textAlign: 'left' }}>
+            <div>Create Online Game</div>
+            <div style={{ fontSize: '13px', opacity: 0.8, fontWeight: '400', marginTop: '4px' }}>
+              Host a game for friends to join
+            </div>
+          </div>
         </button>
 
         {!showJoinInput ? (
           <button
             onClick={() => setShowJoinInput(true)}
-            style={secondaryButtonStyle}
+            style={{
+              padding: '24px 32px',
+              borderRadius: '20px',
+              border: '1px solid rgba(255,255,255,0.15)',
+              background: 'rgba(255,255,255,0.05)',
+              backdropFilter: 'blur(10px)',
+              color: 'white',
+              fontSize: '18px',
+              fontWeight: '700',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '16px',
+              transition: 'all 0.3s ease',
+            }}
           >
-            <span style={{ fontSize: '24px' }}>🔗</span>
-            Join with Code
+            <div style={{
+              width: '56px',
+              height: '56px',
+              borderRadius: '16px',
+              background: 'rgba(255,255,255,0.1)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '28px',
+            }}>
+              🔗
+            </div>
+            <div style={{ textAlign: 'left' }}>
+              <div>Join with Code</div>
+              <div style={{ fontSize: '13px', opacity: 0.6, fontWeight: '400', marginTop: '4px' }}>
+                Enter a friend's game code
+              </div>
+            </div>
           </button>
         ) : (
-          <div style={{ marginBottom: '12px' }}>
-            <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+          <div style={{
+            padding: '24px',
+            borderRadius: '20px',
+            border: '1px solid rgba(255,255,255,0.15)',
+            background: 'rgba(255,255,255,0.05)',
+            backdropFilter: 'blur(10px)',
+          }}>
+            <div style={{ display: 'flex', gap: '12px', marginBottom: '12px' }}>
               <input
                 type="text"
-                placeholder="Enter 6-digit code"
+                placeholder="ABCD12"
                 value={joinCode}
                 onChange={(e) => {
                   setJoinCode(e.target.value.toUpperCase().slice(0, 6));
@@ -158,42 +232,50 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame }: MainMenuPr
                 }}
                 style={{
                   flex: 1,
-                  padding: '12px',
-                  borderRadius: '8px',
-                  border: '2px solid #4a3728',
-                  background: '#f4e4bc',
-                  fontSize: '18px',
+                  padding: '16px 20px',
+                  borderRadius: '12px',
+                  border: '1px solid rgba(255,255,255,0.1)',
+                  background: 'rgba(0,0,0,0.3)',
+                  fontSize: '24px',
                   textAlign: 'center',
-                  letterSpacing: '4px',
+                  letterSpacing: '8px',
                   fontWeight: 'bold',
+                  color: 'white',
+                  outline: 'none',
                 }}
                 maxLength={6}
+                autoFocus
               />
               <button
                 onClick={handleJoin}
                 style={{
-                  ...secondaryButtonStyle,
-                  width: 'auto',
-                  padding: '12px 24px',
-                  marginBottom: 0,
+                  padding: '16px 28px',
+                  borderRadius: '12px',
+                  border: 'none',
+                  background: 'linear-gradient(135deg, #ff6b35, #e55a2b)',
+                  color: 'white',
+                  fontSize: '16px',
+                  fontWeight: '600',
+                  cursor: 'pointer',
                 }}
               >
                 Join
               </button>
             </div>
             {error && (
-              <p style={{ color: '#e74c3c', textAlign: 'center', margin: 0 }}>{error}</p>
+              <p style={{ color: '#ff6b6b', textAlign: 'center', margin: '8px 0 0', fontSize: '14px' }}>{error}</p>
             )}
             <button
               onClick={() => { setShowJoinInput(false); setJoinCode(''); setError(''); }}
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#f4e4bc',
+                color: '#888',
                 cursor: 'pointer',
                 width: '100%',
-                padding: '8px',
-                opacity: 0.7,
+                padding: '12px',
+                fontSize: '14px',
+                marginTop: '8px',
               }}
             >
               Cancel
@@ -202,31 +284,61 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame }: MainMenuPr
         )}
 
         <div style={{
-          borderTop: '1px solid rgba(255,255,255,0.2)',
-          marginTop: '16px',
-          paddingTop: '16px',
-        }}>
-          <button
-            onClick={onPlayOffline}
-            style={tertiaryButtonStyle}
-          >
-            <span style={{ fontSize: '24px' }}>🤖</span>
-            Play Offline vs CPU
-          </button>
-        </div>
+          height: '1px',
+          background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent)',
+          margin: '8px 0',
+        }} />
 
-        {user && (
+        <button
+          onClick={onPlayOffline}
+          style={{
+            padding: '24px 32px',
+            borderRadius: '20px',
+            border: '1px solid rgba(255,255,255,0.08)',
+            background: 'rgba(255,255,255,0.02)',
+            color: '#aaa',
+            fontSize: '18px',
+            fontWeight: '600',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '16px',
+            transition: 'all 0.3s ease',
+          }}
+        >
           <div style={{
-            marginTop: '24px',
-            textAlign: 'center',
-            color: '#f4e4bc',
-            opacity: 0.8,
+            width: '56px',
+            height: '56px',
+            borderRadius: '16px',
+            background: 'rgba(255,255,255,0.05)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '28px',
           }}>
-            <p style={{ margin: 0, fontSize: '14px' }}>
-              Games: {user.gamesPlayed} | Wins: {user.gamesWon}
-            </p>
+            🤖
           </div>
-        )}
+          <div style={{ textAlign: 'left' }}>
+            <div>Play Offline</div>
+            <div style={{ fontSize: '13px', opacity: 0.6, fontWeight: '400', marginTop: '4px' }}>
+              Practice against CPU opponents
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <div style={{
+        marginTop: '48px',
+        display: 'flex',
+        gap: '32px',
+        color: '#555',
+        fontSize: '13px',
+      }}>
+        <span>2-5 Players</span>
+        <span>•</span>
+        <span>Battle Royale</span>
+        <span>•</span>
+        <span>Cards</span>
       </div>
     </div>
   );

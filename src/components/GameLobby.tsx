@@ -32,6 +32,7 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [starting, setStarting] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     fetchGame();
@@ -93,6 +94,14 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
     }
   }
 
+  function copyCode() {
+    if (game) {
+      navigator.clipboard.writeText(game.joinCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  }
+
   if (loading) {
     return (
       <div style={{
@@ -100,11 +109,13 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(135deg, #2d5a27 0%, #1a3518 100%)',
-        color: '#f4e4bc',
-        fontSize: '24px',
+        background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+        color: 'white',
       }}>
-        Loading...
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontSize: '48px', marginBottom: '16px' }}>🫘</div>
+          <div style={{ fontSize: '18px', opacity: 0.7 }}>Loading lobby...</div>
+        </div>
       </div>
     );
   }
@@ -117,11 +128,25 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(135deg, #2d5a27 0%, #1a3518 100%)',
-        color: '#f4e4bc',
+        background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+        color: 'white',
       }}>
-        <p style={{ fontSize: '24px', marginBottom: '16px' }}>Game not found</p>
-        <button onClick={onLeave} style={backButtonStyle}>Back to Menu</button>
+        <div style={{ fontSize: '64px', marginBottom: '24px' }}>😕</div>
+        <p style={{ fontSize: '24px', marginBottom: '24px' }}>Game not found</p>
+        <button
+          onClick={onLeave}
+          style={{
+            padding: '14px 32px',
+            borderRadius: '12px',
+            border: '1px solid rgba(255,255,255,0.2)',
+            background: 'transparent',
+            color: 'white',
+            fontSize: '16px',
+            cursor: 'pointer',
+          }}
+        >
+          Back to Menu
+        </button>
       </div>
     );
   }
@@ -129,104 +154,194 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
   const isHost = game.hostUserId === user?.id;
   const canStart = game.players.length >= 2;
 
-  const containerStyle: React.CSSProperties = {
-    minHeight: '100vh',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    background: 'linear-gradient(135deg, #2d5a27 0%, #1a3518 100%)',
-    padding: '40px 20px',
-  };
-
-  const lobbyBoxStyle: React.CSSProperties = {
-    background: 'linear-gradient(145deg, #8B4513, #654321)',
-    borderRadius: '16px',
-    padding: '32px',
-    boxShadow: '0 8px 32px rgba(0,0,0,0.3), inset 0 2px 0 rgba(255,255,255,0.1)',
-    border: '3px solid #4a3728',
-    maxWidth: '500px',
-    width: '100%',
-  };
-
-  const codeStyle: React.CSSProperties = {
-    background: '#f4e4bc',
-    padding: '16px 32px',
-    borderRadius: '12px',
-    fontSize: '32px',
-    fontWeight: 'bold',
-    letterSpacing: '8px',
-    color: '#4a3728',
-    marginBottom: '24px',
-    textAlign: 'center',
-  };
-
-  const playerSlotStyle = (filled: boolean): React.CSSProperties => ({
-    background: filled ? 'rgba(46, 204, 113, 0.2)' : 'rgba(255,255,255,0.1)',
-    border: `2px solid ${filled ? '#2ecc71' : 'rgba(255,255,255,0.2)'}`,
-    borderRadius: '12px',
-    padding: '16px',
-    marginBottom: '12px',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-  });
-
   return (
-    <div style={containerStyle}>
-      <h1 style={{
-        fontSize: '48px',
-        color: '#f4e4bc',
-        textShadow: '2px 2px 4px rgba(0,0,0,0.5)',
-        marginBottom: '8px',
-        fontFamily: 'serif',
-      }}>
-        Game Lobby
-      </h1>
+    <div style={{
+      minHeight: '100vh',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+      padding: '40px 20px',
+      position: 'relative',
+    }}>
+      <button
+        onClick={onLeave}
+        style={{
+          position: 'absolute',
+          top: '24px',
+          left: '24px',
+          padding: '12px 20px',
+          borderRadius: '12px',
+          border: '1px solid rgba(255,255,255,0.1)',
+          background: 'rgba(255,255,255,0.05)',
+          color: '#aaa',
+          fontSize: '14px',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+        }}
+      >
+        ← Leave
+      </button>
 
-      <p style={{ color: '#f4e4bc', marginBottom: '24px', opacity: 0.8 }}>
-        Share this code with friends:
-      </p>
+      <div style={{ marginTop: '40px', textAlign: 'center', marginBottom: '32px' }}>
+        <h1 style={{
+          fontSize: '36px',
+          fontWeight: '700',
+          color: 'white',
+          margin: '0 0 8px',
+        }}>
+          Game Lobby
+        </h1>
+        <p style={{ color: '#888', fontSize: '14px' }}>
+          Share this code with friends to join
+        </p>
+      </div>
 
-      <div style={lobbyBoxStyle}>
-        <div style={codeStyle}>
+      <div
+        onClick={copyCode}
+        style={{
+          background: 'linear-gradient(135deg, rgba(255,107,53,0.2), rgba(255,107,53,0.1))',
+          border: '2px solid rgba(255,107,53,0.3)',
+          borderRadius: '20px',
+          padding: '24px 48px',
+          marginBottom: '40px',
+          cursor: 'pointer',
+          transition: 'all 0.3s ease',
+          textAlign: 'center',
+        }}
+      >
+        <div style={{
+          fontSize: '48px',
+          fontWeight: '800',
+          letterSpacing: '12px',
+          color: '#ff6b35',
+          fontFamily: 'monospace',
+        }}>
           {game.joinCode}
         </div>
+        <div style={{
+          color: copied ? '#2ecc71' : '#888',
+          fontSize: '13px',
+          marginTop: '8px',
+        }}>
+          {copied ? '✓ Copied!' : 'Click to copy'}
+        </div>
+      </div>
 
-        <h3 style={{ color: '#f4e4bc', marginBottom: '16px' }}>
-          Players ({game.players.length}/{game.maxPlayers})
-        </h3>
+      <div style={{
+        background: 'rgba(255,255,255,0.03)',
+        border: '1px solid rgba(255,255,255,0.08)',
+        borderRadius: '24px',
+        padding: '32px',
+        maxWidth: '480px',
+        width: '100%',
+      }}>
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: '24px',
+        }}>
+          <h3 style={{ color: 'white', margin: 0, fontSize: '18px' }}>
+            Players
+          </h3>
+          <span style={{
+            background: 'rgba(255,255,255,0.1)',
+            padding: '6px 14px',
+            borderRadius: '20px',
+            color: '#888',
+            fontSize: '14px',
+          }}>
+            {game.players.length} / {game.maxPlayers}
+          </span>
+        </div>
 
-        {Array.from({ length: game.maxPlayers }).map((_, i) => {
-          const player = game.players[i];
-          return (
-            <div key={i} style={playerSlotStyle(!!player)}>
-              <span style={{ fontSize: '28px' }}>
-                {player ? (player.avatar || '👤') : '➕'}
-              </span>
-              <div style={{ flex: 1, color: '#f4e4bc' }}>
-                {player ? (
-                  <>
-                    <div style={{ fontWeight: 'bold' }}>
-                      {player.playerName}
-                      {player.isCpu && <span style={{ opacity: 0.7 }}> (CPU)</span>}
-                      {player.isHost && <span style={{ color: '#f39c12' }}> Host</span>}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          {Array.from({ length: game.maxPlayers }).map((_, i) => {
+            const player = game.players[i];
+            return (
+              <div
+                key={i}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '16px',
+                  padding: '16px 20px',
+                  borderRadius: '16px',
+                  background: player ? 'rgba(46, 204, 113, 0.1)' : 'rgba(255,255,255,0.03)',
+                  border: `1px solid ${player ? 'rgba(46, 204, 113, 0.2)' : 'rgba(255,255,255,0.05)'}`,
+                }}
+              >
+                <div style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '14px',
+                  background: player 
+                    ? 'linear-gradient(135deg, #2ecc71, #27ae60)'
+                    : 'rgba(255,255,255,0.05)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '24px',
+                }}>
+                  {player ? (player.avatar || '👤') : '?'}
+                </div>
+                <div style={{ flex: 1 }}>
+                  {player ? (
+                    <>
+                      <div style={{ color: 'white', fontWeight: '600', fontSize: '15px' }}>
+                        {player.playerName}
+                        {player.isHost && (
+                          <span style={{
+                            marginLeft: '8px',
+                            background: 'rgba(255,107,53,0.2)',
+                            color: '#ff6b35',
+                            padding: '2px 8px',
+                            borderRadius: '6px',
+                            fontSize: '11px',
+                            fontWeight: '500',
+                          }}>
+                            HOST
+                          </span>
+                        )}
+                      </div>
+                      {player.isCpu && (
+                        <div style={{ color: '#888', fontSize: '12px', marginTop: '2px' }}>
+                          CPU Player
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div style={{ color: '#555', fontSize: '14px' }}>
+                      Waiting for player...
                     </div>
-                  </>
-                ) : (
-                  <span style={{ opacity: 0.5 }}>Waiting for player...</span>
+                  )}
+                </div>
+                {player && (
+                  <div style={{
+                    width: '10px',
+                    height: '10px',
+                    borderRadius: '50%',
+                    background: '#2ecc71',
+                    boxShadow: '0 0 10px rgba(46, 204, 113, 0.5)',
+                  }} />
                 )}
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
 
         {error && (
           <div style={{
-            background: '#e74c3c',
-            color: 'white',
-            padding: '12px',
-            borderRadius: '8px',
-            marginTop: '16px',
+            background: 'rgba(231, 76, 60, 0.15)',
+            border: '1px solid rgba(231, 76, 60, 0.3)',
+            color: '#ff6b6b',
+            padding: '14px 16px',
+            borderRadius: '12px',
+            marginTop: '20px',
+            fontSize: '14px',
             textAlign: 'center',
           }}>
             {error}
@@ -234,25 +349,27 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
         )}
 
         {isHost && (
-          <div style={{ marginTop: '24px' }}>
+          <div style={{ marginTop: '24px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {game.players.length < game.maxPlayers && (
               <button
                 onClick={addCpu}
                 style={{
                   width: '100%',
-                  padding: '14px',
-                  borderRadius: '8px',
-                  border: 'none',
-                  background: 'linear-gradient(145deg, #3498db, #2980b9)',
+                  padding: '16px',
+                  borderRadius: '14px',
+                  border: '1px solid rgba(255,255,255,0.1)',
+                  background: 'rgba(255,255,255,0.05)',
                   color: 'white',
-                  fontSize: '16px',
-                  fontWeight: 'bold',
+                  fontSize: '15px',
+                  fontWeight: '500',
                   cursor: 'pointer',
-                  marginBottom: '12px',
-                  boxShadow: '0 4px 0 #1f618d',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '10px',
                 }}
               >
-                Add CPU Player
+                <span>🤖</span> Add CPU Player
               </button>
             )}
 
@@ -261,55 +378,40 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
               disabled={!canStart || starting}
               style={{
                 width: '100%',
-                padding: '16px',
-                borderRadius: '8px',
+                padding: '18px',
+                borderRadius: '14px',
                 border: 'none',
                 background: canStart 
-                  ? 'linear-gradient(145deg, #2ecc71, #27ae60)' 
-                  : 'rgba(255,255,255,0.2)',
+                  ? 'linear-gradient(135deg, #ff6b35, #e55a2b)'
+                  : 'rgba(255,255,255,0.1)',
                 color: 'white',
-                fontSize: '18px',
-                fontWeight: 'bold',
+                fontSize: '17px',
+                fontWeight: '700',
                 cursor: canStart ? 'pointer' : 'not-allowed',
-                boxShadow: canStart ? '0 4px 0 #1e8449' : 'none',
                 opacity: canStart ? 1 : 0.5,
+                boxShadow: canStart ? '0 8px 30px rgba(255, 107, 53, 0.3)' : 'none',
               }}
             >
-              {starting ? 'Starting...' : (canStart ? 'Start Game' : 'Need at least 2 players')}
+              {starting ? 'Starting...' : (canStart ? '🚀 Start Game' : 'Need at least 2 players')}
             </button>
           </div>
         )}
 
         {!isHost && (
-          <p style={{
-            color: '#f4e4bc',
-            textAlign: 'center',
+          <div style={{
             marginTop: '24px',
-            opacity: 0.8,
+            padding: '20px',
+            borderRadius: '14px',
+            background: 'rgba(255,255,255,0.03)',
+            textAlign: 'center',
           }}>
-            Waiting for host to start the game...
-          </p>
+            <div style={{ fontSize: '32px', marginBottom: '12px' }}>⏳</div>
+            <p style={{ color: '#888', margin: 0, fontSize: '14px' }}>
+              Waiting for host to start the game...
+            </p>
+          </div>
         )}
-
-        <button
-          onClick={onLeave}
-          style={backButtonStyle}
-        >
-          Leave Lobby
-        </button>
       </div>
     </div>
   );
 }
-
-const backButtonStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '12px',
-  borderRadius: '8px',
-  border: '2px solid rgba(255,255,255,0.3)',
-  background: 'transparent',
-  color: '#f4e4bc',
-  fontSize: '16px',
-  cursor: 'pointer',
-  marginTop: '16px',
-};
