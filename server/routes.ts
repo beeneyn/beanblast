@@ -207,6 +207,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Game not found" });
       }
       const players = await storage.getGamePlayers(game.id);
+      
+      if (game.status === 'active') {
+        const gameState = activeGames.get(game.id);
+        if (gameState) {
+          return res.json({ 
+            game: { ...game, players },
+            gameState: getPublicGameState(gameState)
+          });
+        }
+      }
+      
       res.json({ game: { ...game, players } });
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch game" });
