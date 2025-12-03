@@ -123,7 +123,7 @@ export const Game = ({ initialGameState, isOnline = false, onExit }: GameProps) 
           textShadow: '0 4px 8px rgba(0,0,0,0.5)',
           margin: 0,
         }}>
-          Lotta Beans
+          Bean Blast
         </h1>
         <p style={{ 
           color: '#d4a574',

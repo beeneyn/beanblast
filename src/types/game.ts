@@ -52,7 +52,7 @@ export const DEFAULT_RULES: RulesConfig = {
 export const GAME_MODE_PRESETS: { [key in GameMode]: { name: string; description: string; rules: Partial<RulesConfig> } } = {
   normal: {
     name: 'Normal Mode',
-    description: 'The classic Lotta Beans experience with all cards and mechanics.',
+    description: 'The classic Bean Blast experience with all cards and mechanics.',
     rules: {
       enableGhostMode: true,
       cardCounts: { ...BASE_CARD_COUNTS },

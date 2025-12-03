@@ -1,8 +1,8 @@
-# **Lotta Beans: Game Design & Rules Overview**
+# **Bean Blast: Game Design & Rules Overview**
 
 ## **1\. Game Overview**
 
-Title: Lotta Beans  
+Title: Bean Blast  
 Genre: Battle Royale / Party Card Game  
 Player Count: 2-5 Players  
 Objective: Be the last player with beans remaining in your stash.

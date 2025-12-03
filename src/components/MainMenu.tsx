@@ -86,7 +86,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame }: MainMenuPr
         marginBottom: '16px',
         fontFamily: 'serif',
       }}>
-        Lotta Beans
+        Bean Blast
       </h1>
 
       {user && (

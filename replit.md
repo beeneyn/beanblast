@@ -1,7 +1,7 @@
-# Lotta Beans - Battle Royale Card Game
+# Bean Blast - Battle Royale Card Game
 
 ## Overview
-Lotta Beans is a digital card game where 2-5 players compete to be the last one with beans remaining. The game features a wooden tabletop aesthetic, engaging mechanics including optional Ghost Mode, and a fully customizable rules system. Supports both offline play against CPU opponents and online multiplayer with friends.
+Bean Blast is a digital card game where 2-5 players compete to be the last one with beans remaining. The game features a wooden tabletop aesthetic, engaging mechanics including optional Ghost Mode, and a fully customizable rules system. Supports both offline play against CPU opponents and online multiplayer with friends.
 
 ## Current State
 - Full-stack application with custom email/password authentication

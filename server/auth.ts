@@ -27,7 +27,7 @@ export function getSession() {
   const sessionSecret = process.env.SESSION_SECRET || (
     process.env.NODE_ENV === "production" 
       ? (() => { throw new Error("SESSION_SECRET must be set in production"); })()
-      : "lotta-beans-dev-secret-key"
+      : "bean-blast-dev-secret-key"
   );
   
   return session({

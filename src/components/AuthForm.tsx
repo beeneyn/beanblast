@@ -103,7 +103,7 @@ export function AuthForm({ onPlayOffline }: AuthFormProps) {
         marginBottom: '32px',
         fontFamily: 'serif',
       }}>
-        Lotta Beans
+        Bean Blast
       </h1>
 
       <form onSubmit={handleSubmit} style={formStyle}>
