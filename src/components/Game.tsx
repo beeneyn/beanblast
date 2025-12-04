@@ -474,9 +474,11 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         }}>
           <div style={{
             flexShrink: 0,
+            width: '120px',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
+            justifyContent: 'center',
             position: 'relative',
           }}>
             {floatingTexts.filter(f => f.playerId === localPlayer.id).map(float => (
@@ -523,6 +525,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
             flexDirection: 'column',
             alignItems: 'center',
             gap: '8px',
+            minWidth: 0,
           }}>
             <div style={{ 
               display: 'flex',
@@ -553,6 +556,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
               position: 'relative',
               height: '160px',
               width: '100%',
+              maxWidth: '600px',
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'flex-end',
@@ -587,7 +591,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           
           <div style={{
             flexShrink: 0,
-            width: '180px',
+            width: '120px',
           }}>
             <GameLog logs={gameLogs} />
           </div>
