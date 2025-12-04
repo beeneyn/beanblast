@@ -456,17 +456,6 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           </div>
         </div>
 
-        <div style={{
-          display: 'flex',
-          justifyContent: 'center',
-          flexShrink: 0,
-        }}>
-          <PlayerArea
-            player={localPlayer}
-            isCurrentPlayer={currentPlayer.id === localPlayer.id}
-            floatingTexts={floatingTexts}
-          />
-        </div>
       </div>
 
       <div style={{
@@ -480,67 +469,91 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         gap: '12px',
         flexShrink: 0,
       }}>
-        <div style={{ 
+        <div style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '16px',
+          gap: '24px',
           width: '100%',
-          justifyContent: 'center',
+          maxWidth: '900px',
         }}>
-          <div style={{ 
-            color: 'rgba(255, 255, 255, 0.6)', 
-            fontSize: '12px',
-            textTransform: 'uppercase',
-            letterSpacing: '2px',
-          }}>
-            Your Hand
-          </div>
           <div style={{
-            color: '#ff6b35',
-            fontSize: '13px',
-            fontWeight: 'bold',
-            background: 'rgba(255, 107, 53, 0.15)',
-            padding: '4px 12px',
-            borderRadius: '12px',
+            flexShrink: 0,
           }}>
-            {localPlayer.hand.length} cards
+            <PlayerArea
+              player={localPlayer}
+              isCurrentPlayer={currentPlayer.id === localPlayer.id}
+              floatingTexts={floatingTexts}
+            />
           </div>
-        </div>
-        
-        <div style={{
-          position: 'relative',
-          height: '160px',
-          width: '100%',
-          maxWidth: '700px',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'flex-end',
-        }}>
-          {localPlayer.hand.map((card, index) => {
-            const isCardDisabled = !isLocalPlayerTurn || 
-              gameState.phase !== 'action' || 
-              gameState.actionsRemaining < card.actionCost ||
-              !canPlayCard(localPlayer, card);
+          
+          <div style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '8px',
+          }}>
+            <div style={{ 
+              display: 'flex',
+              alignItems: 'center',
+              gap: '16px',
+            }}>
+              <div style={{ 
+                color: 'rgba(255, 255, 255, 0.6)', 
+                fontSize: '12px',
+                textTransform: 'uppercase',
+                letterSpacing: '2px',
+              }}>
+                Your Hand
+              </div>
+              <div style={{
+                color: '#ff6b35',
+                fontSize: '13px',
+                fontWeight: 'bold',
+                background: 'rgba(255, 107, 53, 0.15)',
+                padding: '4px 12px',
+                borderRadius: '12px',
+              }}>
+                {localPlayer.hand.length} cards
+              </div>
+            </div>
             
-            return (
-              <Card
-                key={card.id}
-                card={card}
-                index={index}
-                totalCards={localPlayer.hand.length}
-                isFlipped={!(isLocalPlayerTurn && gameState.phase === 'draw')}
-                isSelected={selectedCardId === card.id}
-                disabled={isCardDisabled}
-                onClick={() => {
-                  if (selectedCardId === card.id) {
-                    setSelectedCardId(null);
-                  } else {
-                    setSelectedCardId(card.id);
-                  }
-                }}
-              />
-            );
-          })}
+            <div style={{
+              position: 'relative',
+              height: '160px',
+              width: '100%',
+              maxWidth: '700px',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'flex-end',
+            }}>
+              {localPlayer.hand.map((card, index) => {
+                const isCardDisabled = !isLocalPlayerTurn || 
+                  gameState.phase !== 'action' || 
+                  gameState.actionsRemaining < card.actionCost ||
+                  !canPlayCard(localPlayer, card);
+                
+                return (
+                  <Card
+                    key={card.id}
+                    card={card}
+                    index={index}
+                    totalCards={localPlayer.hand.length}
+                    isFlipped={!(isLocalPlayerTurn && gameState.phase === 'draw')}
+                    isSelected={selectedCardId === card.id}
+                    disabled={isCardDisabled}
+                    onClick={() => {
+                      if (selectedCardId === card.id) {
+                        setSelectedCardId(null);
+                      } else {
+                        setSelectedCardId(card.id);
+                      }
+                    }}
+                  />
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
