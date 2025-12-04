@@ -81,6 +81,7 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
     Healing: ["Fresh Can", "Magic Stalk", "Coffee Bean"],
     Defense: ["Tin Can"],
     Special: ["Kick The Can", "Market Crash", "The Big Spoon"],
+    Wildcard: ["Wild Bean", "Soul Reaper"],
   };
 
   const cardEmojis: Record<string, string> = {
@@ -95,6 +96,8 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
     "Kick The Can": "🦵",
     "Market Crash": "📉",
     "The Big Spoon": "🥄",
+    "Wild Bean": "🌈",
+    "Soul Reaper": "💀",
   };
 
   const isCardDisabled = (cardName: string): boolean => {
