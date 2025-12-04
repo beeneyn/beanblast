@@ -18,32 +18,34 @@ export const GameLog = ({ logs }: GameLogProps) => {
     <div
       ref={logRef}
       style={{
-        background: 'rgba(0, 0, 0, 0.6)',
+        background: 'rgba(0, 0, 0, 0.3)',
+        backdropFilter: 'blur(10px)',
         borderRadius: '12px',
         padding: '12px',
-        maxHeight: '200px',
+        height: '140px',
         overflowY: 'auto',
-        border: '2px solid rgba(255, 255, 255, 0.1)',
+        border: '1px solid rgba(255, 255, 255, 0.1)',
       }}
     >
       <div style={{ 
-        fontSize: '12px', 
-        fontWeight: 'bold', 
-        color: '#f5deb3',
+        fontSize: '10px', 
+        fontWeight: '600', 
+        color: 'rgba(255, 255, 255, 0.5)',
         marginBottom: '8px',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.2)',
-        paddingBottom: '4px',
+        textTransform: 'uppercase',
+        letterSpacing: '1.5px',
       }}>
         Game Log
       </div>
-      {logs.map((log, i) => (
+      {logs.slice(-8).map((log, i, arr) => (
         <div
           key={log.id}
           style={{
-            fontSize: '11px',
-            color: i === logs.length - 1 ? '#fff' : 'rgba(255, 255, 255, 0.7)',
-            padding: '3px 0',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+            fontSize: '10px',
+            color: i === arr.length - 1 ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.5)',
+            padding: '4px 0',
+            borderBottom: i < arr.length - 1 ? '1px solid rgba(255, 255, 255, 0.05)' : 'none',
+            transition: 'color 0.3s ease',
           }}
         >
           {log.message}

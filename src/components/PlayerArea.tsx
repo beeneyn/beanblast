@@ -1,5 +1,5 @@
 import { Player, FloatingText } from '../types/game';
-import { BeanContainer, BeanDisplay } from './BeanContainer';
+import { BeanContainer } from './BeanContainer';
 import { CardBack } from './Card';
 
 interface PlayerAreaProps {
@@ -20,9 +20,9 @@ export const PlayerArea = ({
   const playerFloats = floatingTexts.filter(f => f.playerId === player.id);
 
   const statusColors = {
-    alive: '#27ae60',
-    ghost: '#9b59b6',
-    eliminated: '#7f8c8d',
+    alive: '#4ade80',
+    ghost: '#a78bfa',
+    eliminated: '#6b7280',
   };
 
   const statusEmoji = {
@@ -38,30 +38,38 @@ export const PlayerArea = ({
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        padding: '12px',
+        padding: '14px 18px',
         background: isCurrentPlayer 
-          ? 'rgba(241, 196, 15, 0.2)' 
-          : 'rgba(0, 0, 0, 0.2)',
+          ? 'rgba(255, 107, 53, 0.15)' 
+          : 'rgba(255, 255, 255, 0.05)',
+        backdropFilter: 'blur(10px)',
         borderRadius: '16px',
         border: isCurrentPlayer 
-          ? '3px solid #f1c40f' 
+          ? '2px solid rgba(255, 107, 53, 0.6)' 
           : isSelectable 
-            ? '3px solid #e74c3c'
-            : '2px solid rgba(255, 255, 255, 0.1)',
+            ? '2px solid rgba(231, 76, 60, 0.8)'
+            : '1px solid rgba(255, 255, 255, 0.1)',
         position: 'relative',
-        minWidth: '140px',
+        minWidth: '130px',
         cursor: isSelectable ? 'pointer' : 'default',
-        transition: 'transform 0.2s, border-color 0.2s',
+        transition: 'all 0.25s ease',
         opacity: player.status === 'eliminated' ? 0.5 : 1,
-        filter: player.status === 'ghost' ? 'grayscale(0.3)' : 'none',
+        filter: player.status === 'ghost' ? 'saturate(0.7)' : 'none',
+        boxShadow: isCurrentPlayer 
+          ? '0 0 20px rgba(255, 107, 53, 0.2)' 
+          : 'none',
       }}
       onMouseEnter={(e) => {
         if (isSelectable) {
           e.currentTarget.style.transform = 'scale(1.05)';
+          e.currentTarget.style.borderColor = 'rgba(231, 76, 60, 1)';
         }
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.transform = 'scale(1)';
+        if (isSelectable) {
+          e.currentTarget.style.borderColor = 'rgba(231, 76, 60, 0.8)';
+        }
       }}
     >
       {playerFloats.map(float => (
@@ -72,12 +80,13 @@ export const PlayerArea = ({
             top: '-20px',
             left: '50%',
             transform: 'translateX(-50%)',
-            fontSize: '24px',
+            fontSize: '22px',
             fontWeight: 'bold',
             color: float.color,
-            textShadow: '0 2px 4px rgba(0,0,0,0.8)',
+            textShadow: '0 2px 8px rgba(0,0,0,0.8)',
             animation: 'floatUp 1.5s ease-out forwards',
             pointerEvents: 'none',
+            zIndex: 10,
           }}
         >
           {float.text}
@@ -85,32 +94,38 @@ export const PlayerArea = ({
       ))}
 
       <div style={{ 
-        fontSize: '40px',
+        fontSize: '36px',
         filter: player.status === 'eliminated' ? 'grayscale(1)' : 
                player.status === 'ghost' ? 'opacity(0.6)' : 'none',
+        marginBottom: '4px',
       }}>
         {player.avatar}
       </div>
 
       <div style={{ 
-        fontSize: '14px', 
-        fontWeight: 'bold',
-        color: '#f5deb3',
-        marginTop: '4px',
+        fontSize: '13px', 
+        fontWeight: '600',
+        color: 'rgba(255, 255, 255, 0.9)',
+        letterSpacing: '0.5px',
       }}>
         {player.name}{statusEmoji[player.status]}
       </div>
 
       <div style={{
-        fontSize: '10px',
+        fontSize: '9px',
         color: statusColors[player.status],
         fontWeight: 'bold',
         textTransform: 'uppercase',
+        letterSpacing: '1px',
+        marginTop: '2px',
+        padding: '2px 8px',
+        background: `${statusColors[player.status]}20`,
+        borderRadius: '10px',
       }}>
         {player.status}
       </div>
 
-      <div style={{ marginTop: '8px' }}>
+      <div style={{ marginTop: '10px' }}>
         <BeanContainer 
           type="plate" 
           beans={player.beans} 
@@ -122,24 +137,25 @@ export const PlayerArea = ({
       {!player.isHuman && player.hand.length > 0 && (
         <div style={{ 
           display: 'flex', 
-          marginTop: '8px',
+          marginTop: '10px',
           justifyContent: 'center',
         }}>
-          {player.hand.slice(0, 5).map((_, i) => (
+          {player.hand.slice(0, 4).map((_, i) => (
             <CardBack 
               key={i} 
               index={i} 
-              totalCards={Math.min(player.hand.length, 5)} 
+              totalCards={Math.min(player.hand.length, 4)} 
             />
           ))}
-          {player.hand.length > 5 && (
+          {player.hand.length > 4 && (
             <span style={{ 
-              fontSize: '12px', 
-              color: '#f5deb3',
-              marginLeft: '8px',
+              fontSize: '11px', 
+              color: 'rgba(255, 255, 255, 0.6)',
+              marginLeft: '6px',
               alignSelf: 'center',
+              fontWeight: '500',
             }}>
-              +{player.hand.length - 5}
+              +{player.hand.length - 4}
             </span>
           )}
         </div>

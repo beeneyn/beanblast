@@ -100,14 +100,15 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
   if (!gameState) {
     return (
       <div style={{
-        minHeight: '100vh',
-        background: 'linear-gradient(180deg, #2c1810, #1a0f09)',
+        height: '100vh',
+        background: 'linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         gap: '24px',
         fontFamily: '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif',
+        overflow: 'hidden',
       }}>
         {showRulesPanel && (
           <RulesPanel
@@ -120,42 +121,47 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         <div style={{ fontSize: '80px' }}>🫘</div>
         <h1 style={{ 
           fontSize: '48px', 
-          color: '#f5deb3',
-          textShadow: '0 4px 8px rgba(0,0,0,0.5)',
+          color: '#ff6b35',
+          textShadow: '0 4px 20px rgba(255, 107, 53, 0.4)',
           margin: 0,
+          fontWeight: 'bold',
+          letterSpacing: '2px',
         }}>
           Bean Blast
         </h1>
         <p style={{ 
-          color: '#d4a574',
-          fontSize: '16px',
+          color: 'rgba(255, 255, 255, 0.7)', 
+          fontSize: '16px', 
           margin: 0,
+          letterSpacing: '4px',
+          textTransform: 'uppercase',
         }}>
           Battle Royale Card Game
         </p>
-
+        
         {(() => {
-          const modeIcons: Record<string, string> = {
-            normal: '🎮',
-            hardcore: '💀',
-            shields_out: '⚔️',
-            custom: '🔧',
-          };
-          const modeColors: Record<string, string> = {
+          const currentMode = customRules.gameMode || 'normal';
+          const modeColors = {
             normal: '#27ae60',
             hardcore: '#e74c3c',
             shields_out: '#e67e22',
             custom: '#9b59b6',
           };
-          const currentMode = customRules.gameMode;
           const modeColor = modeColors[currentMode];
+          const modeIcons = {
+            normal: '⚖️',
+            hardcore: '💀',
+            shields_out: '⚔️',
+            custom: '🎛️',
+          };
           
           return (
             <div style={{
               marginTop: '8px',
               padding: '16px 24px',
-              background: `rgba(${currentMode === 'normal' ? '39, 174, 96' : currentMode === 'hardcore' ? '231, 76, 60' : currentMode === 'shields_out' ? '230, 126, 34' : '155, 89, 182'}, 0.15)`,
-              borderRadius: '12px',
+              background: 'rgba(255, 255, 255, 0.05)',
+              backdropFilter: 'blur(10px)',
+              borderRadius: '16px',
               border: `2px solid ${modeColor}`,
               textAlign: 'center',
             }}>
@@ -167,10 +173,10 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
               }}>
                 {modeIcons[currentMode]} {GAME_MODE_PRESETS[currentMode].name}
               </div>
-              <div style={{ color: '#d4a574', fontSize: '11px', marginBottom: '6px' }}>
+              <div style={{ color: 'rgba(255, 255, 255, 0.6)', fontSize: '11px', marginBottom: '6px' }}>
                 {GAME_MODE_PRESETS[currentMode].description}
               </div>
-              <div style={{ color: '#f1c40f', fontSize: '11px' }}>
+              <div style={{ color: '#ff6b35', fontSize: '11px' }}>
                 {customRules.startingBeans} beans | {customRules.startingHandSize} cards | {customRules.actionsPerTurn} actions | 
                 {customRules.enableGhostMode ? ' Ghosts ON' : ' Ghosts OFF'} |
                 {' '}{Object.values(customRules.cardCounts).reduce((a, b) => a + b, 0)} cards
@@ -183,10 +189,11 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           onClick={() => setShowRulesPanel(true)}
           style={{
             background: 'rgba(255, 255, 255, 0.1)',
-            border: '2px solid rgba(255, 255, 255, 0.3)',
-            borderRadius: '8px',
+            backdropFilter: 'blur(10px)',
+            border: '2px solid rgba(255, 255, 255, 0.2)',
+            borderRadius: '12px',
             padding: '12px 28px',
-            color: '#f5deb3',
+            color: 'rgba(255, 255, 255, 0.9)',
             fontSize: '14px',
             cursor: 'pointer',
             display: 'flex',
@@ -196,9 +203,11 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.4)';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)';
           }}
         >
           ⚙️ Change Mode & Rules
@@ -210,24 +219,24 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
               key={count}
               onClick={() => startGame(count)}
               style={{
-                background: 'linear-gradient(145deg, #8b5a2b, #6b3a1b)',
-                border: '3px solid #a67c52',
+                background: 'linear-gradient(145deg, #ff6b35, #e55a2b)',
+                border: 'none',
                 borderRadius: '12px',
                 padding: '16px 32px',
-                color: '#f5deb3',
+                color: 'white',
                 fontSize: '18px',
                 fontWeight: 'bold',
                 cursor: 'pointer',
-                transition: 'transform 0.2s, box-shadow 0.2s',
-                boxShadow: '0 4px 8px rgba(0,0,0,0.3)',
+                transition: 'all 0.2s',
+                boxShadow: '0 4px 15px rgba(255, 107, 53, 0.4)',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'scale(1.05)';
-                e.currentTarget.style.boxShadow = '0 6px 12px rgba(0,0,0,0.4)';
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 6px 20px rgba(255, 107, 53, 0.5)';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'scale(1)';
-                e.currentTarget.style.boxShadow = '0 4px 8px rgba(0,0,0,0.3)';
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 4px 15px rgba(255, 107, 53, 0.4)';
               }}
             >
               {count} Players
@@ -248,46 +257,58 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
   if (gameState.phase === 'gameOver' && gameState.winner) {
     return (
       <div style={{
-        minHeight: '100vh',
-        background: 'linear-gradient(180deg, #2c1810, #1a0f09)',
+        height: '100vh',
+        background: 'linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         gap: '24px',
         fontFamily: '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif',
+        overflow: 'hidden',
       }}>
         <Confetti show={true} />
-        <div style={{ fontSize: '80px' }}>
+        <div style={{ fontSize: '100px' }}>
           {gameState.winner.id === localPlayer.id ? '🏆' : '😢'}
         </div>
         <h1 style={{ 
-          fontSize: '48px', 
-          color: '#f5deb3',
-          textShadow: '0 4px 8px rgba(0,0,0,0.5)',
+          fontSize: '52px', 
+          color: gameState.winner.id === localPlayer.id ? '#ff6b35' : '#fff',
+          textShadow: '0 4px 20px rgba(255, 107, 53, 0.4)',
           margin: 0,
+          fontWeight: 'bold',
         }}>
-          {gameState.winner.id === localPlayer.id ? 'You Win!' : `${gameState.winner.name} Wins!`}
+          {gameState.winner.id === localPlayer.id ? 'Victory!' : `${gameState.winner.name} Wins!`}
         </h1>
         <p style={{ 
-          color: '#d4a574',
-          fontSize: '18px',
+          color: 'rgba(255, 255, 255, 0.7)',
+          fontSize: '20px',
           margin: 0,
         }}>
-          Final Bean Count: {gameState.winner.beans}
+          Final Bean Count: <span style={{ color: '#ff6b35', fontWeight: 'bold' }}>{gameState.winner.beans}</span>
         </p>
         <button
           onClick={() => initializeGame(gameState.players.length, customRules)}
           style={{
             marginTop: '24px',
-            background: 'linear-gradient(145deg, #27ae60, #1e8449)',
-            border: '3px solid #2ecc71',
+            background: 'linear-gradient(145deg, #ff6b35, #e55a2b)',
+            border: 'none',
             borderRadius: '12px',
-            padding: '16px 32px',
+            padding: '16px 40px',
             color: 'white',
             fontSize: '18px',
             fontWeight: 'bold',
             cursor: 'pointer',
+            boxShadow: '0 4px 15px rgba(255, 107, 53, 0.4)',
+            transition: 'all 0.2s',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'translateY(-2px)';
+            e.currentTarget.style.boxShadow = '0 6px 20px rgba(255, 107, 53, 0.5)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = '0 4px 15px rgba(255, 107, 53, 0.4)';
           }}
         >
           Play Again
@@ -296,21 +317,17 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     );
   }
 
+  const handWidth = Math.min(localPlayer.hand.length * 55 + 100, 800);
+
   return (
     <div style={{
-      minHeight: '100vh',
-      background: `
-        radial-gradient(ellipse at center, #3d2817 0%, #2c1810 50%, #1a0f09 100%)
-      `,
-      backgroundImage: `
-        radial-gradient(ellipse at center, #3d2817 0%, #2c1810 50%, #1a0f09 100%),
-        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")
-      `,
-      padding: '16px',
+      height: '100vh',
+      background: 'linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
       fontFamily: '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif',
       display: 'flex',
       flexDirection: 'column',
-      gap: '16px',
+      overflow: 'hidden',
+      position: 'relative',
     }}>
       <Confetti show={showConfetti} />
       
@@ -338,98 +355,164 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        padding: '8px 16px',
-        background: 'rgba(0, 0, 0, 0.4)',
-        borderRadius: '12px',
+        padding: '12px 20px',
+        background: 'rgba(0, 0, 0, 0.3)',
+        backdropFilter: 'blur(10px)',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+        flexShrink: 0,
       }}>
-        <div style={{ color: '#f5deb3', fontSize: '14px' }}>
-          <strong>Turn {gameState.turnNumber}</strong> - {currentPlayer.name}'s Turn
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ 
+            color: '#ff6b35', 
+            fontSize: '20px', 
+            fontWeight: 'bold',
+            letterSpacing: '1px',
+          }}>
+            🫘 Bean Blast
+          </div>
+          <div style={{ 
+            color: 'rgba(255, 255, 255, 0.5)', 
+            fontSize: '13px',
+            padding: '4px 12px',
+            background: 'rgba(255, 255, 255, 0.1)',
+            borderRadius: '20px',
+          }}>
+            Turn {gameState.turnNumber}
+          </div>
         </div>
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <span style={{ color: '#f5deb3', fontSize: '14px' }}>
-            Phase: <strong>{gameState.phase}</strong>
-          </span>
+        
+        <div style={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: '12px',
+        }}>
+          <div style={{ 
+            color: isLocalPlayerTurn ? '#ff6b35' : 'rgba(255, 255, 255, 0.7)', 
+            fontSize: '14px',
+            fontWeight: isLocalPlayerTurn ? 'bold' : 'normal',
+          }}>
+            {isLocalPlayerTurn ? "Your Turn" : `${currentPlayer.name}'s Turn`}
+          </div>
+          <div style={{ 
+            color: 'rgba(255, 255, 255, 0.5)', 
+            fontSize: '12px',
+            textTransform: 'uppercase',
+            letterSpacing: '1px',
+          }}>
+            {gameState.phase}
+          </div>
           {isLocalPlayerTurn && (
-            <span style={{ 
-              color: '#f1c40f', 
+            <div style={{ 
+              color: '#ffd93d', 
               fontSize: '14px',
-              background: 'rgba(241, 196, 15, 0.2)',
-              padding: '4px 8px',
-              borderRadius: '8px',
+              fontWeight: 'bold',
+              background: 'rgba(255, 217, 61, 0.15)',
+              padding: '6px 14px',
+              borderRadius: '20px',
+              border: '1px solid rgba(255, 217, 61, 0.3)',
             }}>
-              {gameState.actionsRemaining}⚡ Actions
-            </span>
+              {gameState.actionsRemaining} ⚡
+            </div>
           )}
         </div>
       </div>
 
       <div style={{
+        flex: 1,
         display: 'flex',
-        justifyContent: 'center',
-        gap: '16px',
-        flexWrap: 'wrap',
+        flexDirection: 'column',
+        padding: '16px',
+        gap: '12px',
+        minHeight: 0,
       }}>
-        {opponents.map(opponent => (
+        <div style={{
+          display: 'flex',
+          justifyContent: 'center',
+          gap: '12px',
+          flexWrap: 'wrap',
+          flexShrink: 0,
+        }}>
+          {opponents.map(opponent => (
+            <PlayerArea
+              key={opponent.id}
+              player={opponent}
+              isCurrentPlayer={currentPlayer.id === opponent.id}
+              floatingTexts={floatingTexts}
+            />
+          ))}
+        </div>
+
+        <div style={{
+          flex: 1,
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          gap: '32px',
+          minHeight: 0,
+        }}>
+          <BeanContainer type="can" beans={gameState.can} label="The Can" size="medium" />
+          <BeanContainer type="pot" beans={gameState.pot} label="The Pot" size="large" />
+          <div style={{ width: '180px' }}>
+            <GameLog logs={gameLogs} />
+          </div>
+        </div>
+
+        <div style={{
+          display: 'flex',
+          justifyContent: 'center',
+          flexShrink: 0,
+        }}>
           <PlayerArea
-            key={opponent.id}
-            player={opponent}
-            isCurrentPlayer={currentPlayer.id === opponent.id}
+            player={localPlayer}
+            isCurrentPlayer={currentPlayer.id === localPlayer.id}
             floatingTexts={floatingTexts}
           />
-        ))}
-      </div>
-
-      <div style={{
-        display: 'flex',
-        justifyContent: 'center',
-        gap: '40px',
-        alignItems: 'center',
-        padding: '16px',
-      }}>
-        <BeanContainer type="can" beans={gameState.can} label="The Can" size="medium" />
-        <BeanContainer type="pot" beans={gameState.pot} label="The Pot" size="large" />
-        <div style={{ width: '200px' }}>
-          <GameLog logs={gameLogs} />
         </div>
       </div>
 
       <div style={{
-        display: 'flex',
-        justifyContent: 'center',
-        marginTop: '8px',
-      }}>
-        <PlayerArea
-          player={localPlayer}
-          isCurrentPlayer={currentPlayer.id === localPlayer.id}
-          floatingTexts={floatingTexts}
-        />
-      </div>
-
-      <div style={{
+        background: 'rgba(0, 0, 0, 0.4)',
+        backdropFilter: 'blur(10px)',
+        borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+        padding: '16px 20px 24px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: '16px',
-        padding: '16px',
-        background: 'rgba(0, 0, 0, 0.3)',
-        borderRadius: '16px',
-        margin: '0 auto',
-        maxWidth: '100%',
+        gap: '12px',
+        flexShrink: 0,
       }}>
         <div style={{ 
-          color: '#f5deb3', 
-          fontSize: '14px',
-          fontWeight: 'bold',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '16px',
+          width: '100%',
+          justifyContent: 'center',
         }}>
-          Your Hand ({localPlayer.hand.length} cards)
+          <div style={{ 
+            color: 'rgba(255, 255, 255, 0.6)', 
+            fontSize: '12px',
+            textTransform: 'uppercase',
+            letterSpacing: '2px',
+          }}>
+            Your Hand
+          </div>
+          <div style={{
+            color: '#ff6b35',
+            fontSize: '13px',
+            fontWeight: 'bold',
+            background: 'rgba(255, 107, 53, 0.15)',
+            padding: '4px 12px',
+            borderRadius: '12px',
+          }}>
+            {localPlayer.hand.length} cards
+          </div>
         </div>
         
         <div style={{
-          display: 'flex',
-          gap: '8px',
-          justifyContent: 'center',
-          flexWrap: 'wrap',
-          padding: '8px',
+          position: 'relative',
+          height: '150px',
+          width: `${handWidth}px`,
+          maxWidth: '100%',
         }}>
           {localPlayer.hand.map((card, index) => (
             <Card
@@ -448,23 +531,32 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           ))}
         </div>
 
-        <div style={{ display: 'flex', gap: '16px' }}>
+        <div style={{ display: 'flex', gap: '12px' }}>
           {isLocalPlayerTurn && gameState.phase === 'draw' && (
             <button
               onClick={drawCard}
               style={{
                 background: 'linear-gradient(145deg, #3498db, #2980b9)',
-                border: '3px solid #5dade2',
-                borderRadius: '12px',
-                padding: '12px 24px',
+                border: 'none',
+                borderRadius: '10px',
+                padding: '12px 28px',
                 color: 'white',
-                fontSize: '16px',
+                fontSize: '15px',
                 fontWeight: 'bold',
                 cursor: 'pointer',
-                boxShadow: '0 4px 8px rgba(0,0,0,0.3)',
+                boxShadow: '0 4px 15px rgba(52, 152, 219, 0.4)',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 6px 20px rgba(52, 152, 219, 0.5)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 4px 15px rgba(52, 152, 219, 0.4)';
               }}
             >
-              Draw Card
+              📥 Draw Card
             </button>
           )}
           
@@ -473,17 +565,26 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
               onClick={endTurn}
               style={{
                 background: 'linear-gradient(145deg, #e74c3c, #c0392b)',
-                border: '3px solid #ec7063',
-                borderRadius: '12px',
-                padding: '12px 24px',
+                border: 'none',
+                borderRadius: '10px',
+                padding: '12px 28px',
                 color: 'white',
-                fontSize: '16px',
+                fontSize: '15px',
                 fontWeight: 'bold',
                 cursor: 'pointer',
-                boxShadow: '0 4px 8px rgba(0,0,0,0.3)',
+                boxShadow: '0 4px 15px rgba(231, 76, 60, 0.4)',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 6px 20px rgba(231, 76, 60, 0.5)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 4px 15px rgba(231, 76, 60, 0.4)';
               }}
             >
-              End Turn
+              ⏭️ End Turn
             </button>
           )}
         </div>

@@ -9,31 +9,34 @@ interface BeanContainerProps {
 
 export const BeanContainer = ({ type, beans, label, size = 'medium' }: BeanContainerProps) => {
   const sizes = {
-    small: { container: 60, font: 16, labelFont: 10 },
-    medium: { container: 90, font: 24, labelFont: 12 },
-    large: { container: 120, font: 32, labelFont: 14 },
+    small: { container: 55, font: 15, labelFont: 9, emoji: 14 },
+    medium: { container: 85, font: 22, labelFont: 11, emoji: 20 },
+    large: { container: 110, font: 28, labelFont: 13, emoji: 26 },
   };
 
-  const { container, font, labelFont } = sizes[size];
+  const { container, font, labelFont, emoji } = sizes[size];
 
   const styles: Record<string, CSSProperties> = {
     plate: {
-      background: 'radial-gradient(ellipse at 30% 30%, #dda15e, #bc6c25)',
+      background: 'linear-gradient(145deg, rgba(255, 107, 53, 0.3), rgba(255, 107, 53, 0.15))',
       borderRadius: '50%',
-      border: '4px solid #9c5c20',
-      boxShadow: 'inset 0 -10px 20px rgba(0,0,0,0.2), 0 4px 8px rgba(0,0,0,0.3)',
+      border: '2px solid rgba(255, 107, 53, 0.4)',
+      boxShadow: 'inset 0 -8px 16px rgba(0,0,0,0.2), 0 4px 12px rgba(0,0,0,0.2), 0 0 20px rgba(255, 107, 53, 0.1)',
+      backdropFilter: 'blur(8px)',
     },
     pot: {
-      background: 'linear-gradient(180deg, #4a4a4a, #2d2d2d)',
-      borderRadius: '10px 10px 30px 30px',
-      border: '4px solid #3d3d3d',
-      boxShadow: 'inset 0 -10px 20px rgba(0,0,0,0.3), 0 4px 8px rgba(0,0,0,0.3)',
+      background: 'linear-gradient(180deg, rgba(255, 217, 61, 0.25), rgba(255, 193, 7, 0.15))',
+      borderRadius: '10px 10px 28px 28px',
+      border: '2px solid rgba(255, 217, 61, 0.4)',
+      boxShadow: 'inset 0 -10px 20px rgba(0,0,0,0.2), 0 4px 12px rgba(0,0,0,0.2), 0 0 30px rgba(255, 217, 61, 0.15)',
+      backdropFilter: 'blur(8px)',
     },
     can: {
-      background: 'linear-gradient(180deg, #b0b0b0, #808080)',
+      background: 'linear-gradient(180deg, rgba(148, 163, 184, 0.25), rgba(100, 116, 139, 0.15))',
       borderRadius: '8px',
-      border: '4px solid #606060',
-      boxShadow: 'inset 0 -10px 20px rgba(0,0,0,0.2), 0 4px 8px rgba(0,0,0,0.3)',
+      border: '2px solid rgba(148, 163, 184, 0.4)',
+      boxShadow: 'inset 0 -8px 16px rgba(0,0,0,0.2), 0 4px 12px rgba(0,0,0,0.2)',
+      backdropFilter: 'blur(8px)',
     },
   };
 
@@ -43,8 +46,14 @@ export const BeanContainer = ({ type, beans, label, size = 'medium' }: BeanConta
     can: '🥫',
   };
 
+  const glowColors = {
+    plate: 'rgba(255, 107, 53, 0.5)',
+    pot: 'rgba(255, 217, 61, 0.5)',
+    can: 'rgba(148, 163, 184, 0.3)',
+  };
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
       <div
         style={{
           ...styles[type],
@@ -54,23 +63,30 @@ export const BeanContainer = ({ type, beans, label, size = 'medium' }: BeanConta
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
+          transition: 'all 0.3s ease',
+          position: 'relative',
         }}
       >
-        <div style={{ fontSize: font * 0.8 }}>{emojis[type]}</div>
+        <div style={{ 
+          fontSize: emoji,
+          filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))',
+        }}>{emojis[type]}</div>
         <div style={{ 
           fontSize: font, 
           fontWeight: 'bold', 
-          color: type === 'plate' ? '#2c1810' : 'white',
-          textShadow: type === 'plate' ? 'none' : '0 2px 4px rgba(0,0,0,0.5)',
+          color: 'white',
+          textShadow: `0 2px 8px rgba(0,0,0,0.5), 0 0 20px ${glowColors[type]}`,
+          letterSpacing: '0.5px',
         }}>
           {beans}
         </div>
       </div>
       <div style={{ 
         fontSize: labelFont, 
-        fontWeight: 'bold', 
-        color: '#f5deb3',
-        textShadow: '0 1px 2px rgba(0,0,0,0.8)',
+        fontWeight: '600', 
+        color: 'rgba(255, 255, 255, 0.7)',
+        textTransform: 'uppercase',
+        letterSpacing: '1.5px',
       }}>
         {label}
       </div>
@@ -106,7 +122,7 @@ export const BeanDisplay = ({ beans, isGhost }: BeanDisplayProps) => {
     }}>
       {beanEmojis}
       {beans > 10 && (
-        <span style={{ fontSize: '12px', color: '#f5deb3' }}>+{beans - 10}</span>
+        <span style={{ fontSize: '12px', color: 'rgba(255, 255, 255, 0.7)' }}>+{beans - 10}</span>
       )}
     </div>
   );

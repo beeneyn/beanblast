@@ -25,7 +25,8 @@ export const DefensePrompt = ({
       left: 0,
       right: 0,
       bottom: 0,
-      background: 'rgba(0, 0, 0, 0.85)',
+      background: 'rgba(0, 0, 0, 0.9)',
+      backdropFilter: 'blur(10px)',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
@@ -33,65 +34,100 @@ export const DefensePrompt = ({
       zIndex: 600,
     }}>
       <div style={{
-        background: 'linear-gradient(180deg, #4a3728, #2c1810)',
-        borderRadius: '20px',
-        padding: '32px',
-        border: '4px solid #8b5a2b',
-        maxWidth: '500px',
+        background: 'linear-gradient(180deg, rgba(26, 26, 46, 0.98), rgba(15, 52, 96, 0.98))',
+        borderRadius: '24px',
+        padding: '32px 40px',
+        border: '2px solid rgba(231, 76, 60, 0.4)',
+        maxWidth: '550px',
         textAlign: 'center',
+        boxShadow: '0 0 60px rgba(231, 76, 60, 0.2), 0 20px 60px rgba(0, 0, 0, 0.5)',
       }}>
         <div style={{ 
-          fontSize: '28px', 
+          fontSize: '26px', 
           fontWeight: 'bold', 
           color: '#e74c3c',
-          marginBottom: '16px',
+          marginBottom: '8px',
+          textShadow: '0 0 20px rgba(231, 76, 60, 0.5)',
         }}>
-          Incoming Attack!
+          ⚠️ Incoming Attack!
+        </div>
+        <div style={{ 
+          fontSize: '13px', 
+          color: 'rgba(255, 255, 255, 0.5)',
+          marginBottom: '24px',
+        }}>
+          You're under attack! Defend or take the damage.
         </div>
         
         <div style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '16px',
-          marginBottom: '24px',
+          gap: '20px',
+          marginBottom: '28px',
+          padding: '16px',
+          background: 'rgba(0, 0, 0, 0.3)',
+          borderRadius: '16px',
         }}>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '48px' }}>{attacker.avatar}</div>
-            <div style={{ color: '#f5deb3', fontSize: '14px' }}>{attacker.name}</div>
+            <div style={{ fontSize: '44px', marginBottom: '4px' }}>{attacker.avatar}</div>
+            <div style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '12px', fontWeight: '600' }}>{attacker.name}</div>
           </div>
-          <div style={{ fontSize: '32px' }}>➡️</div>
+          <div style={{ 
+            fontSize: '20px',
+            color: '#e74c3c',
+          }}>→</div>
           <div style={{
             padding: '8px',
-            background: 'rgba(231, 76, 60, 0.3)',
+            background: 'rgba(231, 76, 60, 0.15)',
             borderRadius: '12px',
+            border: '1px solid rgba(231, 76, 60, 0.3)',
+            position: 'relative',
           }}>
             <CardComponent card={attackCard} disabled />
           </div>
-          <div style={{ fontSize: '32px' }}>➡️</div>
+          <div style={{ 
+            fontSize: '20px',
+            color: '#e74c3c',
+          }}>→</div>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '48px' }}>{target.avatar}</div>
-            <div style={{ color: '#f5deb3', fontSize: '14px' }}>{target.name}</div>
+            <div style={{ fontSize: '44px', marginBottom: '4px' }}>{target.avatar}</div>
+            <div style={{ color: '#ff6b35', fontSize: '12px', fontWeight: '600' }}>{target.name}</div>
           </div>
         </div>
 
         <div style={{ 
-          color: '#f5deb3', 
-          fontSize: '16px',
-          marginBottom: '24px',
+          color: 'rgba(255, 255, 255, 0.7)', 
+          fontSize: '14px',
+          marginBottom: '20px',
         }}>
-          You have {defenseCards.length} defense card(s). Play one to block?
+          You have <span style={{ color: '#3498db', fontWeight: 'bold' }}>{defenseCards.length}</span> defense card(s). Play one to block?
         </div>
         
         <div style={{ 
           display: 'flex', 
-          gap: '12px', 
+          gap: '14px', 
           flexWrap: 'wrap', 
           justifyContent: 'center',
-          marginBottom: '20px',
+          marginBottom: '24px',
+          position: 'relative',
+          minHeight: defenseCards.length > 0 ? '160px' : '0',
         }}>
-          {defenseCards.map(card => (
-            <div key={card.id} onClick={() => onDefend(card)}>
+          {defenseCards.map((card, index) => (
+            <div 
+              key={card.id} 
+              style={{
+                position: 'relative',
+                cursor: 'pointer',
+                transition: 'transform 0.2s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-10px) scale(1.05)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0) scale(1)';
+              }}
+            >
               <CardComponent card={card} onClick={() => onDefend(card)} />
             </div>
           ))}
@@ -100,24 +136,26 @@ export const DefensePrompt = ({
         <button
           onClick={onSkip}
           style={{
-            background: 'rgba(231, 76, 60, 0.3)',
-            border: '2px solid #e74c3c',
+            background: 'linear-gradient(145deg, rgba(231, 76, 60, 0.3), rgba(192, 57, 43, 0.3))',
+            border: '2px solid rgba(231, 76, 60, 0.6)',
             borderRadius: '12px',
-            padding: '12px 32px',
-            color: '#f5deb3',
-            fontSize: '16px',
+            padding: '14px 36px',
+            color: 'white',
+            fontSize: '15px',
             fontWeight: 'bold',
             cursor: 'pointer',
-            transition: 'background 0.2s',
+            transition: 'all 0.2s ease',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'rgba(231, 76, 60, 0.5)';
+            e.currentTarget.style.background = 'linear-gradient(145deg, rgba(231, 76, 60, 0.5), rgba(192, 57, 43, 0.5))';
+            e.currentTarget.style.boxShadow = '0 0 20px rgba(231, 76, 60, 0.3)';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'rgba(231, 76, 60, 0.3)';
+            e.currentTarget.style.background = 'linear-gradient(145deg, rgba(231, 76, 60, 0.3), rgba(192, 57, 43, 0.3))';
+            e.currentTarget.style.boxShadow = 'none';
           }}
         >
-          Take the Hit ({attackCard.effect.damage} damage)
+          Take the Hit ({attackCard.effect.damage || 0} damage)
         </button>
       </div>
     </div>
