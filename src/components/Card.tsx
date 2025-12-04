@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Card as CardType } from '../types/game';
 
 interface CardProps {
@@ -26,6 +27,8 @@ const getArcParams = (totalCards: number) => {
 };
 
 export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, rotation = 0, index = 0, totalCards = 1 }: CardProps) => {
+  const [isHovered, setIsHovered] = useState(false);
+  
   const typeColors: Record<string, { bg: string; border: string; glow: string }> = {
     attack: { bg: 'linear-gradient(145deg, #e74c3c, #c0392b)', border: '#ff6b6b', glow: 'rgba(231, 76, 60, 0.5)' },
     steal: { bg: 'linear-gradient(145deg, #f39c12, #d68910)', border: '#ffd93d', glow: 'rgba(243, 156, 18, 0.5)' },
@@ -47,6 +50,12 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, rotati
   
   const baseWidth = 90 * cardScale;
   const baseHeight = 130 * cardScale;
+
+  const canHover = !disabled && isFlipped;
+  const showHover = isHovered && canHover;
+  
+  const hoverAngle = cardAngle * 0.3;
+  const hoverY = y - 35;
 
   if (isBack) {
     return (
@@ -77,32 +86,26 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, rotati
 
   return (
     <div
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       style={{
         position: 'absolute',
         left: '50%',
         marginLeft: `${-baseWidth / 2}px`,
         width: `${baseWidth}px`,
         height: `${baseHeight}px`,
-        transform: `translateX(${x}px) translateY(${y}px) rotate(${cardAngle}deg)`,
+        transform: showHover
+          ? `translateX(${x}px) translateY(${hoverY}px) rotate(${hoverAngle}deg) scale(1.15)`
+          : `translateX(${x}px) translateY(${y}px) rotate(${cardAngle}deg) scale(1)`,
         transformOrigin: 'center 200%',
-        transition: 'transform 0.25s cubic-bezier(0.34, 1.2, 0.64, 1)',
-        zIndex: index + 1,
+        transition: 'transform 0.2s ease-out, z-index 0s',
+        zIndex: showHover ? 100 : index + 1,
         perspective: '1000px',
-      }}
-      onMouseEnter={(e) => {
-        if (!disabled && isFlipped) {
-          const hoverAngle = cardAngle * 0.3;
-          e.currentTarget.style.transform = `translateX(${x}px) translateY(${y - 35}px) rotate(${hoverAngle}deg) scale(1.12)`;
-          e.currentTarget.style.zIndex = '100';
-        }
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = `translateX(${x}px) translateY(${y}px) rotate(${cardAngle}deg)`;
-        e.currentTarget.style.zIndex = String(index + 1);
+        cursor: canHover ? 'pointer' : 'default',
       }}
     >
       <div
-        onClick={disabled || !isFlipped ? undefined : onClick}
+        onClick={canHover ? onClick : undefined}
         style={{
           width: '100%',
           height: '100%',
@@ -110,7 +113,6 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, rotati
           transformStyle: 'preserve-3d',
           transition: 'transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1)',
           transform: isFlipped ? 'rotateY(0deg)' : 'rotateY(180deg)',
-          cursor: disabled || !isFlipped ? 'default' : 'pointer',
         }}
       >
         <div
@@ -126,9 +128,12 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, rotati
             flexDirection: 'column',
             padding: `${8 * cardScale}px`,
             opacity: disabled ? 0.5 : 1,
-            boxShadow: `0 4px 12px rgba(0,0,0,0.4), 0 0 15px ${disabled ? 'transparent' : colors.glow}`,
+            boxShadow: showHover 
+              ? `0 15px 35px rgba(0,0,0,0.5), 0 0 25px ${colors.glow}`
+              : `0 4px 12px rgba(0,0,0,0.4), 0 0 15px ${disabled ? 'transparent' : colors.glow}`,
             color: 'white',
             filter: disabled ? 'grayscale(30%)' : 'none',
+            transition: 'box-shadow 0.2s ease-out',
           }}
         >
           <div style={{ 
