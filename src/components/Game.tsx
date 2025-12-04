@@ -317,8 +317,6 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     );
   }
 
-  const handWidth = Math.min(localPlayer.hand.length * 55 + 100, 800);
-
   return (
     <div style={{
       height: '100vh',
@@ -510,9 +508,12 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         
         <div style={{
           position: 'relative',
-          height: '150px',
-          width: `${handWidth}px`,
-          maxWidth: '100%',
+          height: '160px',
+          width: '100%',
+          maxWidth: '700px',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'flex-end',
         }}>
           {localPlayer.hand.map((card, index) => (
             <Card

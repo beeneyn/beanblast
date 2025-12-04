@@ -10,32 +10,49 @@ interface CardProps {
   totalCards?: number;
 }
 
+const getArcParams = (totalCards: number) => {
+  if (totalCards <= 4) {
+    return { maxAngle: 12, radius: 400, cardScale: 1 };
+  } else if (totalCards <= 7) {
+    return { maxAngle: 18, radius: 380, cardScale: 1 };
+  } else if (totalCards <= 12) {
+    return { maxAngle: 25, radius: 350, cardScale: 0.95 };
+  } else if (totalCards <= 18) {
+    return { maxAngle: 30, radius: 320, cardScale: 0.88 };
+  } else {
+    return { maxAngle: 35, radius: 300, cardScale: 0.82 };
+  }
+};
+
 export const Card = ({ card, onClick, disabled, isBack, rotation = 0, index = 0, totalCards = 1 }: CardProps) => {
   const typeColors: Record<string, { bg: string; border: string; glow: string }> = {
-    attack: { bg: 'linear-gradient(145deg, #e74c3c, #c0392b)', border: '#ff6b6b', glow: 'rgba(231, 76, 60, 0.4)' },
-    steal: { bg: 'linear-gradient(145deg, #f39c12, #d68910)', border: '#ffd93d', glow: 'rgba(243, 156, 18, 0.4)' },
-    healing: { bg: 'linear-gradient(145deg, #27ae60, #1e8449)', border: '#6bcf7f', glow: 'rgba(39, 174, 96, 0.4)' },
-    defense: { bg: 'linear-gradient(145deg, #3498db, #2980b9)', border: '#74b9ff', glow: 'rgba(52, 152, 219, 0.4)' },
-    special: { bg: 'linear-gradient(145deg, #9b59b6, #8e44ad)', border: '#c39bd3', glow: 'rgba(155, 89, 182, 0.4)' },
+    attack: { bg: 'linear-gradient(145deg, #e74c3c, #c0392b)', border: '#ff6b6b', glow: 'rgba(231, 76, 60, 0.5)' },
+    steal: { bg: 'linear-gradient(145deg, #f39c12, #d68910)', border: '#ffd93d', glow: 'rgba(243, 156, 18, 0.5)' },
+    healing: { bg: 'linear-gradient(145deg, #27ae60, #1e8449)', border: '#6bcf7f', glow: 'rgba(39, 174, 96, 0.5)' },
+    defense: { bg: 'linear-gradient(145deg, #3498db, #2980b9)', border: '#74b9ff', glow: 'rgba(52, 152, 219, 0.5)' },
+    special: { bg: 'linear-gradient(145deg, #9b59b6, #8e44ad)', border: '#c39bd3', glow: 'rgba(155, 89, 182, 0.5)' },
   };
 
   const colors = typeColors[card.type] || typeColors.attack;
   
-  const centerIndex = (totalCards - 1) / 2;
-  const offset = index - centerIndex;
-  const maxAngle = Math.min(totalCards * 3, 30);
-  const fanAngle = totalCards > 1 ? offset * (maxAngle / Math.max(totalCards - 1, 1)) : 0;
-  const finalRotation = rotation + fanAngle;
+  const { maxAngle, radius, cardScale } = getArcParams(totalCards);
   
-  const curveHeight = Math.pow(Math.abs(offset), 1.5) * 8;
-  const horizontalSpread = offset * (totalCards > 10 ? 45 : 55);
+  const angleStep = totalCards > 1 ? (maxAngle * 2) / (totalCards - 1) : 0;
+  const cardAngle = totalCards > 1 ? -maxAngle + (index * angleStep) : 0;
+  const angleRad = (cardAngle * Math.PI) / 180;
+  
+  const x = radius * Math.sin(angleRad);
+  const y = radius * (1 - Math.cos(angleRad));
+  
+  const baseWidth = 90 * cardScale;
+  const baseHeight = 130 * cardScale;
 
   if (isBack) {
     return (
       <div
         style={{
-          width: '70px',
-          height: '100px',
+          width: `${baseWidth * 0.75}px`,
+          height: `${baseHeight * 0.75}px`,
           background: 'linear-gradient(145deg, #2c3e50, #1a252f)',
           borderRadius: '10px',
           border: '2px solid #4a6278',
@@ -43,11 +60,16 @@ export const Card = ({ card, onClick, disabled, isBack, rotation = 0, index = 0,
           alignItems: 'center',
           justifyContent: 'center',
           boxShadow: '0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)',
-          transform: `rotate(${finalRotation}deg) translateY(${curveHeight}px)`,
+          transform: `translateX(${x}px) translateY(${y}px) rotate(${cardAngle}deg)`,
+          transformOrigin: 'center 200%',
           transition: 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
+          position: 'absolute',
+          left: '50%',
+          marginLeft: `${-baseWidth * 0.375}px`,
+          zIndex: index,
         }}
       >
-        <div style={{ fontSize: '28px', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))' }}>🫘</div>
+        <div style={{ fontSize: `${22 * cardScale}px`, filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))' }}>🫘</div>
       </div>
     );
   }
@@ -56,47 +78,48 @@ export const Card = ({ card, onClick, disabled, isBack, rotation = 0, index = 0,
     <div
       onClick={disabled ? undefined : onClick}
       style={{
-        width: '90px',
-        height: '130px',
+        width: `${baseWidth}px`,
+        height: `${baseHeight}px`,
         background: colors.bg,
         borderRadius: '12px',
         border: `2px solid ${colors.border}`,
         display: 'flex',
         flexDirection: 'column',
-        padding: '8px',
+        padding: `${8 * cardScale}px`,
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.5 : 1,
-        boxShadow: `0 4px 12px rgba(0,0,0,0.4), 0 0 20px ${disabled ? 'transparent' : colors.glow}`,
-        transform: `translateX(${horizontalSpread}px) rotate(${finalRotation}deg) translateY(${curveHeight}px)`,
-        transition: 'all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
+        boxShadow: `0 4px 12px rgba(0,0,0,0.4), 0 0 15px ${disabled ? 'transparent' : colors.glow}`,
+        transform: `translateX(${x}px) translateY(${y}px) rotate(${cardAngle}deg)`,
+        transformOrigin: 'center 200%',
+        transition: 'all 0.25s cubic-bezier(0.34, 1.2, 0.64, 1)',
         color: 'white',
         position: 'absolute',
         left: '50%',
-        marginLeft: '-45px',
+        marginLeft: `${-baseWidth / 2}px`,
         zIndex: index + 1,
-        transformOrigin: 'center bottom',
         filter: disabled ? 'grayscale(30%)' : 'none',
       }}
       onMouseEnter={(e) => {
         if (!disabled) {
-          e.currentTarget.style.transform = `translateX(${horizontalSpread}px) rotate(0deg) translateY(-30px) scale(1.15)`;
-          e.currentTarget.style.boxShadow = `0 12px 30px rgba(0,0,0,0.5), 0 0 30px ${colors.glow}`;
+          const hoverAngle = cardAngle * 0.3;
+          e.currentTarget.style.transform = `translateX(${x}px) translateY(${y - 35}px) rotate(${hoverAngle}deg) scale(1.12)`;
+          e.currentTarget.style.boxShadow = `0 15px 35px rgba(0,0,0,0.5), 0 0 25px ${colors.glow}`;
           e.currentTarget.style.zIndex = '100';
         }
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.transform = `translateX(${horizontalSpread}px) rotate(${finalRotation}deg) translateY(${curveHeight}px)`;
-        e.currentTarget.style.boxShadow = `0 4px 12px rgba(0,0,0,0.4), 0 0 20px ${disabled ? 'transparent' : colors.glow}`;
+        e.currentTarget.style.transform = `translateX(${x}px) translateY(${y}px) rotate(${cardAngle}deg)`;
+        e.currentTarget.style.boxShadow = `0 4px 12px rgba(0,0,0,0.4), 0 0 15px ${disabled ? 'transparent' : colors.glow}`;
         e.currentTarget.style.zIndex = String(index + 1);
       }}
     >
       <div style={{ 
-        fontSize: '26px', 
+        fontSize: `${24 * cardScale}px`, 
         textAlign: 'center',
         filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.3))',
       }}>{card.emoji}</div>
       <div style={{ 
-        fontSize: '10px', 
+        fontSize: `${10 * cardScale}px`, 
         fontWeight: 'bold', 
         textAlign: 'center',
         marginTop: '2px',
@@ -106,7 +129,7 @@ export const Card = ({ card, onClick, disabled, isBack, rotation = 0, index = 0,
         {card.name}
       </div>
       <div style={{ 
-        fontSize: '8px', 
+        fontSize: `${8 * cardScale}px`, 
         textAlign: 'center',
         marginTop: 'auto',
         opacity: 0.9,
@@ -117,13 +140,13 @@ export const Card = ({ card, onClick, disabled, isBack, rotation = 0, index = 0,
       </div>
       <div style={{
         position: 'absolute',
-        top: '4px',
-        right: '5px',
-        fontSize: '9px',
+        top: `${4 * cardScale}px`,
+        right: `${5 * cardScale}px`,
+        fontSize: `${9 * cardScale}px`,
         fontWeight: 'bold',
         background: 'rgba(0,0,0,0.4)',
         borderRadius: '6px',
-        padding: '2px 5px',
+        padding: `${2 * cardScale}px ${5 * cardScale}px`,
         backdropFilter: 'blur(4px)',
       }}>
         {card.actionCost}⚡
@@ -139,8 +162,8 @@ export const CardBack = ({ rotation = 0, index = 0, totalCards = 1 }: { rotation
   return (
     <div
       style={{
-        width: '50px',
-        height: '72px',
+        width: '45px',
+        height: '65px',
         background: 'linear-gradient(145deg, #34495e, #2c3e50)',
         borderRadius: '6px',
         border: '2px solid #4a6278',
@@ -150,10 +173,10 @@ export const CardBack = ({ rotation = 0, index = 0, totalCards = 1 }: { rotation
         boxShadow: '0 3px 6px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)',
         transform: `rotate(${finalRotation}deg)`,
         transition: 'transform 0.2s',
-        marginLeft: index > 0 ? '-25px' : '0',
+        marginLeft: index > 0 ? '-22px' : '0',
       }}
     >
-      <div style={{ fontSize: '20px', opacity: 0.8 }}>🫘</div>
+      <div style={{ fontSize: '18px', opacity: 0.8 }}>🫘</div>
     </div>
   );
 };
