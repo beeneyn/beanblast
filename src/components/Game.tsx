@@ -71,6 +71,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
 
   const [showRulesPanel, setShowRulesPanel] = useState(false);
   const [customRules, setCustomRules] = useState<RulesConfig>(loadSavedRules);
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
 
   const handleRulesChange = (newRules: RulesConfig) => {
     setCustomRules(newRules);
@@ -515,28 +516,40 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           justifyContent: 'center',
           alignItems: 'flex-end',
         }}>
-          {localPlayer.hand.map((card, index) => (
-            <Card
-              key={card.id}
-              card={card}
-              index={index}
-              totalCards={localPlayer.hand.length}
-              isFlipped={!(isLocalPlayerTurn && gameState.phase === 'draw')}
-              disabled={
-                !isLocalPlayerTurn || 
-                gameState.phase !== 'action' || 
-                gameState.actionsRemaining < card.actionCost ||
-                !canPlayCard(localPlayer, card)
-              }
-              onClick={() => playCard(card)}
-            />
-          ))}
+          {localPlayer.hand.map((card, index) => {
+            const isCardDisabled = !isLocalPlayerTurn || 
+              gameState.phase !== 'action' || 
+              gameState.actionsRemaining < card.actionCost ||
+              !canPlayCard(localPlayer, card);
+            
+            return (
+              <Card
+                key={card.id}
+                card={card}
+                index={index}
+                totalCards={localPlayer.hand.length}
+                isFlipped={!(isLocalPlayerTurn && gameState.phase === 'draw')}
+                isSelected={selectedCardId === card.id}
+                disabled={isCardDisabled}
+                onClick={() => {
+                  if (selectedCardId === card.id) {
+                    setSelectedCardId(null);
+                  } else {
+                    setSelectedCardId(card.id);
+                  }
+                }}
+              />
+            );
+          })}
         </div>
 
-        <div style={{ display: 'flex', gap: '12px' }}>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
           {isLocalPlayerTurn && gameState.phase === 'draw' && (
             <button
-              onClick={drawCard}
+              onClick={() => {
+                drawCard();
+                setSelectedCardId(null);
+              }}
               style={{
                 background: 'linear-gradient(145deg, #3498db, #2980b9)',
                 border: 'none',
@@ -563,31 +576,86 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           )}
           
           {isLocalPlayerTurn && gameState.phase === 'action' && (
-            <button
-              onClick={endTurn}
-              style={{
-                background: 'linear-gradient(145deg, #e74c3c, #c0392b)',
-                border: 'none',
-                borderRadius: '10px',
-                padding: '12px 28px',
-                color: 'white',
-                fontSize: '15px',
-                fontWeight: 'bold',
-                cursor: 'pointer',
-                boxShadow: '0 4px 15px rgba(231, 76, 60, 0.4)',
-                transition: 'all 0.2s',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'translateY(-2px)';
-                e.currentTarget.style.boxShadow = '0 6px 20px rgba(231, 76, 60, 0.5)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = '0 4px 15px rgba(231, 76, 60, 0.4)';
-              }}
-            >
-              ⏭️ End Turn
-            </button>
+            <>
+              {(() => {
+                const selectedCard = localPlayer.hand.find(c => c.id === selectedCardId);
+                const canPlay = selectedCard && 
+                  gameState.actionsRemaining >= selectedCard.actionCost &&
+                  canPlayCard(localPlayer, selectedCard);
+                
+                return (
+                  <button
+                    onClick={() => {
+                      if (selectedCard && canPlay) {
+                        playCard(selectedCard);
+                        setSelectedCardId(null);
+                      }
+                    }}
+                    disabled={!canPlay}
+                    style={{
+                      background: canPlay 
+                        ? 'linear-gradient(145deg, #27ae60, #1e8449)'
+                        : 'linear-gradient(145deg, #4a5568, #2d3748)',
+                      border: 'none',
+                      borderRadius: '10px',
+                      padding: '12px 28px',
+                      color: 'white',
+                      fontSize: '15px',
+                      fontWeight: 'bold',
+                      cursor: canPlay ? 'pointer' : 'not-allowed',
+                      boxShadow: canPlay 
+                        ? '0 4px 15px rgba(39, 174, 96, 0.4)'
+                        : '0 4px 15px rgba(0, 0, 0, 0.2)',
+                      transition: 'all 0.2s',
+                      opacity: canPlay ? 1 : 0.6,
+                    }}
+                    onMouseEnter={(e) => {
+                      if (canPlay) {
+                        e.currentTarget.style.transform = 'translateY(-2px)';
+                        e.currentTarget.style.boxShadow = '0 6px 20px rgba(39, 174, 96, 0.5)';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      e.currentTarget.style.boxShadow = canPlay 
+                        ? '0 4px 15px rgba(39, 174, 96, 0.4)'
+                        : '0 4px 15px rgba(0, 0, 0, 0.2)';
+                    }}
+                  >
+                    {selectedCard ? `▶️ Play ${selectedCard.name}` : '▶️ Select a Card'}
+                  </button>
+                );
+              })()}
+              
+              <button
+                onClick={() => {
+                  endTurn();
+                  setSelectedCardId(null);
+                }}
+                style={{
+                  background: 'linear-gradient(145deg, #e74c3c, #c0392b)',
+                  border: 'none',
+                  borderRadius: '10px',
+                  padding: '12px 28px',
+                  color: 'white',
+                  fontSize: '15px',
+                  fontWeight: 'bold',
+                  cursor: 'pointer',
+                  boxShadow: '0 4px 15px rgba(231, 76, 60, 0.4)',
+                  transition: 'all 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-2px)';
+                  e.currentTarget.style.boxShadow = '0 6px 20px rgba(231, 76, 60, 0.5)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = '0 4px 15px rgba(231, 76, 60, 0.4)';
+                }}
+              >
+                ⏭️ End Turn
+              </button>
+            </>
           )}
         </div>
       </div>
