@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 
 interface Player {
@@ -33,10 +33,43 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
   const [error, setError] = useState('');
   const [starting, setStarting] = useState(false);
   const [copied, setCopied] = useState(false);
+  const wsRef = useRef<WebSocket | null>(null);
+  const hasStartedRef = useRef(false);
+
+  useEffect(() => {
+    if (!user) return;
+    
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}/ws`;
+    const ws = new WebSocket(wsUrl);
+    wsRef.current = ws;
+
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ type: 'authenticate', userId: user.id, gameId }));
+    };
+
+    ws.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === 'game_started' && data.gameState && !hasStartedRef.current) {
+          hasStartedRef.current = true;
+          onStart(data.gameState);
+        } else if (data.type === 'player_joined') {
+          fetchGame();
+        }
+      } catch (e) {
+        console.error('WebSocket message error:', e);
+      }
+    };
+
+    return () => {
+      ws.close();
+    };
+  }, [user, gameId]);
 
   useEffect(() => {
     fetchGame();
-    const interval = setInterval(fetchGame, 2000);
+    const interval = setInterval(fetchGame, 3000);
     return () => clearInterval(interval);
   }, [gameId]);
 
@@ -46,7 +79,8 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
       if (response.ok) {
         const data = await response.json();
         setGame(data.game);
-        if (data.game.status === 'active' && data.gameState) {
+        if (data.game.status === 'active' && data.gameState && !hasStartedRef.current) {
+          hasStartedRef.current = true;
           onStart(data.gameState);
         }
       } else {

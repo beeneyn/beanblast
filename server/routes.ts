@@ -352,9 +352,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         gameStateJson: gameState,
       });
 
-      broadcastToGame(game.id, { type: 'game_started', gameState: getPublicGameState(gameState) });
+      playerConnections.forEach((conn) => {
+        if (conn.gameId === game.id && conn.ws.readyState === WebSocket.OPEN) {
+          conn.ws.send(JSON.stringify({ 
+            type: 'game_started', 
+            gameState: getPublicGameState(gameState, conn.userId) 
+          }));
+        }
+      });
 
-      res.json({ gameState: getPublicGameState(gameState) });
+      const hostUserId = req.session.userId!;
+      res.json({ gameState: getPublicGameState(gameState, hostUserId) });
     } catch (error) {
       console.error("Start game error:", error);
       res.status(500).json({ message: "Failed to start game" });
