@@ -227,17 +227,23 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
   );
 };
 
-export const CardBack = ({ rotation = 0, index = 0, totalCards = 1 }: { rotation?: number; index?: number; totalCards?: number }) => {
+export const CardBack = ({ rotation = 0, index = 0, totalCards = 1, size = 'small' }: { rotation?: number; index?: number; totalCards?: number; size?: 'small' | 'medium' }) => {
   const fanAngle = totalCards > 1 ? (index - (totalCards - 1) / 2) * 5 : 0;
   const finalRotation = rotation + fanAngle;
+  
+  const sizeStyles = {
+    small: { width: 45, height: 65, fontSize: 18, borderRadius: 6, marginLeft: -22 },
+    medium: { width: 55, height: 80, fontSize: 22, borderRadius: 7, marginLeft: -28 },
+  };
+  const s = sizeStyles[size];
   
   return (
     <div
       style={{
-        width: '45px',
-        height: '65px',
+        width: `${s.width}px`,
+        height: `${s.height}px`,
         background: 'linear-gradient(145deg, #34495e, #2c3e50)',
-        borderRadius: '6px',
+        borderRadius: `${s.borderRadius}px`,
         border: '2px solid #4a6278',
         display: 'flex',
         alignItems: 'center',
@@ -245,10 +251,10 @@ export const CardBack = ({ rotation = 0, index = 0, totalCards = 1 }: { rotation
         boxShadow: '0 3px 6px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)',
         transform: `rotate(${finalRotation}deg)`,
         transition: 'transform 0.2s',
-        marginLeft: index > 0 ? '-22px' : '0',
+        marginLeft: index > 0 ? `${s.marginLeft}px` : '0',
       }}
     >
-      <div style={{ fontSize: '18px', opacity: 0.8 }}>🫘</div>
+      <div style={{ fontSize: `${s.fontSize}px`, opacity: 0.8 }}>🫘</div>
     </div>
   );
 };

@@ -437,6 +437,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
               player={opponent}
               isCurrentPlayer={currentPlayer.id === opponent.id}
               floatingTexts={floatingTexts}
+              totalPlayers={gameState.players.length}
             />
           ))}
         </div>

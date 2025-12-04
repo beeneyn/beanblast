@@ -8,6 +8,7 @@ interface PlayerAreaProps {
   floatingTexts: FloatingText[];
   onClick?: () => void;
   isSelectable?: boolean;
+  totalPlayers: number;
 }
 
 export const PlayerArea = ({ 
@@ -16,8 +17,11 @@ export const PlayerArea = ({
   floatingTexts,
   onClick,
   isSelectable,
+  totalPlayers,
 }: PlayerAreaProps) => {
   const playerFloats = floatingTexts.filter(f => f.playerId === player.id);
+  const isTwoPlayerGame = totalPlayers === 2;
+  const showCardsOutside = isTwoPlayerGame && player.hand.length > 0;
 
   const statusColors = {
     alive: '#4ade80',
@@ -31,7 +35,36 @@ export const PlayerArea = ({
     eliminated: ' ☠️',
   };
 
-  return (
+  const cardPreview = player.hand.length > 0 && (
+    <div style={{ 
+      display: 'flex', 
+      justifyContent: 'center',
+      alignItems: 'center',
+      gap: '2px',
+    }}>
+      {player.hand.slice(0, isTwoPlayerGame ? 6 : 4).map((_, i) => (
+        <CardBack 
+          key={i} 
+          index={i} 
+          totalCards={Math.min(player.hand.length, isTwoPlayerGame ? 6 : 4)} 
+          size={isTwoPlayerGame ? 'medium' : 'small'}
+        />
+      ))}
+      {player.hand.length > (isTwoPlayerGame ? 6 : 4) && (
+        <span style={{ 
+          fontSize: isTwoPlayerGame ? '13px' : '11px', 
+          color: 'rgba(255, 255, 255, 0.6)',
+          marginLeft: '6px',
+          alignSelf: 'center',
+          fontWeight: '500',
+        }}>
+          +{player.hand.length - (isTwoPlayerGame ? 6 : 4)}
+        </span>
+      )}
+    </div>
+  );
+
+  const playerBox = (
     <div
       onClick={isSelectable ? onClick : undefined}
       style={{
@@ -134,32 +167,27 @@ export const PlayerArea = ({
         />
       </div>
 
-      {!player.isHuman && player.hand.length > 0 && (
-        <div style={{ 
-          display: 'flex', 
-          marginTop: '10px',
-          justifyContent: 'center',
-        }}>
-          {player.hand.slice(0, 4).map((_, i) => (
-            <CardBack 
-              key={i} 
-              index={i} 
-              totalCards={Math.min(player.hand.length, 4)} 
-            />
-          ))}
-          {player.hand.length > 4 && (
-            <span style={{ 
-              fontSize: '11px', 
-              color: 'rgba(255, 255, 255, 0.6)',
-              marginLeft: '6px',
-              alignSelf: 'center',
-              fontWeight: '500',
-            }}>
-              +{player.hand.length - 4}
-            </span>
-          )}
+      {!isTwoPlayerGame && cardPreview && (
+        <div style={{ marginTop: '10px' }}>
+          {cardPreview}
         </div>
       )}
     </div>
   );
+
+  if (showCardsOutside) {
+    return (
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '16px',
+      }}>
+        {cardPreview}
+        {playerBox}
+        {cardPreview}
+      </div>
+    );
+  }
+
+  return playerBox;
 };
