@@ -451,9 +451,6 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         }}>
           <BeanContainer type="can" beans={gameState.can} label="The Can" size="medium" />
           <BeanContainer type="pot" beans={gameState.pot} label="The Pot" size="large" />
-          <div style={{ width: '180px' }}>
-            <GameLog logs={gameLogs} />
-          </div>
         </div>
 
       </div>
@@ -472,18 +469,52 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         <div style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '24px',
+          gap: '20px',
           width: '100%',
-          maxWidth: '900px',
         }}>
           <div style={{
             flexShrink: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            position: 'relative',
           }}>
-            <PlayerArea
-              player={localPlayer}
-              isCurrentPlayer={currentPlayer.id === localPlayer.id}
-              floatingTexts={floatingTexts}
+            {floatingTexts.filter(f => f.playerId === localPlayer.id).map(float => (
+              <div
+                key={float.id}
+                style={{
+                  position: 'absolute',
+                  top: '-20px',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  fontSize: '22px',
+                  fontWeight: 'bold',
+                  color: float.color,
+                  textShadow: '0 2px 8px rgba(0,0,0,0.8)',
+                  animation: 'floatUp 1.5s ease-out forwards',
+                  pointerEvents: 'none',
+                  zIndex: 10,
+                }}
+              >
+                {float.text}
+              </div>
+            ))}
+            <BeanContainer 
+              type="plate" 
+              beans={localPlayer.beans} 
+              label="Your Stash" 
+              size="small" 
             />
+            {localPlayer.status === 'ghost' && (
+              <div style={{ 
+                fontSize: '10px', 
+                color: '#a78bfa', 
+                marginTop: '4px',
+                fontWeight: 'bold',
+              }}>
+                👻 GHOST
+              </div>
+            )}
           </div>
           
           <div style={{
@@ -522,7 +553,6 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
               position: 'relative',
               height: '160px',
               width: '100%',
-              maxWidth: '700px',
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'flex-end',
@@ -553,6 +583,13 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                 );
               })}
             </div>
+          </div>
+          
+          <div style={{
+            flexShrink: 0,
+            width: '180px',
+          }}>
+            <GameLog logs={gameLogs} />
           </div>
         </div>
 
