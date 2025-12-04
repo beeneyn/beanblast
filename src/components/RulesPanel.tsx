@@ -227,9 +227,9 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
                 <input
                   type="number"
                   min="1"
-                  max="10"
+                  max="25"
                   value={rules.startingHandSize}
-                  onChange={(e) => updateRule('startingHandSize', Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))}
+                  onChange={(e) => updateRule('startingHandSize', Math.max(1, Math.min(25, parseInt(e.target.value) || 1)))}
                   style={inputStyle}
                 />
               </div>
