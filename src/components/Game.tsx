@@ -521,6 +521,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
               card={card}
               index={index}
               totalCards={localPlayer.hand.length}
+              isFlipped={!(isLocalPlayerTurn && gameState.phase === 'draw')}
               disabled={
                 !isLocalPlayerTurn || 
                 gameState.phase !== 'action' || 

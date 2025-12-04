@@ -5,6 +5,7 @@ interface CardProps {
   onClick?: () => void;
   disabled?: boolean;
   isBack?: boolean;
+  isFlipped?: boolean;
   rotation?: number;
   index?: number;
   totalCards?: number;
@@ -24,7 +25,7 @@ const getArcParams = (totalCards: number) => {
   }
 };
 
-export const Card = ({ card, onClick, disabled, isBack, rotation = 0, index = 0, totalCards = 1 }: CardProps) => {
+export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, rotation = 0, index = 0, totalCards = 1 }: CardProps) => {
   const typeColors: Record<string, { bg: string; border: string; glow: string }> = {
     attack: { bg: 'linear-gradient(145deg, #e74c3c, #c0392b)', border: '#ff6b6b', glow: 'rgba(231, 76, 60, 0.5)' },
     steal: { bg: 'linear-gradient(145deg, #f39c12, #d68910)', border: '#ffd93d', glow: 'rgba(243, 156, 18, 0.5)' },
@@ -76,80 +77,138 @@ export const Card = ({ card, onClick, disabled, isBack, rotation = 0, index = 0,
 
   return (
     <div
-      onClick={disabled ? undefined : onClick}
       style={{
-        width: `${baseWidth}px`,
-        height: `${baseHeight}px`,
-        background: colors.bg,
-        borderRadius: '12px',
-        border: `2px solid ${colors.border}`,
-        display: 'flex',
-        flexDirection: 'column',
-        padding: `${8 * cardScale}px`,
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        opacity: disabled ? 0.5 : 1,
-        boxShadow: `0 4px 12px rgba(0,0,0,0.4), 0 0 15px ${disabled ? 'transparent' : colors.glow}`,
-        transform: `translateX(${x}px) translateY(${y}px) rotate(${cardAngle}deg)`,
-        transformOrigin: 'center 200%',
-        transition: 'all 0.25s cubic-bezier(0.34, 1.2, 0.64, 1)',
-        color: 'white',
         position: 'absolute',
         left: '50%',
         marginLeft: `${-baseWidth / 2}px`,
+        width: `${baseWidth}px`,
+        height: `${baseHeight}px`,
+        transform: `translateX(${x}px) translateY(${y}px) rotate(${cardAngle}deg)`,
+        transformOrigin: 'center 200%',
+        transition: 'transform 0.25s cubic-bezier(0.34, 1.2, 0.64, 1)',
         zIndex: index + 1,
-        filter: disabled ? 'grayscale(30%)' : 'none',
+        perspective: '1000px',
       }}
       onMouseEnter={(e) => {
-        if (!disabled) {
+        if (!disabled && isFlipped) {
           const hoverAngle = cardAngle * 0.3;
           e.currentTarget.style.transform = `translateX(${x}px) translateY(${y - 35}px) rotate(${hoverAngle}deg) scale(1.12)`;
-          e.currentTarget.style.boxShadow = `0 15px 35px rgba(0,0,0,0.5), 0 0 25px ${colors.glow}`;
           e.currentTarget.style.zIndex = '100';
         }
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.transform = `translateX(${x}px) translateY(${y}px) rotate(${cardAngle}deg)`;
-        e.currentTarget.style.boxShadow = `0 4px 12px rgba(0,0,0,0.4), 0 0 15px ${disabled ? 'transparent' : colors.glow}`;
         e.currentTarget.style.zIndex = String(index + 1);
       }}
     >
-      <div style={{ 
-        fontSize: `${24 * cardScale}px`, 
-        textAlign: 'center',
-        filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.3))',
-      }}>{card.emoji}</div>
-      <div style={{ 
-        fontSize: `${10 * cardScale}px`, 
-        fontWeight: 'bold', 
-        textAlign: 'center',
-        marginTop: '2px',
-        textShadow: '0 1px 2px rgba(0,0,0,0.5)',
-        letterSpacing: '0.3px',
-      }}>
-        {card.name}
-      </div>
-      <div style={{ 
-        fontSize: `${8 * cardScale}px`, 
-        textAlign: 'center',
-        marginTop: 'auto',
-        opacity: 0.9,
-        lineHeight: 1.3,
-        textShadow: '0 1px 1px rgba(0,0,0,0.3)',
-      }}>
-        {card.description}
-      </div>
-      <div style={{
-        position: 'absolute',
-        top: `${4 * cardScale}px`,
-        right: `${5 * cardScale}px`,
-        fontSize: `${9 * cardScale}px`,
-        fontWeight: 'bold',
-        background: 'rgba(0,0,0,0.4)',
-        borderRadius: '6px',
-        padding: `${2 * cardScale}px ${5 * cardScale}px`,
-        backdropFilter: 'blur(4px)',
-      }}>
-        {card.actionCost}⚡
+      <div
+        onClick={disabled || !isFlipped ? undefined : onClick}
+        style={{
+          width: '100%',
+          height: '100%',
+          position: 'relative',
+          transformStyle: 'preserve-3d',
+          transition: 'transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1)',
+          transform: isFlipped ? 'rotateY(0deg)' : 'rotateY(180deg)',
+          cursor: disabled || !isFlipped ? 'default' : 'pointer',
+        }}
+      >
+        <div
+          style={{
+            position: 'absolute',
+            width: '100%',
+            height: '100%',
+            backfaceVisibility: 'hidden',
+            background: colors.bg,
+            borderRadius: '12px',
+            border: `2px solid ${colors.border}`,
+            display: 'flex',
+            flexDirection: 'column',
+            padding: `${8 * cardScale}px`,
+            opacity: disabled ? 0.5 : 1,
+            boxShadow: `0 4px 12px rgba(0,0,0,0.4), 0 0 15px ${disabled ? 'transparent' : colors.glow}`,
+            color: 'white',
+            filter: disabled ? 'grayscale(30%)' : 'none',
+          }}
+        >
+          <div style={{ 
+            fontSize: `${24 * cardScale}px`, 
+            textAlign: 'center',
+            filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.3))',
+          }}>{card.emoji}</div>
+          <div style={{ 
+            fontSize: `${10 * cardScale}px`, 
+            fontWeight: 'bold', 
+            textAlign: 'center',
+            marginTop: '2px',
+            textShadow: '0 1px 2px rgba(0,0,0,0.5)',
+            letterSpacing: '0.3px',
+          }}>
+            {card.name}
+          </div>
+          <div style={{ 
+            fontSize: `${8 * cardScale}px`, 
+            textAlign: 'center',
+            marginTop: 'auto',
+            opacity: 0.9,
+            lineHeight: 1.3,
+            textShadow: '0 1px 1px rgba(0,0,0,0.3)',
+          }}>
+            {card.description}
+          </div>
+          <div style={{
+            position: 'absolute',
+            top: `${4 * cardScale}px`,
+            right: `${5 * cardScale}px`,
+            fontSize: `${9 * cardScale}px`,
+            fontWeight: 'bold',
+            background: 'rgba(0,0,0,0.4)',
+            borderRadius: '6px',
+            padding: `${2 * cardScale}px ${5 * cardScale}px`,
+            backdropFilter: 'blur(4px)',
+          }}>
+            {card.actionCost}⚡
+          </div>
+        </div>
+
+        <div
+          style={{
+            position: 'absolute',
+            width: '100%',
+            height: '100%',
+            backfaceVisibility: 'hidden',
+            transform: 'rotateY(180deg)',
+            background: 'linear-gradient(145deg, #2c3e50, #1a252f)',
+            borderRadius: '12px',
+            border: '2px solid #4a6278',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
+          }}
+        >
+          <div style={{ 
+            fontSize: `${28 * cardScale}px`, 
+            filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))',
+            marginBottom: '4px',
+          }}>🫘</div>
+          <div style={{
+            width: '60%',
+            height: '2px',
+            background: 'linear-gradient(90deg, transparent, #4a6278, transparent)',
+            margin: '8px 0',
+          }} />
+          <div style={{
+            fontSize: `${7 * cardScale}px`,
+            color: '#4a6278',
+            textTransform: 'uppercase',
+            letterSpacing: '2px',
+            fontWeight: 'bold',
+          }}>
+            Bean Blast
+          </div>
+        </div>
       </div>
     </div>
   );
