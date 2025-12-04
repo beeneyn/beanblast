@@ -177,12 +177,18 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     const card = localPlayer.hand.find(c => c.id === cardId);
     if (card) {
       playCard(card);
+      if (isOnline) {
+        sendAction({ type: 'play_card', cardId });
+      }
     }
-  }, [gameState, currentUserId, playCard]);
+  }, [gameState, currentUserId, playCard, isOnline, sendAction]);
 
   const handleSelectTarget = useCallback((targetId: string) => {
     selectTarget(targetId);
-  }, [selectTarget]);
+    if (isOnline && targetSelection) {
+      sendAction({ type: 'select_target', cardId: targetSelection.card.id, targetId });
+    }
+  }, [selectTarget, isOnline, sendAction, targetSelection]);
 
   const handleEndTurn = useCallback(() => {
     endTurn();
@@ -193,17 +199,32 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
 
   const handleDefenseCard = useCallback((card: any) => {
     playDefenseCard(card);
-  }, [playDefenseCard]);
+    if (isOnline) {
+      sendAction({ type: 'defend', cardId: card.id });
+    }
+  }, [playDefenseCard, isOnline, sendAction]);
 
   const handleSkipDefense = useCallback(() => {
     skipDefense();
-  }, [skipDefense]);
+    if (isOnline) {
+      sendAction({ type: 'skip_defense' });
+    }
+  }, [skipDefense, isOnline, sendAction]);
 
   useEffect(() => {
     if (isOnline && gameState) {
       syncGameState();
     }
-  }, [gameState?.turnNumber, gameState?.phase, gameState?.pot, gameState?.can]);
+  }, [
+    isOnline,
+    syncGameState,
+    gameState?.turnNumber, 
+    gameState?.phase, 
+    gameState?.pot, 
+    gameState?.can,
+    gameState?.actionsRemaining,
+    gameState?.players?.map(p => `${p.id}:${p.beans}:${p.status}:${p.hand.length}`).join(','),
+  ]);
 
   if (!gameState) {
     return (
