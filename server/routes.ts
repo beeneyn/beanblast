@@ -404,10 +404,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const state = activeGames.get(gameId);
             if (!state) break;
 
-            ws.send(JSON.stringify({ 
-              type: 'action_received', 
-              action: data.action 
-            }));
+            const action = data.action;
+            let stateChanged = false;
+
+            if (action.type === 'draw') {
+              const player = state.players.find(p => p.userId === userId || p.id === userId);
+              if (player && state.deck.length > 0 && state.phase === 'draw') {
+                const card = state.deck.shift()!;
+                player.hand.push(card);
+                state.phase = 'action';
+                stateChanged = true;
+              }
+            } else if (action.type === 'end_turn') {
+              if (state.phase === 'action' || state.phase === 'draw') {
+                let nextIndex = (state.currentPlayerIndex + 1) % state.players.length;
+                while (state.players[nextIndex].status === 'eliminated') {
+                  nextIndex = (nextIndex + 1) % state.players.length;
+                  if (nextIndex === state.currentPlayerIndex) break;
+                }
+                state.currentPlayerIndex = nextIndex;
+                state.phase = 'draw';
+                state.actionsRemaining = state.rules.actionsPerTurn;
+                state.turnNumber++;
+                stateChanged = true;
+              }
+            } else if (action.type === 'sync_state' && action.gameState) {
+              const incomingState = action.gameState;
+              state.players = incomingState.players.map((p: any, i: number) => ({
+                ...state.players[i],
+                beans: p.beans,
+                status: p.status,
+                hand: p.hand || state.players[i].hand,
+              }));
+              state.currentPlayerIndex = incomingState.currentPlayerIndex;
+              state.pot = incomingState.pot;
+              state.can = incomingState.can;
+              state.phase = incomingState.phase;
+              state.actionsRemaining = incomingState.actionsRemaining;
+              state.turnNumber = incomingState.turnNumber;
+              if (incomingState.winner) {
+                state.winner = state.players.find(p => p.id === incomingState.winner.id) || null;
+              }
+              stateChanged = true;
+            }
+
+            if (stateChanged) {
+              playerConnections.forEach((conn) => {
+                if (conn.gameId === gameId && conn.ws.readyState === WebSocket.OPEN) {
+                  conn.ws.send(JSON.stringify({ 
+                    type: 'game_state_update', 
+                    gameState: getPublicGameState(state, conn.userId) 
+                  }));
+                }
+              });
+            }
             break;
 
           case 'ping':

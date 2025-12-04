@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useGameState } from '../hooks/useGameState';
 import { Card } from './Card';
 import { BeanContainer } from './BeanContainer';
@@ -72,6 +72,46 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
   const [showRulesPanel, setShowRulesPanel] = useState(false);
   const [customRules, setCustomRules] = useState<RulesConfig>(loadSavedRules);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const wsRef = useRef<WebSocket | null>(null);
+  const gameIdRef = useRef<string | null>(initialGameState?.id || null);
+
+  const sendAction = useCallback((action: any) => {
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: 'game_action', action }));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isOnline || !currentUserId || !gameIdRef.current) return;
+    
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}/ws`;
+    const ws = new WebSocket(wsUrl);
+    wsRef.current = ws;
+
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ 
+        type: 'authenticate', 
+        userId: currentUserId, 
+        gameId: gameIdRef.current 
+      }));
+    };
+
+    ws.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === 'game_state_update' && data.gameState) {
+          setOnlineGameState(data.gameState);
+        }
+      } catch (e) {
+        console.error('WebSocket message error:', e);
+      }
+    };
+
+    return () => {
+      ws.close();
+    };
+  }, [isOnline, currentUserId, setOnlineGameState]);
 
   const handleRulesChange = (newRules: RulesConfig) => {
     setCustomRules(newRules);
@@ -85,6 +125,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
   useEffect(() => {
     if (isOnline && initialGameState && !gameState) {
       setOnlineGameState(initialGameState);
+      gameIdRef.current = initialGameState.id;
     }
   }, [isOnline, initialGameState, gameState, setOnlineGameState]);
 
@@ -97,6 +138,72 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
       return () => clearTimeout(timeout);
     }
   }, [gameState, cpuTurn]);
+  
+  const handleDrawCard = useCallback(() => {
+    drawCard();
+    if (isOnline) {
+      sendAction({ type: 'draw' });
+    }
+  }, [drawCard, isOnline, sendAction]);
+
+  const syncGameState = useCallback(() => {
+    if (isOnline && gameState) {
+      setTimeout(() => {
+        sendAction({ 
+          type: 'sync_state', 
+          gameState: {
+            players: gameState.players.map(p => ({
+              id: p.id,
+              beans: p.beans,
+              status: p.status,
+              hand: p.hand,
+            })),
+            currentPlayerIndex: gameState.currentPlayerIndex,
+            pot: gameState.pot,
+            can: gameState.can,
+            phase: gameState.phase,
+            actionsRemaining: gameState.actionsRemaining,
+            turnNumber: gameState.turnNumber,
+            winner: gameState.winner ? { id: gameState.winner.id } : null,
+          }
+        });
+      }, 100);
+    }
+  }, [isOnline, gameState, sendAction]);
+
+  const handlePlayCard = useCallback((cardId: string) => {
+    if (!gameState) return;
+    const localPlayer = gameState.players.find(p => p.id === currentUserId) || gameState.players[0];
+    const card = localPlayer.hand.find(c => c.id === cardId);
+    if (card) {
+      playCard(card);
+    }
+  }, [gameState, currentUserId, playCard]);
+
+  const handleSelectTarget = useCallback((targetId: string) => {
+    selectTarget(targetId);
+  }, [selectTarget]);
+
+  const handleEndTurn = useCallback(() => {
+    endTurn();
+    if (isOnline) {
+      sendAction({ type: 'end_turn' });
+    }
+  }, [endTurn, isOnline, sendAction]);
+
+  const handleDefenseCard = useCallback((card: any) => {
+    playDefenseCard(card);
+  }, [playDefenseCard]);
+
+  const handleSkipDefense = useCallback(() => {
+    skipDefense();
+  }, [skipDefense]);
+
+  useEffect(() => {
+    if (isOnline && gameState) {
+      syncGameState();
+    }
+  }, [gameState?.turnNumber, gameState?.phase, gameState?.pot, gameState?.can]);
 
   if (!gameState) {
     return (
@@ -334,7 +441,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         <TargetSelector
           card={targetSelection.card}
           validTargets={targetSelection.validTargets}
-          onSelect={selectTarget}
+          onSelect={handleSelectTarget}
           onCancel={cancelTargetSelection}
         />
       )}
@@ -345,8 +452,8 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           target={defensePrompt.target}
           attackCard={defensePrompt.attackCard}
           defenseCards={defensePrompt.defenseCards}
-          onDefend={playDefenseCard}
-          onSkip={skipDefense}
+          onDefend={handleDefenseCard}
+          onSkip={handleSkipDefense}
         />
       )}
 
@@ -602,7 +709,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           {isLocalPlayerTurn && gameState.phase === 'draw' && (
             <button
               onClick={() => {
-                drawCard();
+                handleDrawCard();
                 setSelectedCardId(null);
               }}
               style={{
@@ -642,7 +749,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                   <button
                     onClick={() => {
                       if (selectedCard && canPlay) {
-                        playCard(selectedCard);
+                        handlePlayCard(selectedCard.id);
                         setSelectedCardId(null);
                       }
                     }}
@@ -684,7 +791,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
               
               <button
                 onClick={() => {
-                  endTurn();
+                  handleEndTurn();
                   setSelectedCardId(null);
                 }}
                 style={{
