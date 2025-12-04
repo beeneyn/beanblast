@@ -33,9 +33,15 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
     healing: { bg: 'linear-gradient(145deg, #27ae60, #1e8449)', border: '#6bcf7f', glow: 'rgba(39, 174, 96, 0.5)' },
     defense: { bg: 'linear-gradient(145deg, #3498db, #2980b9)', border: '#74b9ff', glow: 'rgba(52, 152, 219, 0.5)' },
     special: { bg: 'linear-gradient(145deg, #9b59b6, #8e44ad)', border: '#c39bd3', glow: 'rgba(155, 89, 182, 0.5)' },
+    wildcard: { 
+      bg: 'linear-gradient(135deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3)', 
+      border: '#fff', 
+      glow: 'rgba(255, 255, 255, 0.6)' 
+    },
   };
 
   const colors = typeColors[card.type] || typeColors.attack;
+  const isWildcard = card.type === 'wildcard';
   
   const { maxAngle, radius, cardScale } = getArcParams(totalCards);
   
@@ -111,21 +117,28 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
         }}
       >
         <div
+          className={isWildcard ? 'wildcard-card' : ''}
           style={{
             position: 'absolute',
             width: '100%',
             height: '100%',
             backfaceVisibility: 'hidden',
-            background: colors.bg,
+            background: isWildcard 
+              ? 'linear-gradient(135deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3, #ff0000)'
+              : colors.bg,
+            backgroundSize: isWildcard ? '400% 400%' : undefined,
+            animation: isWildcard ? 'rainbowShift 3s ease infinite, rainbowGlow 2s ease infinite' : undefined,
             borderRadius: '12px',
-            border: isSelected ? `3px solid #fff` : `2px solid ${colors.border}`,
+            border: isSelected ? `3px solid #fff` : `2px solid ${isWildcard ? '#fff' : colors.border}`,
             display: 'flex',
             flexDirection: 'column',
             padding: `${8 * cardScale}px`,
             opacity: disabled ? 0.5 : 1,
             boxShadow: isSelected 
               ? `0 15px 35px rgba(0,0,0,0.5), 0 0 30px ${colors.glow}, 0 0 0 2px rgba(255,255,255,0.3)`
-              : `0 4px 12px rgba(0,0,0,0.4), 0 0 15px ${disabled ? 'transparent' : colors.glow}`,
+              : isWildcard && !disabled
+                ? undefined
+                : `0 4px 12px rgba(0,0,0,0.4), 0 0 15px ${disabled ? 'transparent' : colors.glow}`,
             color: 'white',
             filter: disabled ? 'grayscale(30%)' : 'none',
             transition: 'box-shadow 0.25s ease-out, border 0.25s ease-out',

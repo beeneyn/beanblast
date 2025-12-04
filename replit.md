@@ -7,7 +7,8 @@ Bean Blast is a digital card game where 2-5 players compete to be the last one w
 - Full-stack application with custom email/password authentication
 - Offline mode: Play against CPU opponents
 - Online mode: Create/join games with friends via 6-digit codes
-- All card types implemented (Attack, Steal, Healing, Defense, Special)
+- All card types implemented (Attack, Steal, Healing, Defense, Special, Wildcard)
+- Wildcard cards with animated rainbow effects
 - Ghost Mode mechanics (optional toggle)
 - Visual feedback with floating text and confetti effects
 - Game Mode Presets: Normal, Hardcore (no healing), Shields Out (no defense), Custom
@@ -92,7 +93,12 @@ shared/
    - Shields Out Mode: No defense cards - pure aggression
    - Custom Rules: Full control over all settings and deck
 
-6. **Expansion Pack System:**
+6. **Wildcard System:**
+   - Wild Bean: Randomly performs one of many effects (damage, heal, draw, steal, or add to pot)
+   - Soul Reaper: Instantly turns an opponent into a Ghost (or eliminates if already Ghost)
+   - Rainbow animated backgrounds with glowing effects
+
+7. **Expansion Pack System:**
    - Structure ready for adding new card packs
    - Cards can be added via AVAILABLE_EXPANSIONS array
 
@@ -115,6 +121,7 @@ shared/
 - game_players: Players in each game
 
 ## Recent Changes
+- December 4, 2025: Added Wildcard cards (Wild Bean, Soul Reaper) with rainbow animations
 - December 2, 2025: Added custom authentication system
 - December 2, 2025: Added online multiplayer infrastructure
 - December 2, 2025: Created game lobby system

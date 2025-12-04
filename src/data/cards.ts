@@ -21,6 +21,8 @@ const CARD_DEFINITIONS: CardDefinition[] = [
   { name: 'Kick The Can', type: 'special', description: 'Add 3 Beans from The Can to The Pot.', effect: { addToPot: 3 }, emoji: '🦵', color: '#e67e22' },
   { name: 'Market Crash', type: 'special', description: 'Every player loses half their beans to The Pot.', effect: { halfBeansToPot: true }, emoji: '📉', color: '#8e44ad' },
   { name: 'The Big Spoon', type: 'special', description: 'JACKPOT! Take all beans from The Pot. Ghosts can play this!', effect: { takeJackpot: true }, emoji: '🥄', color: '#f1c40f' },
+  { name: 'Wild Bean', type: 'wildcard', description: 'Random chaos! Performs a random card effect.', effect: { randomAction: true }, emoji: '🌈', color: 'rainbow' },
+  { name: 'Soul Reaper', type: 'wildcard', description: 'Instantly turn an opponent into a Ghost!', effect: { instantGhost: true }, emoji: '💀', color: 'rainbow' },
 ];
 
 const createCards = (def: CardDefinition, count: number): Card[] => {

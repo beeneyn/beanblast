@@ -139,7 +139,7 @@ export const useGameState = () => {
     
     const currentPlayer = gameState.players[gameState.currentPlayerIndex];
     
-    if (card.effect.damage || card.effect.steal || card.effect.discardRandom) {
+    if (card.effect.damage || card.effect.steal || card.effect.discardRandom || card.effect.instantGhost || card.effect.randomAction) {
       return gameState.players.filter(p => 
         p.id !== currentPlayer.id && 
         p.status !== 'eliminated' &&
@@ -489,6 +489,85 @@ export const useGameState = () => {
       }
     }
 
+    if (card.effect.instantGhost && target) {
+      const wasTargetGhost = target.status === 'ghost';
+      
+      if (wasTargetGhost) {
+        newPlayers[targetIndex] = {
+          ...newPlayers[targetIndex],
+          beans: 0,
+          status: 'eliminated',
+        };
+        addFloatingText('ELIMINATED!', target.id, '#ff0000');
+        addLog(`${target.name} was already a Ghost - now Double Dead! ☠️`);
+      } else {
+        newPlayers[targetIndex] = {
+          ...newPlayers[targetIndex],
+          beans: 0,
+          status: currentRules.enableGhostMode ? 'ghost' : 'eliminated',
+        };
+        newPot += target.beans;
+        addFloatingText('GHOSTED!', target.id, '#9400d3');
+        addLog(`${currentPlayer.name} used Soul Reaper on ${target.name}! 💀 They became a Ghost!`);
+      }
+      triggerConfetti();
+    }
+
+    if (card.effect.randomAction) {
+      const randomEffects = [
+        { effect: 'damage', action: () => {
+          if (target) {
+            const damage = Math.floor(Math.random() * 3) + 1;
+            const wasTargetGhost = target.status === 'ghost';
+            const targetNewBeans = Math.max(0, target.beans - damage);
+            let targetNewStatus = target.status;
+            if (targetNewBeans === 0) {
+              targetNewStatus = currentRules.enableGhostMode ? (wasTargetGhost ? 'eliminated' : 'ghost') : 'eliminated';
+            }
+            newPlayers[targetIndex] = { ...newPlayers[targetIndex], beans: targetNewBeans, status: targetNewStatus };
+            newPot += Math.min(damage, target.beans);
+            addFloatingText(`-${damage}`, target.id, '#e74c3c');
+            addLog(`Wild Bean dealt ${damage} damage to ${target.name}!`);
+          }
+        }},
+        { effect: 'heal', action: () => {
+          const healAmount = Math.min(Math.floor(Math.random() * 3) + 1, newCan);
+          newCan -= healAmount;
+          newPlayers[playerIndex] = { ...newPlayers[playerIndex], beans: newPlayers[playerIndex].beans + healAmount };
+          addFloatingText(`+${healAmount}`, currentPlayer.id, '#27ae60');
+          addLog(`Wild Bean healed ${currentPlayer.name} for ${healAmount} beans!`);
+        }},
+        { effect: 'draw', action: () => {
+          const drawCount = Math.floor(Math.random() * 3) + 1;
+          const drawnCards = newDeck.slice(0, drawCount);
+          newDeck = newDeck.slice(drawCount);
+          newPlayers[playerIndex] = { ...newPlayers[playerIndex], hand: [...newPlayers[playerIndex].hand, ...drawnCards] };
+          addLog(`Wild Bean drew ${drawCount} cards for ${currentPlayer.name}!`);
+        }},
+        { effect: 'steal', action: () => {
+          if (target) {
+            const stealAmount = Math.min(Math.floor(Math.random() * 2) + 1, target.beans);
+            newPlayers[targetIndex] = { ...newPlayers[targetIndex], beans: target.beans - stealAmount };
+            newPlayers[playerIndex] = { ...newPlayers[playerIndex], beans: newPlayers[playerIndex].beans + stealAmount };
+            addFloatingText(`-${stealAmount}`, target.id, '#f39c12');
+            addFloatingText(`+${stealAmount}`, currentPlayer.id, '#27ae60');
+            addLog(`Wild Bean stole ${stealAmount} beans from ${target.name}!`);
+          }
+        }},
+        { effect: 'potBonus', action: () => {
+          const potAmount = Math.floor(Math.random() * 5) + 1;
+          newCan -= Math.min(potAmount, newCan);
+          newPot += potAmount;
+          addLog(`Wild Bean added ${potAmount} beans to The Pot!`);
+        }},
+      ];
+      
+      const randomEffect = randomEffects[Math.floor(Math.random() * randomEffects.length)];
+      addLog(`🌈 Wild Bean activates... ${randomEffect.effect}!`);
+      randomEffect.action();
+      triggerConfetti();
+    }
+
     let extraActions = 0;
     if (card.effect.extraActions) {
       extraActions = card.effect.extraActions;
@@ -524,7 +603,7 @@ export const useGameState = () => {
     const currentPlayer = gameState.players[gameState.currentPlayerIndex];
     if (!canPlayCard(currentPlayer, card)) return;
 
-    const needsTarget = card.effect.damage || card.effect.steal || card.effect.discardRandom;
+    const needsTarget = card.effect.damage || card.effect.steal || card.effect.discardRandom || card.effect.instantGhost || card.effect.randomAction;
     
     if (needsTarget && !targetId) {
       const validTargets = getValidTargets(card);

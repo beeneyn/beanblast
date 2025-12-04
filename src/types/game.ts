@@ -1,4 +1,4 @@
-export type CardType = 'attack' | 'steal' | 'healing' | 'defense' | 'special';
+export type CardType = 'attack' | 'steal' | 'healing' | 'defense' | 'special' | 'wildcard';
 
 export type GameMode = 'normal' | 'hardcore' | 'shields_out' | 'custom';
 
@@ -35,6 +35,8 @@ export const BASE_CARD_COUNTS: { [cardName: string]: number } = {
   'Kick The Can': 3,
   'Market Crash': 2,
   'The Big Spoon': 2,
+  'Wild Bean': 3,
+  'Soul Reaper': 2,
 };
 
 export const DEFAULT_RULES: RulesConfig = {
@@ -116,6 +118,8 @@ export interface CardEffect {
   halfBeansToPot?: boolean;
   takeJackpot?: boolean;
   blockAttack?: boolean;
+  randomAction?: boolean;
+  instantGhost?: boolean;
 }
 
 export type PlayerStatus = 'alive' | 'ghost' | 'eliminated';
