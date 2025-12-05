@@ -161,107 +161,89 @@ export const BeanContainer = ({ type, beans, label, size = 'medium' }: BeanConta
   }
 
   if (type === 'can') {
+    const canSizes = {
+      small: { width: 60, height: 80, labelTop: 10, labelHeight: 30, emoji: 28, labelFontSize: 6 },
+      medium: { width: 96, height: 128, labelTop: 16, labelHeight: 48, emoji: 48, labelFontSize: 10 },
+      large: { width: 112, height: 144, labelTop: 20, labelHeight: 56, emoji: 56, labelFontSize: 12 },
+    };
+    const canSize = canSizes[size];
+
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+      <div style={{ 
+        display: 'flex', 
+        flexDirection: 'column', 
+        alignItems: 'center',
+        cursor: 'pointer',
+        transition: 'transform 0.2s',
+      }}>
         <div style={{
-          position: 'relative',
-          width: width,
-          height: height,
+          width: canSize.width,
+          height: canSize.height,
+          background: 'linear-gradient(to bottom, #e5e7eb, #9ca3af)',
+          borderRadius: '12px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
+          borderBottom: '8px solid #4b5563',
+          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+          position: 'relative',
+          overflow: 'hidden',
         }}>
           <div style={{
             position: 'absolute',
-            top: 0,
-            left: '5%',
-            right: '5%',
-            height: '12%',
-            background: 'linear-gradient(180deg, #C0C0C0 0%, #A0A0A0 50%, #808080 100%)',
-            borderRadius: '3px 3px 0 0',
-            border: '2px solid #606060',
-            borderBottom: 'none',
-            boxShadow: 'inset 0 2px 4px rgba(255,255,255,0.5)',
-          }} />
-          
-          <div style={{
-            position: 'absolute',
-            top: '10%',
             left: 0,
             right: 0,
-            bottom: 0,
-            background: 'linear-gradient(90deg, #708090 0%, #A8A8A8 20%, #B8B8B8 50%, #A8A8A8 80%, #708090 100%)',
-            borderRadius: '8px',
-            border: '2px solid #505050',
-            boxShadow: 'inset 0 5px 15px rgba(255,255,255,0.3), inset 0 -10px 20px rgba(0,0,0,0.3), 0 6px 15px rgba(0,0,0,0.4)',
-            overflow: 'hidden',
-          }}>
-            <div style={{
-              position: 'absolute',
-              top: '15%',
-              left: '10%',
-              right: '10%',
-              height: '70%',
-              background: 'linear-gradient(180deg, #4A6741 0%, #3D5A35 50%, #2F4A28 100%)',
-              borderRadius: '4px',
-              border: '1px solid #2A3F24',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-              <div style={{
-                color: '#90EE90',
-                fontSize: font * 0.35,
-                fontWeight: 'bold',
-                textShadow: '0 1px 2px rgba(0,0,0,0.5)',
-                textTransform: 'uppercase',
-                letterSpacing: '1px',
-              }}>
-                BEANS
-              </div>
-            </div>
-            
-            <div style={{
-              position: 'absolute',
-              top: '5%',
-              left: '5%',
-              width: '15%',
-              height: '90%',
-              background: 'linear-gradient(90deg, rgba(255,255,255,0.3) 0%, transparent 100%)',
-              borderRadius: '4px 0 0 4px',
-            }} />
-          </div>
-          
-          <div style={{
-            position: 'absolute',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%, -50%)',
+            top: canSize.labelTop,
+            height: canSize.labelHeight,
+            background: '#dc2626',
             display: 'flex',
-            flexDirection: 'column',
             alignItems: 'center',
-            zIndex: 1,
+            justifyContent: 'center',
+            boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
           }}>
-            <div style={{ 
-              fontSize: font, 
-              fontWeight: 'bold', 
+            <span style={{
               color: 'white',
-              textShadow: '0 2px 8px rgba(0,0,0,0.8), 0 0 15px rgba(148, 163, 184, 0.5)',
-              letterSpacing: '0.5px',
+              fontWeight: 'bold',
+              fontSize: canSize.labelFontSize,
+              letterSpacing: '0.2em',
             }}>
-              {beans}
-            </div>
+              BEANS
+            </span>
+          </div>
+          <div style={{
+            marginTop: canSize.labelHeight * 0.7,
+            fontSize: canSize.emoji,
+            filter: 'drop-shadow(0 4px 3px rgba(0,0,0,0.07)) drop-shadow(0 2px 2px rgba(0,0,0,0.06))',
+          }}>
+            🥫
           </div>
         </div>
-        <div style={{ 
-          fontSize: labelFont, 
-          fontWeight: '600', 
-          color: 'rgba(255, 255, 255, 0.7)',
-          textTransform: 'uppercase',
-          letterSpacing: '1.5px',
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          marginTop: '12px',
+          gap: '2px',
         }}>
-          {label}
+          <div style={{ 
+            fontSize: font, 
+            fontWeight: 'bold', 
+            color: '#94a3b8',
+            textShadow: '0 2px 8px rgba(0,0,0,0.5)',
+            letterSpacing: '0.5px',
+          }}>
+            {beans}
+          </div>
+          <div style={{ 
+            fontWeight: 'bold',
+            color: 'rgba(255, 255, 255, 0.5)',
+            fontSize: labelFont,
+            letterSpacing: '0.1em',
+            textTransform: 'uppercase',
+          }}>
+            {label}
+          </div>
         </div>
       </div>
     );
