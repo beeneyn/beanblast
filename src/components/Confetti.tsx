@@ -7,6 +7,9 @@ interface Particle {
   color: string;
   rotation: number;
   scale: number;
+  delay: number;
+  duration: number;
+  isBean: boolean;
 }
 
 export const Confetti = ({ show }: { show: boolean }) => {
@@ -17,7 +20,7 @@ export const Confetti = ({ show }: { show: boolean }) => {
       const colors = ['#f1c40f', '#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#e67e22'];
       const newParticles: Particle[] = [];
       
-      for (let i = 0; i < 50; i++) {
+      for (let i = 0; i < 40; i++) {
         newParticles.push({
           id: i,
           x: Math.random() * 100,
@@ -25,6 +28,23 @@ export const Confetti = ({ show }: { show: boolean }) => {
           color: colors[Math.floor(Math.random() * colors.length)],
           rotation: Math.random() * 360,
           scale: 0.5 + Math.random() * 0.5,
+          delay: Math.random() * 0.5,
+          duration: 2.5 + Math.random() * 1.5,
+          isBean: false,
+        });
+      }
+      
+      for (let i = 40; i < 120; i++) {
+        newParticles.push({
+          id: i,
+          x: Math.random() * 100,
+          y: -15 - Math.random() * 30,
+          color: '',
+          rotation: Math.random() * 360,
+          scale: 0.6 + Math.random() * 0.8,
+          delay: Math.random() * 1.5,
+          duration: 3 + Math.random() * 2,
+          isBean: true,
         });
       }
       
@@ -48,21 +68,39 @@ export const Confetti = ({ show }: { show: boolean }) => {
       zIndex: 1000,
     }}>
       {particles.map(p => (
-        <div
-          key={p.id}
-          style={{
-            position: 'absolute',
-            left: `${p.x}%`,
-            top: `${p.y}%`,
-            width: '12px',
-            height: '12px',
-            background: p.color,
-            borderRadius: Math.random() > 0.5 ? '50%' : '2px',
-            transform: `rotate(${p.rotation}deg) scale(${p.scale})`,
-            animation: `confettiFall 3s ease-out forwards`,
-            animationDelay: `${Math.random() * 0.5}s`,
-          }}
-        />
+        p.isBean ? (
+          <div
+            key={p.id}
+            style={{
+              position: 'absolute',
+              left: `${p.x}%`,
+              top: `${p.y}%`,
+              fontSize: `${20 * p.scale}px`,
+              transform: `rotate(${p.rotation}deg)`,
+              animation: `confettiFall ${p.duration}s ease-out forwards`,
+              animationDelay: `${p.delay}s`,
+              filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))',
+            }}
+          >
+            🫘
+          </div>
+        ) : (
+          <div
+            key={p.id}
+            style={{
+              position: 'absolute',
+              left: `${p.x}%`,
+              top: `${p.y}%`,
+              width: '12px',
+              height: '12px',
+              background: p.color,
+              borderRadius: Math.random() > 0.5 ? '50%' : '2px',
+              transform: `rotate(${p.rotation}deg) scale(${p.scale})`,
+              animation: `confettiFall ${p.duration}s ease-out forwards`,
+              animationDelay: `${p.delay}s`,
+            }}
+          />
+        )
       ))}
     </div>
   );
