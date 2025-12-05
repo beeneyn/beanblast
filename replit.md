@@ -110,6 +110,14 @@ shared/
    - Stats displayed in MainMenu header (coins, wins, games played)
    - Victory screen shows "+X Coins Earned!" animation for wins
 
+9. **ELO Rating System:**
+   - 8 rank tiers: Bronze (0-999), Silver (1000-1199), Gold (1200-1399), Platinum (1400-1599), Diamond (1600-1799), Master (1800-1999), Grandmaster (2000-2399), Legend (2400+)
+   - Battle royale ELO formula treats each match as multiple 1v1s against opponents
+   - K-factor of 32 for rating changes
+   - Peak ELO tracked for each player
+   - Color-coded rank badges displayed in MainMenu
+   - Victory/loss screen shows ELO change with +/- styling
+
 ### API Endpoints
 - POST /api/auth/signup - Create new account
 - POST /api/auth/login - Login with email/password
@@ -131,6 +139,7 @@ shared/
 - game_players: Players in each game
 
 ## Recent Changes
+- December 5, 2025: Added ELO rating system with 8 rank tiers and color-coded badges
 - December 5, 2025: Added progression system with coins, wins tracking, and victory rewards
 - December 5, 2025: Added real-time chat system for online multiplayer games
 - December 5, 2025: Added comprehensive "How to Play" guide with 4 tabs (Basics, Cards, Strategies, Advanced)
