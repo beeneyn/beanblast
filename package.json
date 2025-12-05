@@ -26,6 +26,7 @@
     "vite": "^3.0.4"
   },
   "dependencies": {
+    "@google/genai": "^1.31.0",
     "@neondatabase/serverless": "^1.0.2",
     "@types/bcrypt": "^6.0.0",
     "@types/connect-pg-simple": "^7.0.3",
