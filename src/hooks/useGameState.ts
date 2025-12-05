@@ -42,8 +42,8 @@ export const useGameState = () => {
     }, 1500);
   }, []);
 
-  const addLog = useCallback((message: string) => {
-    setGameLogs(prev => [...prev, { id: `log-${Date.now()}`, message, timestamp: Date.now() }].slice(-50));
+  const addLog = useCallback((message: string, type: 'info' | 'error' | 'warning' = 'info') => {
+    setGameLogs(prev => [...prev, { id: `log-${Date.now()}-${Math.random()}`, message, timestamp: Date.now(), type }].slice(-50));
   }, []);
 
   const triggerConfetti = useCallback(() => {
@@ -797,5 +797,6 @@ export const useGameState = () => {
     canPlayCard,
     playDefenseCard,
     skipDefense,
+    addLog,
   };
 };

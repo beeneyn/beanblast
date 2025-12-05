@@ -167,6 +167,7 @@ export interface GameLog {
   id: string;
   message: string;
   timestamp: number;
+  type?: 'info' | 'error' | 'warning';
 }
 
 export interface ChatMessage {

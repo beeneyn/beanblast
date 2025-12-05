@@ -73,6 +73,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     canPlayCard,
     playDefenseCard,
     skipDefense,
+    addLog,
   } = useGameState();
 
   const { user, recordWin, recordGame } = useAuth();
@@ -121,6 +122,50 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
       setChatMessages(prev => [...prev, chatMsg]);
     }
   }, [isOnline]);
+
+  useEffect(() => {
+    const originalError = console.error;
+    const originalWarn = console.warn;
+    
+    console.error = (...args: any[]) => {
+      originalError.apply(console, args);
+      const message = args.map(arg => 
+        typeof arg === 'object' ? JSON.stringify(arg) : String(arg)
+      ).join(' ');
+      if (!message.includes('[vite]') && !message.includes('React DevTools')) {
+        addLog(message.slice(0, 200), 'error');
+      }
+    };
+    
+    console.warn = (...args: any[]) => {
+      originalWarn.apply(console, args);
+      const message = args.map(arg => 
+        typeof arg === 'object' ? JSON.stringify(arg) : String(arg)
+      ).join(' ');
+      if (!message.includes('[vite]') && !message.includes('React DevTools')) {
+        addLog(message.slice(0, 200), 'warning');
+      }
+    };
+    
+    const handleWindowError = (event: ErrorEvent) => {
+      addLog(`${event.message}`, 'error');
+    };
+    
+    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+      const reason = event.reason?.message || String(event.reason);
+      addLog(`Unhandled: ${reason.slice(0, 150)}`, 'error');
+    };
+    
+    window.addEventListener('error', handleWindowError);
+    window.addEventListener('unhandledrejection', handleUnhandledRejection);
+    
+    return () => {
+      console.error = originalError;
+      console.warn = originalWarn;
+      window.removeEventListener('error', handleWindowError);
+      window.removeEventListener('unhandledrejection', handleUnhandledRejection);
+    };
+  }, [addLog]);
 
   const requestCpuChat = useCallback(async (
     cpuPlayer: any,

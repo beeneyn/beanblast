@@ -5,6 +5,18 @@ interface GameLogProps {
   logs: GameLogType[];
 }
 
+const getLogColor = (log: GameLogType, isLatest: boolean): string => {
+  if (log.type === 'error') return '#ff6b6b';
+  if (log.type === 'warning') return '#ffa94d';
+  return isLatest ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.5)';
+};
+
+const getLogPrefix = (log: GameLogType): string => {
+  if (log.type === 'error') return '[ERROR] ';
+  if (log.type === 'warning') return '[WARN] ';
+  return '';
+};
+
 export const GameLog = ({ logs }: GameLogProps) => {
   const logRef = useRef<HTMLDivElement>(null);
 
@@ -42,13 +54,14 @@ export const GameLog = ({ logs }: GameLogProps) => {
           key={log.id}
           style={{
             fontSize: '10px',
-            color: i === arr.length - 1 ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.5)',
+            color: getLogColor(log, i === arr.length - 1),
             padding: '4px 0',
             borderBottom: i < arr.length - 1 ? '1px solid rgba(255, 255, 255, 0.05)' : 'none',
             transition: 'color 0.3s ease',
+            fontWeight: log.type === 'error' ? '600' : 'normal',
           }}
         >
-          {log.message}
+          {getLogPrefix(log)}{log.message}
         </div>
       ))}
     </div>
