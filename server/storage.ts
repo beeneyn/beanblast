@@ -20,8 +20,10 @@ export interface IStorage {
   upsertUser(user: UpsertUser): Promise<User>;
   updateUserStats(id: string, stats: { gamesPlayed?: number; gamesWon?: number; coins?: number }): Promise<User | undefined>;
   addCoins(id: string, amount: number): Promise<User | undefined>;
-  recordWin(id: string, coinsEarned: number): Promise<User | undefined>;
-  recordGamePlayed(id: string): Promise<User | undefined>;
+  recordWin(id: string, coinsEarned: number, eloChange: number): Promise<User | undefined>;
+  recordGamePlayed(id: string, eloChange: number): Promise<User | undefined>;
+  updateElo(id: string, newElo: number): Promise<User | undefined>;
+  getLeaderboard(limit?: number): Promise<User[]>;
   
   createGame(game: InsertGame): Promise<Game>;
   getGame(id: string): Promise<Game | undefined>;
@@ -95,13 +97,15 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async recordWin(id: string, coinsEarned: number): Promise<User | undefined> {
+  async recordWin(id: string, coinsEarned: number, eloChange: number = 0): Promise<User | undefined> {
     const [user] = await db
       .update(users)
       .set({ 
         gamesWon: sql`COALESCE(${users.gamesWon}, 0) + 1`,
         gamesPlayed: sql`COALESCE(${users.gamesPlayed}, 0) + 1`,
         coins: sql`COALESCE(${users.coins}, 0) + ${coinsEarned}`,
+        elo: sql`GREATEST(100, COALESCE(${users.elo}, 1000) + ${eloChange})`,
+        peakElo: sql`GREATEST(COALESCE(${users.peakElo}, 1000), GREATEST(100, COALESCE(${users.elo}, 1000) + ${eloChange}))`,
         updatedAt: new Date() 
       })
       .where(eq(users.id, id))
@@ -109,16 +113,39 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async recordGamePlayed(id: string): Promise<User | undefined> {
+  async recordGamePlayed(id: string, eloChange: number = 0): Promise<User | undefined> {
     const [user] = await db
       .update(users)
       .set({ 
         gamesPlayed: sql`COALESCE(${users.gamesPlayed}, 0) + 1`,
+        elo: sql`GREATEST(100, COALESCE(${users.elo}, 1000) + ${eloChange})`,
         updatedAt: new Date() 
       })
       .where(eq(users.id, id))
       .returning();
     return user;
+  }
+
+  async updateElo(id: string, newElo: number): Promise<User | undefined> {
+    const safeElo = Math.max(100, Math.round(newElo));
+    const [user] = await db
+      .update(users)
+      .set({ 
+        elo: safeElo,
+        peakElo: sql`GREATEST(COALESCE(${users.peakElo}, 1000), ${safeElo})`,
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async getLeaderboard(limit: number = 100): Promise<User[]> {
+    return await db
+      .select()
+      .from(users)
+      .orderBy(desc(users.elo))
+      .limit(limit);
   }
 
   async createGame(gameData: InsertGame): Promise<Game> {

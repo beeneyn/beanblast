@@ -31,6 +31,8 @@ export const users = pgTable("users", {
   gamesPlayed: integer("games_played").default(0),
   gamesWon: integer("games_won").default(0),
   coins: integer("coins").default(100),
+  elo: integer("elo").default(1000),
+  peakElo: integer("peak_elo").default(1000),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
