@@ -121,6 +121,9 @@ shared/
 - game_players: Players in each game
 
 ## Recent Changes
+- December 5, 2025: Added comprehensive "How to Play" guide with 4 tabs (Basics, Cards, Strategies, Advanced)
+- December 5, 2025: Made Wild Bean and Soul Reaper more rare (1 copy each instead of 3/2)
+- December 5, 2025: Improved UI layout - stash moved next to larger game log
 - December 4, 2025: Added Wildcard cards (Wild Bean, Soul Reaper) with rainbow animations
 - December 2, 2025: Added custom authentication system
 - December 2, 2025: Added online multiplayer infrastructure
