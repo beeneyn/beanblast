@@ -316,9 +316,10 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
   }, [gameState?.turnNumber]);
   
   const handleDrawCard = useCallback(() => {
-    drawCard();
     if (isOnline) {
       sendAction({ type: 'draw' });
+    } else {
+      drawCard();
     }
   }, [drawCard, isOnline, sendAction]);
 
@@ -355,17 +356,17 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
       triggerCardAnimation(card);
       playCard(card);
       if (isOnline) {
-        sendAction({ type: 'play_card', cardId });
+        syncGameState();
       }
     }
-  }, [gameState, currentUserId, playCard, isOnline, sendAction, triggerCardAnimation]);
+  }, [gameState, currentUserId, playCard, isOnline, syncGameState, triggerCardAnimation]);
 
   const handleSelectTarget = useCallback((targetId: string) => {
     selectTarget(targetId);
-    if (isOnline && targetSelection) {
-      sendAction({ type: 'select_target', cardId: targetSelection.card.id, targetId });
+    if (isOnline) {
+      setTimeout(() => syncGameState(), 100);
     }
-  }, [selectTarget, isOnline, sendAction, targetSelection]);
+  }, [selectTarget, isOnline, syncGameState]);
 
   const handleEndTurn = useCallback(() => {
     endTurn();
