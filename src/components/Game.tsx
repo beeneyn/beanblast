@@ -1002,8 +1002,6 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
               alignItems: 'flex-end',
             }}>
               {localPlayer.hand.map((card, index) => {
-                const isGhostAndCantPlay = localPlayer.status === 'ghost' && !canPlayCard(localPlayer, card);
-                const shouldFlip = !isLocalPlayerTurn || isGhostAndCantPlay;
                 const isCardDisabled = !isLocalPlayerTurn || 
                   gameState.phase !== 'action' || 
                   gameState.actionsRemaining < card.actionCost ||
@@ -1015,9 +1013,9 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                     card={card}
                     index={index}
                     totalCards={localPlayer.hand.length}
-                    isFlipped={!shouldFlip}
+                    isFlipped={!isCardDisabled}
                     isSelected={selectedCardId === card.id}
-                    disabled={isCardDisabled && !shouldFlip}
+                    disabled={false}
                     onClick={() => {
                       if (selectedCardId === card.id) {
                         setSelectedCardId(null);
