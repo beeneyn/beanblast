@@ -438,6 +438,13 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
       setTimeout(() => playSound('defense'), 200);
     }
     
+    if (card.effect?.takeJackpot && gameState.pot > 0) {
+      const potAmount = Math.min(gameState.pot, 20);
+      for (let i = 0; i < potAmount; i++) {
+        setTimeout(() => playSound('collectBean'), 300 + i * 80);
+      }
+    }
+    
     triggerCardAnimation(card);
     
     if (isOnline) {
