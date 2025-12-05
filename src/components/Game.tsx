@@ -10,6 +10,9 @@ import { TargetSelector } from './TargetSelector';
 import { DefensePrompt } from './DefensePrompt';
 import { RulesPanel } from './RulesPanel';
 import { RulesConfig, DEFAULT_RULES, GAME_MODE_PRESETS, ChatMessage, Card as CardType } from '../types/game';
+import drawCardIcon from '/drawcard.svg';
+import playCardIcon from '/playcard.svg';
+import endTurnIcon from '/endturn.svg';
 
 const STORAGE_KEY = 'lottaBeans_customRules';
 
@@ -976,12 +979,13 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                 background: 'linear-gradient(145deg, #3498db, #2980b9)',
                 border: 'none',
                 borderRadius: '10px',
-                padding: '10px 14px',
-                color: 'white',
-                fontSize: '20px',
+                padding: '8px 12px',
                 cursor: 'pointer',
                 boxShadow: '0 4px 15px rgba(52, 152, 219, 0.4)',
                 transition: 'all 0.2s',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'translateY(-2px)';
@@ -992,7 +996,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                 e.currentTarget.style.boxShadow = '0 4px 15px rgba(52, 152, 219, 0.4)';
               }}
             >
-              📥
+              <img src={drawCardIcon} alt="Draw" style={{ width: '28px', height: '28px', filter: 'brightness(0) invert(1)' }} />
             </button>
           )}
           
@@ -1020,15 +1024,16 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                         : 'linear-gradient(145deg, #4a5568, #2d3748)',
                       border: 'none',
                       borderRadius: '10px',
-                      padding: '10px 14px',
-                      color: 'white',
-                      fontSize: '20px',
+                      padding: '8px 12px',
                       cursor: canPlay ? 'pointer' : 'not-allowed',
                       boxShadow: canPlay 
                         ? '0 4px 15px rgba(39, 174, 96, 0.4)'
                         : '0 4px 15px rgba(0, 0, 0, 0.2)',
                       transition: 'all 0.2s',
                       opacity: canPlay ? 1 : 0.6,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                     }}
                     onMouseEnter={(e) => {
                       if (canPlay) {
@@ -1043,7 +1048,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                         : '0 4px 15px rgba(0, 0, 0, 0.2)';
                     }}
                   >
-                    ▶️
+                    <img src={playCardIcon} alt="Play" style={{ width: '28px', height: '28px', filter: 'brightness(0) invert(1)' }} />
                   </button>
                 );
               })()}
@@ -1058,12 +1063,13 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                   background: 'linear-gradient(145deg, #e74c3c, #c0392b)',
                   border: 'none',
                   borderRadius: '10px',
-                  padding: '10px 14px',
-                  color: 'white',
-                  fontSize: '20px',
+                  padding: '8px 12px',
                   cursor: 'pointer',
                   boxShadow: '0 4px 15px rgba(231, 76, 60, 0.4)',
                   transition: 'all 0.2s',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = 'translateY(-2px)';
@@ -1074,7 +1080,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                   e.currentTarget.style.boxShadow = '0 4px 15px rgba(231, 76, 60, 0.4)';
                 }}
               >
-                ⏭️
+                <img src={endTurnIcon} alt="End Turn" style={{ width: '28px', height: '28px', filter: 'brightness(0) invert(1)' }} />
               </button>
             </>
           )}
