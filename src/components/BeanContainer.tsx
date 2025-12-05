@@ -23,46 +23,47 @@ export const BeanContainer = ({ type, beans, label, size = 'medium' }: BeanConta
     const beanPositions = Array.from({ length: visibleBeanCount }, (_, i) => {
       const seed = i * 137.5;
       const angle = (seed % 360) * (Math.PI / 180);
-      const radius = 20 + (i % 3) * 8;
-      const x = 50 + Math.cos(angle) * radius * 0.6;
-      const y = 35 + Math.sin(angle) * radius * 0.3 + (i % 4) * 5;
+      const radius = 25 + (i % 3) * 10;
+      const x = 50 + Math.cos(angle) * radius;
+      const y = 50 + Math.sin(angle) * radius;
       const rotation = (seed * 2.3) % 360;
-      const scale = 0.7 + (i % 3) * 0.15;
-      const floatDelay = (i * 0.2) % 1;
+      const scale = 0.6 + (i % 3) * 0.2;
+      const floatDelay = (i * 0.15) % 1;
       return { x, y, rotation, scale, floatDelay };
     });
 
+    const potSize = size === 'small' ? 70 : size === 'medium' ? 100 : 130;
+    const rimWidth = size === 'small' ? 8 : size === 'medium' ? 12 : 16;
+
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
         <div style={{
           position: 'relative',
-          width: width,
-          height: height,
+          width: potSize,
+          height: potSize,
         }}>
           <div style={{
             position: 'absolute',
-            top: 0,
-            left: '5%',
-            right: '5%',
-            height: '20%',
-            background: 'linear-gradient(180deg, #A0522D 0%, #8B4513 100%)',
-            borderRadius: '50% 50% 0 0 / 100% 100% 0 0',
-            border: '3px solid #654321',
-            borderBottom: 'none',
-            boxShadow: 'inset 0 5px 10px rgba(255,255,255,0.2)',
-            zIndex: 3,
+            inset: 0,
+            borderRadius: '50%',
+            background: 'conic-gradient(from 180deg, #8B4513, #CD853F, #DEB887, #CD853F, #8B4513)',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.4), 0 0 40px rgba(255, 193, 7, 0.2), inset 0 2px 4px rgba(255,255,255,0.3)',
           }} />
           
           <div style={{
             position: 'absolute',
-            top: '8%',
-            left: '12%',
-            right: '12%',
-            height: '18%',
-            background: 'radial-gradient(ellipse at center, #2D1B0E 0%, #1A0F08 100%)',
+            inset: rimWidth / 2,
             borderRadius: '50%',
-            boxShadow: 'inset 0 3px 10px rgba(0,0,0,0.8)',
-            zIndex: 2,
+            background: 'conic-gradient(from 0deg, #A0522D, #CD853F, #DEB887, #CD853F, #A0522D)',
+            boxShadow: 'inset 0 4px 8px rgba(0,0,0,0.3)',
+          }} />
+          
+          <div style={{
+            position: 'absolute',
+            inset: rimWidth,
+            borderRadius: '50%',
+            background: 'radial-gradient(ellipse at 30% 30%, #3D2817 0%, #1A0F08 60%, #0D0705 100%)',
+            boxShadow: 'inset 0 8px 20px rgba(0,0,0,0.8)',
             overflow: 'hidden',
           }}>
             {beanPositions.map((pos, i) => (
@@ -70,40 +71,26 @@ export const BeanContainer = ({ type, beans, label, size = 'medium' }: BeanConta
                 key={i}
                 style={{
                   position: 'absolute',
-                  left: `${pos.x - 50 + 50}%`,
+                  left: `${pos.x}%`,
                   top: `${pos.y}%`,
-                  transform: `rotate(${pos.rotation}deg) scale(${pos.scale})`,
-                  fontSize: size === 'small' ? '8px' : size === 'medium' ? '11px' : '14px',
-                  filter: 'brightness(0.9)',
+                  transform: `translate(-50%, -50%) rotate(${pos.rotation}deg) scale(${pos.scale})`,
+                  fontSize: size === 'small' ? '10px' : size === 'medium' ? '14px' : '18px',
+                  filter: 'brightness(0.85)',
                   animation: `float ${1.5 + pos.floatDelay}s ease-in-out infinite`,
                   animationDelay: `${pos.floatDelay}s`,
-                  zIndex: 2,
                 }}
               >
                 🫘
               </div>
             ))}
-          </div>
-          
-          <div style={{
-            position: 'absolute',
-            top: '15%',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: 'linear-gradient(180deg, #CD853F 0%, #A0522D 30%, #8B4513 70%, #654321 100%)',
-            borderRadius: '20% 20% 45% 45% / 5% 5% 40% 40%',
-            border: '3px solid #5D4736',
-            boxShadow: 'inset 4px 0 15px rgba(255,255,255,0.15), inset -4px 0 15px rgba(0,0,0,0.2), inset 0 -15px 30px rgba(0,0,0,0.4), 0 8px 20px rgba(0,0,0,0.4), 0 0 40px rgba(255, 193, 7, 0.2)',
-            zIndex: 1,
-          }}>
+            
             <div style={{
               position: 'absolute',
-              top: '15%',
-              left: '8%',
-              width: '20%',
-              height: '50%',
-              background: 'linear-gradient(180deg, rgba(255,255,255,0.25) 0%, transparent 100%)',
+              top: '10%',
+              left: '15%',
+              width: '25%',
+              height: '20%',
+              background: 'radial-gradient(ellipse at center, rgba(255,255,255,0.15) 0%, transparent 70%)',
               borderRadius: '50%',
             }} />
           </div>
@@ -111,20 +98,20 @@ export const BeanContainer = ({ type, beans, label, size = 'medium' }: BeanConta
           {beans > maxVisibleBeans && (
             <div style={{
               position: 'absolute',
-              top: '12%',
-              right: '15%',
-              background: 'rgba(255, 193, 7, 0.9)',
+              top: 0,
+              right: 0,
+              background: 'linear-gradient(135deg, #FFD700, #FFA500)',
               borderRadius: '50%',
-              width: size === 'small' ? '16px' : '22px',
-              height: size === 'small' ? '16px' : '22px',
+              width: size === 'small' ? '18px' : '24px',
+              height: size === 'small' ? '18px' : '24px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: size === 'small' ? '8px' : '10px',
+              fontSize: size === 'small' ? '9px' : '11px',
               fontWeight: 'bold',
               color: '#654321',
-              boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
-              zIndex: 4,
+              boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
+              border: '2px solid #8B4513',
             }}>
               +{beans - maxVisibleBeans}
             </div>
