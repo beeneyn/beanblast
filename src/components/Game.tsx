@@ -964,21 +964,21 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginRight: 'auto', marginLeft: '20px' }}>
           {isLocalPlayerTurn && gameState.phase === 'draw' && (
             <button
               onClick={() => {
                 handleDrawCard();
                 setSelectedCardId(null);
               }}
+              title="Draw Card"
               style={{
                 background: 'linear-gradient(145deg, #3498db, #2980b9)',
                 border: 'none',
                 borderRadius: '10px',
-                padding: '12px 28px',
+                padding: '10px 14px',
                 color: 'white',
-                fontSize: '15px',
-                fontWeight: 'bold',
+                fontSize: '20px',
                 cursor: 'pointer',
                 boxShadow: '0 4px 15px rgba(52, 152, 219, 0.4)',
                 transition: 'all 0.2s',
@@ -992,7 +992,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                 e.currentTarget.style.boxShadow = '0 4px 15px rgba(52, 152, 219, 0.4)';
               }}
             >
-              📥 Draw Card
+              📥
             </button>
           )}
           
@@ -1013,16 +1013,16 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                       }
                     }}
                     disabled={!canPlay}
+                    title={selectedCard ? `Play ${selectedCard.name}` : 'Select a Card'}
                     style={{
                       background: canPlay 
                         ? 'linear-gradient(145deg, #27ae60, #1e8449)'
                         : 'linear-gradient(145deg, #4a5568, #2d3748)',
                       border: 'none',
                       borderRadius: '10px',
-                      padding: '12px 28px',
+                      padding: '10px 14px',
                       color: 'white',
-                      fontSize: '15px',
-                      fontWeight: 'bold',
+                      fontSize: '20px',
                       cursor: canPlay ? 'pointer' : 'not-allowed',
                       boxShadow: canPlay 
                         ? '0 4px 15px rgba(39, 174, 96, 0.4)'
@@ -1043,7 +1043,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                         : '0 4px 15px rgba(0, 0, 0, 0.2)';
                     }}
                   >
-                    {selectedCard ? `▶️ Play ${selectedCard.name}` : '▶️ Select a Card'}
+                    ▶️
                   </button>
                 );
               })()}
@@ -1053,14 +1053,14 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                   handleEndTurn();
                   setSelectedCardId(null);
                 }}
+                title="End Turn"
                 style={{
                   background: 'linear-gradient(145deg, #e74c3c, #c0392b)',
                   border: 'none',
                   borderRadius: '10px',
-                  padding: '12px 28px',
+                  padding: '10px 14px',
                   color: 'white',
-                  fontSize: '15px',
-                  fontWeight: 'bold',
+                  fontSize: '20px',
                   cursor: 'pointer',
                   boxShadow: '0 4px 15px rgba(231, 76, 60, 0.4)',
                   transition: 'all 0.2s',
@@ -1074,7 +1074,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                   e.currentTarget.style.boxShadow = '0 4px 15px rgba(231, 76, 60, 0.4)';
                 }}
               >
-                ⏭️ End Turn
+                ⏭️
               </button>
             </>
           )}
