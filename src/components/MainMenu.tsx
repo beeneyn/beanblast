@@ -5,9 +5,10 @@ interface MainMenuProps {
   onPlayOffline: () => void;
   onCreateGame: () => void;
   onJoinGame: (code: string) => Promise<{ success: boolean; error?: string }>;
+  onHowToPlay: () => void;
 }
 
-export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame }: MainMenuProps) {
+export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay }: MainMenuProps) {
   const { user, logout } = useAuth();
   const [showJoinInput, setShowJoinInput] = useState(false);
   const [joinCode, setJoinCode] = useState('');
@@ -336,6 +337,43 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame }: MainMenuPr
             <div>Play Offline</div>
             <div style={{ fontSize: '13px', opacity: 0.6, fontWeight: '400', marginTop: '4px' }}>
               Practice against CPU opponents
+            </div>
+          </div>
+        </button>
+
+        <button
+          onClick={onHowToPlay}
+          style={{
+            padding: '24px 32px',
+            borderRadius: '20px',
+            border: '1px solid rgba(52, 152, 219, 0.3)',
+            background: 'rgba(52, 152, 219, 0.1)',
+            color: '#3498db',
+            fontSize: '18px',
+            fontWeight: '600',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '16px',
+            transition: 'all 0.3s ease',
+          }}
+        >
+          <div style={{
+            width: '56px',
+            height: '56px',
+            borderRadius: '16px',
+            background: 'rgba(52, 152, 219, 0.15)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '28px',
+          }}>
+            📖
+          </div>
+          <div style={{ textAlign: 'left' }}>
+            <div>How to Play</div>
+            <div style={{ fontSize: '13px', opacity: 0.6, fontWeight: '400', marginTop: '4px' }}>
+              Learn rules, cards & strategies
             </div>
           </div>
         </button>

@@ -3,9 +3,10 @@ import { useAuth } from '../context/AuthContext';
 
 interface AuthFormProps {
   onPlayOffline: () => void;
+  onHowToPlay?: () => void;
 }
 
-export function AuthForm({ onPlayOffline }: AuthFormProps) {
+export function AuthForm({ onPlayOffline, onHowToPlay }: AuthFormProps) {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
@@ -316,29 +317,55 @@ export function AuthForm({ onPlayOffline }: AuthFormProps) {
           <p style={{ color: '#666', marginBottom: '16px', fontSize: '14px' }}>
             Want to try without an account?
           </p>
-          <button
-            type="button"
-            onClick={onPlayOffline}
-            style={{
-              width: '100%',
-              padding: '14px',
-              borderRadius: '12px',
-              border: '1px solid rgba(255,255,255,0.15)',
-              background: 'transparent',
-              color: '#fff',
-              fontSize: '15px',
-              fontWeight: '500',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '10px',
-              transition: 'all 0.3s ease',
-            }}
-          >
-            <span style={{ fontSize: '20px' }}>🤖</span>
-            Play Offline vs CPU
-          </button>
+          <div style={{ display: 'flex', gap: '12px' }}>
+            <button
+              type="button"
+              onClick={onPlayOffline}
+              style={{
+                flex: 1,
+                padding: '14px',
+                borderRadius: '12px',
+                border: '1px solid rgba(255,255,255,0.15)',
+                background: 'transparent',
+                color: '#fff',
+                fontSize: '14px',
+                fontWeight: '500',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                transition: 'all 0.3s ease',
+              }}
+            >
+              <span style={{ fontSize: '18px' }}>🤖</span>
+              Play Offline vs CPU
+            </button>
+            {onHowToPlay && (
+              <button
+                type="button"
+                onClick={onHowToPlay}
+                style={{
+                  padding: '14px 20px',
+                  borderRadius: '12px',
+                  border: '1px solid rgba(52, 152, 219, 0.3)',
+                  background: 'rgba(52, 152, 219, 0.1)',
+                  color: '#3498db',
+                  fontSize: '14px',
+                  fontWeight: '500',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  transition: 'all 0.3s ease',
+                }}
+              >
+                <span style={{ fontSize: '18px' }}>📖</span>
+                How to Play
+              </button>
+            )}
+          </div>
         </div>
       </form>
 

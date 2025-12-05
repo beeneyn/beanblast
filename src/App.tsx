@@ -4,6 +4,7 @@ import { AuthForm } from './components/AuthForm';
 import { MainMenu } from './components/MainMenu';
 import { GameLobby } from './components/GameLobby';
 import { Game } from './components/Game';
+import { HowToPlay } from './components/HowToPlay';
 import './App.css';
 
 type AppState = 
@@ -11,7 +12,8 @@ type AppState =
   | { screen: 'menu' }
   | { screen: 'lobby'; gameId: string }
   | { screen: 'game'; gameState?: any; isOnline: boolean }
-  | { screen: 'offline' };
+  | { screen: 'offline' }
+  | { screen: 'howtoplay' };
 
 function AppContent() {
   const { user, loading } = useAuth();
@@ -38,6 +40,7 @@ function AppContent() {
     return (
       <AuthForm 
         onPlayOffline={() => setState({ screen: 'offline' })}
+        onHowToPlay={() => setState({ screen: 'howtoplay' })}
       />
     );
   }
@@ -51,6 +54,7 @@ function AppContent() {
     return (
       <MainMenu
         onPlayOffline={() => setState({ screen: 'offline' })}
+        onHowToPlay={() => setState({ screen: 'howtoplay' })}
         onCreateGame={async () => {
           try {
             const response = await fetch('/api/games', {
@@ -90,6 +94,14 @@ function AppContent() {
             return { success: false, error: 'Failed to join game' };
           }
         }}
+      />
+    );
+  }
+
+  if (state.screen === 'howtoplay') {
+    return (
+      <HowToPlay 
+        onBack={() => setState(user ? { screen: 'menu' } : { screen: 'auth' })}
       />
     );
   }
