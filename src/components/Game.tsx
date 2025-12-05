@@ -9,7 +9,7 @@ import { Confetti } from './Confetti';
 import { TargetSelector } from './TargetSelector';
 import { DefensePrompt } from './DefensePrompt';
 import { RulesPanel } from './RulesPanel';
-import { RulesConfig, DEFAULT_RULES, GAME_MODE_PRESETS, ChatMessage } from '../types/game';
+import { RulesConfig, DEFAULT_RULES, GAME_MODE_PRESETS, ChatMessage, Card as CardType } from '../types/game';
 
 const STORAGE_KEY = 'lottaBeans_customRules';
 
@@ -74,8 +74,22 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
   const [customRules, setCustomRules] = useState<RulesConfig>(loadSavedRules);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [animatingCard, setAnimatingCard] = useState<{ card: CardType; particles: { id: number; x: number; y: number; color: string }[] } | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
   const gameIdRef = useRef<string | null>(initialGameState?.id || null);
+
+  const triggerCardAnimation = useCallback((card: CardType) => {
+    const colors = ['#ff6b35', '#f7c948', '#e74c3c', '#9b59b6', '#3498db', '#2ecc71', '#ff69b4'];
+    const particles = Array.from({ length: 12 }, (_, i) => ({
+      id: i,
+      x: (Math.random() - 0.5) * 300,
+      y: (Math.random() - 0.5) * 300,
+      color: colors[Math.floor(Math.random() * colors.length)],
+    }));
+    
+    setAnimatingCard({ card, particles });
+    setTimeout(() => setAnimatingCard(null), 1000);
+  }, []);
 
   const sendAction = useCallback((action: any) => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
@@ -292,12 +306,13 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     const localPlayer = gameState.players.find(p => p.id === currentUserId) || gameState.players[0];
     const card = localPlayer.hand.find(c => c.id === cardId);
     if (card) {
+      triggerCardAnimation(card);
       playCard(card);
       if (isOnline) {
         sendAction({ type: 'play_card', cardId });
       }
     }
-  }, [gameState, currentUserId, playCard, isOnline, sendAction]);
+  }, [gameState, currentUserId, playCard, isOnline, sendAction, triggerCardAnimation]);
 
   const handleSelectTarget = useCallback((targetId: string) => {
     selectTarget(targetId);
@@ -573,6 +588,101 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
       position: 'relative',
     }}>
       <Confetti show={showConfetti} />
+
+      {animatingCard && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          pointerEvents: 'none',
+          zIndex: 1000,
+        }}>
+          <div style={{
+            position: 'relative',
+            perspective: '1000px',
+          }}>
+            <div style={{
+              width: '120px',
+              height: '160px',
+              background: animatingCard.card.type === 'wildcard' 
+                ? 'linear-gradient(135deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3)'
+                : `linear-gradient(145deg, ${
+                    animatingCard.card.type === 'attack' ? '#c0392b, #e74c3c' :
+                    animatingCard.card.type === 'steal' ? '#d35400, #e67e22' :
+                    animatingCard.card.type === 'healing' ? '#27ae60, #2ecc71' :
+                    animatingCard.card.type === 'defense' ? '#2980b9, #3498db' :
+                    '#8e44ad, #9b59b6'
+                  })`,
+              backgroundSize: animatingCard.card.type === 'wildcard' ? '400% 400%' : 'auto',
+              borderRadius: '12px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              boxShadow: '0 10px 40px rgba(0, 0, 0, 0.5), 0 0 60px rgba(255, 107, 53, 0.4)',
+              animation: 'cardFlyUp 1s ease-out forwards',
+              transformStyle: 'preserve-3d',
+            }}>
+              <div style={{
+                fontSize: '48px',
+                filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))',
+              }}>
+                {animatingCard.card.emoji}
+              </div>
+              <div style={{
+                fontSize: '12px',
+                fontWeight: 'bold',
+                color: 'white',
+                textAlign: 'center',
+                textShadow: '0 1px 3px rgba(0,0,0,0.5)',
+                padding: '0 8px',
+              }}>
+                {animatingCard.card.name}
+              </div>
+            </div>
+
+            {animatingCard.particles.map((particle) => (
+              <div
+                key={particle.id}
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  width: '16px',
+                  height: '16px',
+                  background: particle.color,
+                  borderRadius: '50%',
+                  boxShadow: `0 0 10px ${particle.color}, 0 0 20px ${particle.color}`,
+                  animation: 'particleExplode 0.6s ease-out forwards',
+                  animationDelay: '0.5s',
+                  opacity: 0,
+                  transform: `translate(${particle.x}px, ${particle.y}px)`,
+                }}
+              />
+            ))}
+
+            <div style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: '200px',
+              height: '200px',
+              background: 'radial-gradient(circle, rgba(255, 107, 53, 0.6) 0%, transparent 70%)',
+              borderRadius: '50%',
+              animation: 'cardExplode 0.5s ease-out forwards',
+              animationDelay: '0.6s',
+              opacity: 0,
+            }} />
+          </div>
+        </div>
+      )}
       
       {targetSelection && (
         <TargetSelector
