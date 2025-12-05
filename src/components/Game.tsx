@@ -1122,7 +1122,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           <div style={{
             flexShrink: 0,
             width: '220px',
-            height: '180px',
+            height: '220px',
           }}>
             <ChatPanel
               messages={chatMessages}
