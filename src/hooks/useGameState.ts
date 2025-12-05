@@ -633,6 +633,31 @@ export const useGameState = () => {
     setTargetSelection(null);
   }, []);
 
+  const discardCard = useCallback((cardId: string) => {
+    if (!gameState || gameState.phase !== 'action') return null;
+    
+    const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+    const cardIndex = currentPlayer.hand.findIndex(c => c.id === cardId);
+    if (cardIndex === -1) return null;
+    
+    const discardedCard = currentPlayer.hand[cardIndex];
+    const newHand = currentPlayer.hand.filter(c => c.id !== cardId);
+    
+    const updatedPlayers = gameState.players.map(p =>
+      p.id === currentPlayer.id ? { ...p, hand: newHand } : p
+    );
+    
+    addLog(`${currentPlayer.name} discarded ${discardedCard.name}.`);
+    
+    setGameState({
+      ...gameState,
+      players: updatedPlayers,
+      discardPile: [...gameState.discardPile, discardedCard],
+    });
+    
+    return discardedCard;
+  }, [gameState, addLog]);
+
   const endTurn = useCallback(() => {
     if (!gameState || gameState.phase === 'gameOver') return;
     if (defensePrompt) return;
@@ -792,6 +817,7 @@ export const useGameState = () => {
     playCard,
     selectTarget,
     cancelTargetSelection,
+    discardCard,
     endTurn,
     cpuTurn,
     canPlayCard,

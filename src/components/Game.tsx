@@ -15,6 +15,8 @@ import drawCardIcon from '/drawcard.svg';
 import playCardIcon from '/playcard.svg';
 import endTurnIcon from '/endturn.svg';
 import actionsIcon from '/actions.svg';
+import discardIcon from '/discard.svg';
+import flipcardIcon from '/flipcard.svg';
 
 const STORAGE_KEY = 'lottaBeans_customRules';
 
@@ -68,6 +70,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     playCard,
     selectTarget,
     cancelTargetSelection,
+    discardCard,
     endTurn,
     cpuTurn,
     canPlayCard,
@@ -86,6 +89,9 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
   const [winRecorded, setWinRecorded] = useState(false);
   const [coinsEarned, setCoinsEarned] = useState(0);
   const [eloChange, setEloChange] = useState(0);
+  const [isPeeking, setIsPeeking] = useState(false);
+  const [discardMode, setDiscardMode] = useState(false);
+  const [discardingCard, setDiscardingCard] = useState<{ card: CardType; pieces: { id: number; x: number; y: number; rotation: number; opacity: number }[] } | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
   const gameIdRef = useRef<string | null>(initialGameState?.id || null);
 
@@ -102,11 +108,42 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     setTimeout(() => setAnimatingCard(null), 1000);
   }, []);
 
+  const triggerDiscardAnimation = useCallback((card: CardType) => {
+    const pieces = Array.from({ length: 8 }, (_, i) => ({
+      id: i,
+      x: (Math.random() - 0.5) * 200,
+      y: Math.random() * 150 + 50,
+      rotation: (Math.random() - 0.5) * 720,
+      opacity: 1,
+    }));
+    
+    setDiscardingCard({ card, pieces });
+    setTimeout(() => setDiscardingCard(null), 800);
+  }, []);
+
   const sendAction = useCallback((action: any) => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: 'game_action', action }));
     }
   }, []);
+
+  const handleDiscardCard = useCallback((cardId: string) => {
+    if (!gameState) return;
+    
+    const cardToDiscard = gameState.players[gameState.currentPlayerIndex].hand.find(c => c.id === cardId);
+    if (!cardToDiscard) return;
+    
+    if (isOnline) {
+      sendAction({ type: 'discard', cardId });
+    } else {
+      const result = discardCard(cardId);
+      if (result) {
+        triggerDiscardAnimation(result);
+      }
+    }
+    setSelectedCardId(null);
+    setDiscardMode(false);
+  }, [gameState, isOnline, sendAction, discardCard, triggerDiscardAnimation]);
 
   const sendChatMessage = useCallback((message: string) => {
     if (isOnline && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
@@ -1043,25 +1080,74 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                   gameState.actionsRemaining < card.actionCost ||
                   !canPlayCard(localPlayer, card);
                 
+                const shouldFlip = isLocalPlayerTurn ? !isCardDisabled : isPeeking;
+                const isSelectedForDiscard = discardMode && selectedCardId === card.id;
+                
                 return (
                   <Card
                     key={card.id}
                     card={card}
                     index={index}
                     totalCards={localPlayer.hand.length}
-                    isFlipped={!isCardDisabled}
+                    isFlipped={shouldFlip}
                     isSelected={selectedCardId === card.id}
                     disabled={false}
                     onClick={() => {
-                      if (selectedCardId === card.id) {
-                        setSelectedCardId(null);
+                      if (discardMode && isLocalPlayerTurn && gameState.phase === 'action') {
+                        if (selectedCardId === card.id) {
+                          handleDiscardCard(card.id);
+                        } else {
+                          setSelectedCardId(card.id);
+                        }
                       } else {
-                        setSelectedCardId(card.id);
+                        if (selectedCardId === card.id) {
+                          setSelectedCardId(null);
+                        } else {
+                          setSelectedCardId(card.id);
+                        }
                       }
                     }}
+                    style={isSelectedForDiscard ? {
+                      boxShadow: '0 0 20px rgba(231, 76, 60, 0.8)',
+                      border: '2px solid #e74c3c',
+                    } : undefined}
                   />
                 );
               })}
+              
+              {discardingCard && (
+                <div style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  pointerEvents: 'none',
+                  zIndex: 100,
+                }}>
+                  {discardingCard.pieces.map(piece => (
+                    <div
+                      key={piece.id}
+                      style={{
+                        position: 'absolute',
+                        width: '40px',
+                        height: '50px',
+                        background: `linear-gradient(135deg, ${
+                          discardingCard.card.type === 'attack' ? '#e74c3c' :
+                          discardingCard.card.type === 'defense' ? '#3498db' :
+                          discardingCard.card.type === 'healing' ? '#2ecc71' :
+                          discardingCard.card.type === 'steal' ? '#9b59b6' :
+                          discardingCard.card.type === 'special' ? '#f39c12' : '#ff6b35'
+                        }, rgba(0,0,0,0.3))`,
+                        borderRadius: '4px',
+                        animation: 'cardShatter 0.8s ease-out forwards',
+                        transform: `translate(${piece.x}px, ${piece.y}px) rotate(${piece.rotation}deg)`,
+                        opacity: 0,
+                        boxShadow: '0 4px 8px rgba(0,0,0,0.3)',
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           </div>
           
