@@ -7,6 +7,7 @@ Bean Blast is a digital card game where 2-5 players compete to be the last one w
 - Full-stack application with custom email/password authentication
 - Offline mode: Play against CPU opponents
 - Online mode: Create/join games with friends via 6-digit codes
+- Real-time chat system for online multiplayer games
 - All card types implemented (Attack, Steal, Healing, Defense, Special, Wildcard)
 - Wildcard cards with animated rainbow effects
 - Ghost Mode mechanics (optional toggle)
@@ -121,6 +122,7 @@ shared/
 - game_players: Players in each game
 
 ## Recent Changes
+- December 5, 2025: Added real-time chat system for online multiplayer games
 - December 5, 2025: Added comprehensive "How to Play" guide with 4 tabs (Basics, Cards, Strategies, Advanced)
 - December 5, 2025: Made Wild Bean and Soul Reaper more rare (1 copy each instead of 3/2)
 - December 5, 2025: Improved UI layout - stash moved next to larger game log
