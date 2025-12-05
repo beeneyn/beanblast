@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { playMusic, playSound } from '../hooks/useSound';
+import { playMusic, playSound, isMusicPlaying } from '../hooks/useSound';
 
 interface MainMenuProps {
   onPlayOffline: () => void;
@@ -14,9 +14,29 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
   const [showJoinInput, setShowJoinInput] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [error, setError] = useState('');
+  const musicStartedRef = useRef(false);
 
   useEffect(() => {
-    playMusic('mainMenu');
+    const startMusicOnInteraction = () => {
+      if (!musicStartedRef.current) {
+        musicStartedRef.current = true;
+        playMusic('mainMenu');
+        document.removeEventListener('click', startMusicOnInteraction);
+        document.removeEventListener('keydown', startMusicOnInteraction);
+      }
+    };
+
+    if (!isMusicPlaying()) {
+      document.addEventListener('click', startMusicOnInteraction);
+      document.addEventListener('keydown', startMusicOnInteraction);
+    } else {
+      musicStartedRef.current = true;
+    }
+
+    return () => {
+      document.removeEventListener('click', startMusicOnInteraction);
+      document.removeEventListener('keydown', startMusicOnInteraction);
+    };
   }, []);
 
   const [joining, setJoining] = useState(false);
