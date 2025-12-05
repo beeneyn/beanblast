@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useGameState } from '../hooks/useGameState';
 import { useAuth } from '../context/AuthContext';
+import { playSound } from '../hooks/useSound';
 import { Card } from './Card';
 import { BeanContainer } from './BeanContainer';
 import { PlayerArea } from './PlayerArea';
@@ -132,6 +133,8 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     
     const cardToDiscard = gameState.players[gameState.currentPlayerIndex].hand.find(c => c.id === cardId);
     if (!cardToDiscard) return;
+    
+    playSound('discardCard');
     
     if (isOnline) {
       sendAction({ type: 'discard', cardId });
@@ -373,12 +376,15 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
       
       setWinRecorded(true);
       
+      const isWinner = localPlayer && gameState.winner.id === localPlayer.id;
+      playSound(isWinner ? 'victoryChime' : 'loss');
+      
       const playerCount = gameState.players.length;
       const opponentElos = gameState.players
         .filter(p => p.id !== localPlayer?.id && !p.isHuman)
         .map(() => 1000);
       
-      if (localPlayer && gameState.winner.id === localPlayer.id) {
+      if (isWinner) {
         recordWin(playerCount, opponentElos).then(result => {
           setCoinsEarned(result.coinsEarned);
           setEloChange(result.eloChange);
@@ -402,6 +408,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
   }, [gameState?.turnNumber]);
   
   const handleDrawCard = useCallback(() => {
+    playSound('drawCard');
     if (isOnline) {
       sendAction({ type: 'draw' });
     } else {
@@ -416,6 +423,18 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     const localPlayer = gameState.players.find(p => p.id === currentUserId) || gameState.players[0];
     const card = localPlayer.hand?.find((c: any) => c.id === cardId);
     if (!card) return;
+    
+    playSound('playCard');
+    
+    if (card.type === 'attack') {
+      setTimeout(() => playSound('attack'), 200);
+    } else if (card.type === 'healing') {
+      setTimeout(() => playSound('heal'), 200);
+    } else if (card.type === 'steal') {
+      setTimeout(() => playSound('steal'), 200);
+    } else if (card.type === 'defense') {
+      setTimeout(() => playSound('defense'), 200);
+    }
     
     triggerCardAnimation(card);
     
@@ -441,6 +460,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
   }, [selectTarget, isOnline, sendAction, pendingCardPlay]);
 
   const handleEndTurn = useCallback(() => {
+    playSound('turnChange');
     if (isOnline) {
       sendAction({ type: 'end_turn' });
     } else {
@@ -449,6 +469,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
   }, [endTurn, isOnline, sendAction]);
 
   const handleDefenseCard = useCallback((card: any) => {
+    playSound('defense');
     if (isOnline) {
       sendAction({ type: 'defense', cardId: card.id });
     } else {
