@@ -4,11 +4,12 @@ import { Card } from './Card';
 import { BeanContainer } from './BeanContainer';
 import { PlayerArea } from './PlayerArea';
 import { GameLog } from './GameLog';
+import { ChatPanel } from './ChatPanel';
 import { Confetti } from './Confetti';
 import { TargetSelector } from './TargetSelector';
 import { DefensePrompt } from './DefensePrompt';
 import { RulesPanel } from './RulesPanel';
-import { RulesConfig, DEFAULT_RULES, GAME_MODE_PRESETS } from '../types/game';
+import { RulesConfig, DEFAULT_RULES, GAME_MODE_PRESETS, ChatMessage } from '../types/game';
 
 const STORAGE_KEY = 'lottaBeans_customRules';
 
@@ -72,12 +73,19 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
   const [showRulesPanel, setShowRulesPanel] = useState(false);
   const [customRules, setCustomRules] = useState<RulesConfig>(loadSavedRules);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const wsRef = useRef<WebSocket | null>(null);
   const gameIdRef = useRef<string | null>(initialGameState?.id || null);
 
   const sendAction = useCallback((action: any) => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: 'game_action', action }));
+    }
+  }, []);
+
+  const sendChatMessage = useCallback((message: string) => {
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: 'chat_message', message }));
     }
   }, []);
 
@@ -102,6 +110,8 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         const data = JSON.parse(event.data);
         if (data.type === 'game_state_update' && data.gameState) {
           setOnlineGameState(data.gameState);
+        } else if (data.type === 'chat_message' && data.message) {
+          setChatMessages(prev => [...prev, data.message]);
         }
       } catch (e) {
         console.error('WebSocket message error:', e);
@@ -724,6 +734,20 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           }}>
             <GameLog logs={gameLogs} />
           </div>
+
+          {isOnline && currentUserId && (
+            <div style={{
+              flexShrink: 0,
+              width: '220px',
+              height: '180px',
+            }}>
+              <ChatPanel
+                messages={chatMessages}
+                onSendMessage={sendChatMessage}
+                currentPlayerId={currentUserId}
+              />
+            </div>
+          )}
         </div>
 
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
