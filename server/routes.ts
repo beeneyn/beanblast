@@ -17,6 +17,52 @@ import { generateCpuChatMessage } from "./cpuAI";
 const activeGames = new Map<string, ServerGameState>();
 const playerConnections = new Map<string, { ws: WebSocket; gameId: string; userId: string }>();
 
+function calculateEloChange(
+  playerElo: number,
+  opponentElos: number[],
+  won: boolean,
+  placement: number,
+  totalPlayers: number
+): number {
+  if (opponentElos.length === 0) return 0;
+  
+  const K = 32;
+  
+  const avgOpponentElo = opponentElos.reduce((a, b) => a + b, 0) / opponentElos.length;
+  
+  const expectedScore = 1 / (1 + Math.pow(10, (avgOpponentElo - playerElo) / 400));
+  
+  let actualScore: number;
+  if (won) {
+    actualScore = 1;
+  } else {
+    actualScore = Math.max(0, (totalPlayers - placement) / (totalPlayers - 1)) * 0.5;
+  }
+  
+  const placementMultiplier = won ? 1.5 : (placement <= 2 ? 0.8 : 1);
+  
+  let eloChange = Math.round(K * (actualScore - expectedScore) * placementMultiplier);
+  
+  if (won) {
+    eloChange = Math.max(5, eloChange);
+  } else if (placement === totalPlayers) {
+    eloChange = Math.min(-5, eloChange);
+  }
+  
+  return eloChange;
+}
+
+function getEloRank(elo: number): { name: string; color: string } {
+  if (elo >= 2000) return { name: 'Grandmaster', color: '#ff4500' };
+  if (elo >= 1800) return { name: 'Master', color: '#9932cc' };
+  if (elo >= 1600) return { name: 'Diamond', color: '#00bfff' };
+  if (elo >= 1400) return { name: 'Platinum', color: '#00ced1' };
+  if (elo >= 1200) return { name: 'Gold', color: '#ffd700' };
+  if (elo >= 1000) return { name: 'Silver', color: '#c0c0c0' };
+  if (elo >= 800) return { name: 'Bronze', color: '#cd7f32' };
+  return { name: 'Iron', color: '#71797e' };
+}
+
 function generateJoinCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
@@ -98,6 +144,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       req.session.userId = user.id;
       
+      const rank = getEloRank(user.elo ?? 1000);
       res.json({ 
         user: { 
           id: user.id, 
@@ -108,6 +155,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           gamesPlayed: user.gamesPlayed,
           gamesWon: user.gamesWon,
           coins: user.coins,
+          elo: user.elo ?? 1000,
+          peakElo: user.peakElo ?? 1000,
+          rank: rank.name,
+          rankColor: rank.color,
         } 
       });
     } catch (error) {
@@ -136,6 +187,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       req.session.userId = user.id;
       
+      const rank = getEloRank(user.elo ?? 1000);
       res.json({ 
         user: { 
           id: user.id, 
@@ -146,6 +198,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           gamesPlayed: user.gamesPlayed,
           gamesWon: user.gamesWon,
           coins: user.coins,
+          elo: user.elo ?? 1000,
+          peakElo: user.peakElo ?? 1000,
+          rank: rank.name,
+          rankColor: rank.color,
         } 
       });
     } catch (error) {
@@ -169,6 +225,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
+      const rank = getEloRank(user.elo ?? 1000);
       res.json({ 
         id: user.id, 
         email: user.email, 
@@ -178,6 +235,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         gamesPlayed: user.gamesPlayed,
         gamesWon: user.gamesWon,
         coins: user.coins,
+        elo: user.elo ?? 1000,
+        peakElo: user.peakElo ?? 1000,
+        rank: rank.name,
+        rankColor: rank.color,
       });
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch user" });
@@ -187,23 +248,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/user/record-win', isAuthenticated, async (req, res) => {
     try {
       const userId = req.session.userId!;
-      const { playerCount = 2 } = req.body;
+      const { playerCount = 2, opponentElos = [] } = req.body;
       
       const validPlayerCount = Math.max(2, Math.min(5, Number(playerCount) || 2));
       const baseCoins = 50;
       const bonusCoins = (validPlayerCount - 2) * 25;
       const coinsEarned = baseCoins + bonusCoins;
       
-      const user = await storage.recordWin(userId, coinsEarned);
+      const currentUser = await storage.getUser(userId);
+      if (!currentUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      const playerElo = currentUser.elo ?? 1000;
+      const validOpponentElos = Array.isArray(opponentElos) && opponentElos.length > 0
+        ? opponentElos.map((e: any) => Number(e) || 1000)
+        : Array(validPlayerCount - 1).fill(1000);
+      
+      const eloChange = calculateEloChange(playerElo, validOpponentElos, true, 1, validPlayerCount);
+      
+      const user = await storage.recordWin(userId, coinsEarned, eloChange);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
       
+      const rank = getEloRank(user.elo ?? 1000);
       res.json({ 
         gamesWon: user.gamesWon,
         gamesPlayed: user.gamesPlayed,
         coins: user.coins,
         coinsEarned,
+        elo: user.elo ?? 1000,
+        peakElo: user.peakElo ?? 1000,
+        eloChange,
+        rank: rank.name,
+        rankColor: rank.color,
       });
     } catch (error) {
       console.error("Record win error:", error);
@@ -214,14 +293,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/user/record-game', isAuthenticated, async (req, res) => {
     try {
       const userId = req.session.userId!;
+      const { playerCount = 2, placement = 2, opponentElos = [] } = req.body;
       
-      const user = await storage.recordGamePlayed(userId);
+      const validPlayerCount = Math.max(2, Math.min(5, Number(playerCount) || 2));
+      const validPlacement = Math.max(2, Math.min(validPlayerCount, Number(placement) || 2));
+      
+      const currentUser = await storage.getUser(userId);
+      if (!currentUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      const playerElo = currentUser.elo ?? 1000;
+      const validOpponentElos = Array.isArray(opponentElos) && opponentElos.length > 0
+        ? opponentElos.map((e: any) => Number(e) || 1000)
+        : Array(validPlayerCount - 1).fill(1000);
+      
+      const eloChange = calculateEloChange(playerElo, validOpponentElos, false, validPlacement, validPlayerCount);
+      
+      const user = await storage.recordGamePlayed(userId, eloChange);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
       
+      const rank = getEloRank(user.elo ?? 1000);
       res.json({ 
         gamesPlayed: user.gamesPlayed,
+        elo: user.elo ?? 1000,
+        eloChange,
+        rank: rank.name,
+        rankColor: rank.color,
       });
     } catch (error) {
       console.error("Record game error:", error);

@@ -9,6 +9,18 @@ export interface User {
   gamesPlayed: number;
   gamesWon: number;
   coins: number;
+  elo: number;
+  peakElo: number;
+  rank: string;
+  rankColor: string;
+}
+
+interface RecordResult {
+  coinsEarned: number;
+  eloChange: number;
+  newElo: number;
+  rank: string;
+  rankColor: string;
 }
 
 interface AuthContextType {
@@ -17,8 +29,8 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   signup: (email: string, username: string, password: string, displayName?: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
-  recordWin: (playerCount?: number) => Promise<number>;
-  recordGame: () => Promise<void>;
+  recordWin: (playerCount: number, opponentElos?: number[]) => Promise<RecordResult>;
+  recordGame: (playerCount: number, placement: number, opponentElos?: number[]) => Promise<{ eloChange: number; newElo: number }>;
   refreshUser: () => Promise<void>;
 }
 
@@ -98,12 +110,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  async function recordWin(playerCount: number = 2): Promise<number> {
+  async function recordWin(playerCount: number, opponentElos: number[] = []): Promise<RecordResult> {
+    const defaultResult: RecordResult = { coinsEarned: 0, eloChange: 0, newElo: 1000, rank: 'Silver', rankColor: '#c0c0c0' };
     try {
       const response = await fetch('/api/user/record-win', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ playerCount }),
+        body: JSON.stringify({ playerCount, opponentElos }),
         credentials: 'include',
       });
 
@@ -114,19 +127,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           gamesWon: data.gamesWon,
           gamesPlayed: data.gamesPlayed,
           coins: data.coins,
+          elo: data.elo,
+          peakElo: data.peakElo,
+          rank: data.rank,
+          rankColor: data.rankColor,
         } : null);
-        return data.coinsEarned || 0;
+        return {
+          coinsEarned: data.coinsEarned || 0,
+          eloChange: data.eloChange || 0,
+          newElo: data.elo || 1000,
+          rank: data.rank || 'Silver',
+          rankColor: data.rankColor || '#c0c0c0',
+        };
       }
     } catch (error) {
       console.error('Failed to record win:', error);
     }
-    return 0;
+    return defaultResult;
   }
 
-  async function recordGame() {
+  async function recordGame(playerCount: number, placement: number, opponentElos: number[] = []): Promise<{ eloChange: number; newElo: number }> {
     try {
       const response = await fetch('/api/user/record-game', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ playerCount, placement, opponentElos }),
         credentials: 'include',
       });
 
@@ -135,11 +160,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(prev => prev ? {
           ...prev,
           gamesPlayed: data.gamesPlayed,
+          elo: data.elo,
+          rank: data.rank,
+          rankColor: data.rankColor,
         } : null);
+        return { eloChange: data.eloChange || 0, newElo: data.elo || 1000 };
       }
     } catch (error) {
       console.error('Failed to record game:', error);
     }
+    return { eloChange: 0, newElo: 1000 };
   }
 
   async function refreshUser() {

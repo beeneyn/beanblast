@@ -84,6 +84,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
   const [animatingCard, setAnimatingCard] = useState<{ card: CardType; particles: { id: number; x: number; y: number; color: string }[] } | null>(null);
   const [winRecorded, setWinRecorded] = useState(false);
   const [coinsEarned, setCoinsEarned] = useState(0);
+  const [eloChange, setEloChange] = useState(0);
   const wsRef = useRef<WebSocket | null>(null);
   const gameIdRef = useRef<string | null>(initialGameState?.id || null);
 
@@ -286,13 +287,22 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
       
       setWinRecorded(true);
       
+      const playerCount = gameState.players.length;
+      const opponentElos = gameState.players
+        .filter(p => p.id !== localPlayer?.id && !p.isHuman)
+        .map(() => 1000);
+      
       if (localPlayer && gameState.winner.id === localPlayer.id) {
-        const playerCount = gameState.players.length;
-        recordWin(playerCount).then(earned => {
-          setCoinsEarned(earned);
+        recordWin(playerCount, opponentElos).then(result => {
+          setCoinsEarned(result.coinsEarned);
+          setEloChange(result.eloChange);
         });
       } else {
-        recordGame();
+        const eliminatedPlayers = gameState.players.filter(p => p.status === 'eliminated');
+        const placement = eliminatedPlayers.findIndex(p => p.id === localPlayer?.id) + 2;
+        recordGame(playerCount, placement || playerCount, opponentElos).then(result => {
+          setEloChange(result.eloChange);
+        });
       }
     }
   }, [gameState, user, winRecorded, recordWin, recordGame, isOnline, currentUserId]);
@@ -301,6 +311,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     if (gameState?.turnNumber === 1) {
       setWinRecorded(false);
       setCoinsEarned(0);
+      setEloChange(0);
     }
   }, [gameState?.turnNumber]);
   
@@ -583,26 +594,52 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         }}>
           Final Bean Count: <span style={{ color: '#ff6b35', fontWeight: 'bold' }}>{gameState.winner.beans}</span>
         </p>
-        {isWinner && coinsEarned > 0 && user && (
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            background: 'rgba(255, 215, 0, 0.15)',
-            padding: '16px 32px',
-            borderRadius: '50px',
-            border: '2px solid rgba(255, 215, 0, 0.4)',
-            animation: 'pulse 1.5s infinite',
-          }}>
-            <span style={{ fontSize: '32px' }}>🪙</span>
-            <span style={{ 
-              color: '#ffd700', 
-              fontWeight: 'bold', 
-              fontSize: '24px',
-              textShadow: '0 2px 10px rgba(255, 215, 0, 0.5)',
-            }}>
-              +{coinsEarned} Coins Earned!
-            </span>
+        {user && (
+          <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', justifyContent: 'center' }}>
+            {isWinner && coinsEarned > 0 && (
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                background: 'rgba(255, 215, 0, 0.15)',
+                padding: '14px 28px',
+                borderRadius: '50px',
+                border: '2px solid rgba(255, 215, 0, 0.4)',
+                animation: 'pulse 1.5s infinite',
+              }}>
+                <span style={{ fontSize: '28px' }}>🪙</span>
+                <span style={{ 
+                  color: '#ffd700', 
+                  fontWeight: 'bold', 
+                  fontSize: '20px',
+                  textShadow: '0 2px 10px rgba(255, 215, 0, 0.5)',
+                }}>
+                  +{coinsEarned} Coins
+                </span>
+              </div>
+            )}
+            {eloChange !== 0 && (
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                background: eloChange > 0 ? 'rgba(46, 204, 113, 0.15)' : 'rgba(231, 76, 60, 0.15)',
+                padding: '14px 28px',
+                borderRadius: '50px',
+                border: `2px solid ${eloChange > 0 ? 'rgba(46, 204, 113, 0.4)' : 'rgba(231, 76, 60, 0.4)'}`,
+                animation: 'pulse 1.5s infinite',
+              }}>
+                <span style={{ fontSize: '28px' }}>{eloChange > 0 ? '📈' : '📉'}</span>
+                <span style={{ 
+                  color: eloChange > 0 ? '#2ecc71' : '#e74c3c', 
+                  fontWeight: 'bold', 
+                  fontSize: '20px',
+                  textShadow: `0 2px 10px ${eloChange > 0 ? 'rgba(46, 204, 113, 0.5)' : 'rgba(231, 76, 60, 0.5)'}`,
+                }}>
+                  {eloChange > 0 ? '+' : ''}{eloChange} ELO
+                </span>
+              </div>
+            )}
           </div>
         )}
         <div style={{ display: 'flex', gap: '16px', marginTop: '16px' }}>
@@ -610,6 +647,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
             onClick={() => {
               setWinRecorded(false);
               setCoinsEarned(0);
+              setEloChange(0);
               initializeGame(gameState.players.length, customRules);
             }}
             style={{

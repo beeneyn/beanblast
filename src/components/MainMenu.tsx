@@ -70,12 +70,37 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
           right: '24px',
           display: 'flex',
           alignItems: 'center',
-          gap: '16px',
+          gap: '12px',
           background: 'rgba(255,255,255,0.05)',
           padding: '12px 20px',
           borderRadius: '50px',
           border: '1px solid rgba(255,255,255,0.1)',
         }}>
+          <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            padding: '4px 12px',
+            borderRadius: '12px',
+            background: `linear-gradient(135deg, ${user.rankColor || '#c0c0c0'}22, ${user.rankColor || '#c0c0c0'}44)`,
+            border: `1px solid ${user.rankColor || '#c0c0c0'}66`,
+          }}>
+            <span style={{ 
+              color: user.rankColor || '#c0c0c0', 
+              fontWeight: 'bold', 
+              fontSize: '13px',
+              textShadow: `0 0 10px ${user.rankColor || '#c0c0c0'}88`,
+            }}>
+              {user.rank || 'Silver'}
+            </span>
+            <span style={{ 
+              color: user.rankColor || '#c0c0c0', 
+              fontSize: '11px',
+              opacity: 0.9,
+            }}>
+              {user.elo ?? 1000} ELO
+            </span>
+          </div>
           <div style={{
             display: 'flex',
             alignItems: 'center',
@@ -85,28 +110,28 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
             borderRadius: '20px',
             border: '1px solid rgba(255, 215, 0, 0.3)',
           }}>
-            <span style={{ fontSize: '16px' }}>🪙</span>
-            <span style={{ color: '#ffd700', fontWeight: 'bold', fontSize: '14px' }}>
+            <span style={{ fontSize: '14px' }}>🪙</span>
+            <span style={{ color: '#ffd700', fontWeight: 'bold', fontSize: '13px' }}>
               {user.coins ?? 0}
             </span>
           </div>
           <div style={{
-            width: '40px',
-            height: '40px',
+            width: '36px',
+            height: '36px',
             borderRadius: '50%',
             background: 'linear-gradient(135deg, #ff6b35, #e55a2b)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: '20px',
+            fontSize: '18px',
           }}>
             {user.avatar || '👤'}
           </div>
           <div>
-            <div style={{ color: 'white', fontWeight: '600', fontSize: '14px' }}>
+            <div style={{ color: 'white', fontWeight: '600', fontSize: '13px' }}>
               {user.displayName || user.username}
             </div>
-            <div style={{ color: '#888', fontSize: '12px', display: 'flex', gap: '8px' }}>
+            <div style={{ color: '#888', fontSize: '11px', display: 'flex', gap: '6px' }}>
               <span>🏆 {user.gamesWon ?? 0}</span>
               <span>🎮 {user.gamesPlayed ?? 0}</span>
             </div>
@@ -117,11 +142,11 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
               background: 'rgba(255,255,255,0.1)',
               border: 'none',
               color: '#aaa',
-              padding: '8px 16px',
+              padding: '6px 12px',
               borderRadius: '20px',
               cursor: 'pointer',
-              fontSize: '13px',
-              marginLeft: '8px',
+              fontSize: '12px',
+              marginLeft: '4px',
             }}
           >
             Logout
