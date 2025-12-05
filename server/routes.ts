@@ -12,6 +12,7 @@ import {
   type RulesConfig,
   DEFAULT_RULES
 } from "./gameEngine";
+import { generateCpuChatMessage } from "./cpuAI";
 
 const activeGames = new Map<string, ServerGameState>();
 const playerConnections = new Map<string, { ws: WebSocket; gameId: string; userId: string }>();
@@ -33,6 +34,29 @@ function broadcastToGame(gameId: string, message: any, excludeUserId?: string) {
       }
     }
   });
+}
+
+async function sendCpuChatMessage(
+  gameId: string, 
+  state: ServerGameState, 
+  cpuPlayer: any, 
+  actionType: 'turn_start' | 'played_card' | 'got_attacked' | 'defended' | 'took_damage' | 'won' | 'lost' | 'chat',
+  lastAction?: string
+) {
+  try {
+    const message = await generateCpuChatMessage(state, cpuPlayer, actionType, lastAction);
+    const chatMsg = {
+      id: uuidv4(),
+      playerId: cpuPlayer.id,
+      playerName: cpuPlayer.name,
+      message,
+      timestamp: Date.now(),
+    };
+    
+    broadcastToGame(gameId, { type: 'chat_message', message: chatMsg });
+  } catch (error) {
+    console.error('Failed to send CPU chat message:', error);
+  }
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -361,6 +385,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
 
+      const cpuPlayers = gameState.players.filter(p => p.isCpu);
+      cpuPlayers.forEach((cpu, index) => {
+        setTimeout(() => {
+          sendCpuChatMessage(game.id, gameState, cpu, 'chat');
+        }, 1000 + index * 800);
+      });
+
       const hostUserId = req.session.userId!;
       res.json({ gameState: getPublicGameState(gameState, hostUserId) });
     } catch (error) {
@@ -457,6 +488,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   }));
                 }
               });
+
+              const currentPlayer = state.players[state.currentPlayerIndex];
+              if (currentPlayer && currentPlayer.isCpu && state.phase === 'draw') {
+                setTimeout(() => {
+                  sendCpuChatMessage(gameId!, state, currentPlayer, 'turn_start');
+                }, 500);
+              }
             }
             break;
 
