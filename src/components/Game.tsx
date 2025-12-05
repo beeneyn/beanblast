@@ -84,10 +84,63 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
   }, []);
 
   const sendChatMessage = useCallback((message: string) => {
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+    if (isOnline && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: 'chat_message', message }));
+    } else if (!isOnline) {
+      const chatMsg: ChatMessage = {
+        id: Date.now().toString(),
+        playerId: 'player',
+        playerName: 'You',
+        message,
+        timestamp: Date.now(),
+      };
+      setChatMessages(prev => [...prev, chatMsg]);
     }
-  }, []);
+  }, [isOnline]);
+
+  const requestCpuChat = useCallback(async (
+    cpuPlayer: any,
+    actionType: string,
+    lastAction?: string
+  ) => {
+    if (!gameState) return;
+    
+    try {
+      const opponents = gameState.players
+        .filter(p => p.id !== cpuPlayer.id && p.status !== 'eliminated')
+        .map(p => ({ name: p.name, beans: p.beans, status: p.status }));
+
+      const response = await fetch('/api/cpu-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cpuName: cpuPlayer.name,
+          cpuBeans: cpuPlayer.beans,
+          cpuStatus: cpuPlayer.status,
+          cpuHand: cpuPlayer.hand?.map((c: any) => c.name) || [],
+          opponents,
+          pot: gameState.pot,
+          can: gameState.can,
+          actionType,
+          lastAction,
+        }),
+      });
+
+      const data = await response.json();
+      if (data.message) {
+        const chatMsg: ChatMessage = {
+          id: Date.now().toString() + cpuPlayer.id,
+          playerId: cpuPlayer.id,
+          playerName: cpuPlayer.name,
+          message: data.message,
+          timestamp: Date.now(),
+        };
+        setChatMessages(prev => [...prev, chatMsg]);
+      }
+    } catch (error) {
+      console.error('Failed to get CPU chat:', error);
+    }
+  }, [gameState]);
 
   useEffect(() => {
     if (!isOnline || !currentUserId || !gameIdRef.current) return;
@@ -139,15 +192,40 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     }
   }, [isOnline, initialGameState, gameState, setOnlineGameState]);
 
+  const prevTurnRef = useRef<number>(-1);
+  const gameStartedRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    if (!gameState || isOnline) return;
+    
+    if (!gameStartedRef.current && gameState.turnNumber === 1) {
+      gameStartedRef.current = true;
+      const cpuPlayers = gameState.players.filter(p => !p.isHuman);
+      cpuPlayers.forEach((cpu, index) => {
+        setTimeout(() => {
+          requestCpuChat(cpu, 'chat');
+        }, 500 + index * 800);
+      });
+    }
+  }, [gameState, isOnline, requestCpuChat]);
+
   useEffect(() => {
     if (!gameState) return;
     
     const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+    
     if (!currentPlayer.isHuman && gameState.phase !== 'gameOver') {
-      const timeout = setTimeout(() => cpuTurn(), 600);
+      if (!isOnline && prevTurnRef.current !== gameState.turnNumber) {
+        prevTurnRef.current = gameState.turnNumber;
+        setTimeout(() => {
+          requestCpuChat(currentPlayer, 'turn_start');
+        }, 200);
+      }
+      
+      const timeout = setTimeout(() => cpuTurn(), 1200);
       return () => clearTimeout(timeout);
     }
-  }, [gameState, cpuTurn]);
+  }, [gameState, cpuTurn, isOnline, requestCpuChat]);
   
   const handleDrawCard = useCallback(() => {
     drawCard();
@@ -735,19 +813,17 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
             <GameLog logs={gameLogs} />
           </div>
 
-          {isOnline && currentUserId && (
-            <div style={{
-              flexShrink: 0,
-              width: '220px',
-              height: '180px',
-            }}>
-              <ChatPanel
-                messages={chatMessages}
-                onSendMessage={sendChatMessage}
-                currentPlayerId={currentUserId}
-              />
-            </div>
-          )}
+          <div style={{
+            flexShrink: 0,
+            width: '220px',
+            height: '180px',
+          }}>
+            <ChatPanel
+              messages={chatMessages}
+              onSendMessage={sendChatMessage}
+              currentPlayerId={isOnline ? currentUserId! : 'player'}
+            />
+          </div>
         </div>
 
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>

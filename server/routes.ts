@@ -224,6 +224,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/cpu-chat', async (req, res) => {
+    try {
+      const { cpuName, cpuBeans, cpuStatus, cpuHand, opponents, pot, can, actionType, lastAction } = req.body;
+      
+      const mockPlayer = {
+        id: 'cpu-offline',
+        name: cpuName || 'CPU',
+        beans: cpuBeans || 10,
+        hand: (cpuHand || []).map((name: string) => ({ name })),
+        status: cpuStatus || 'alive',
+        isHuman: false,
+        isCpu: true,
+        avatar: '🤖',
+        isConnected: true,
+      };
+      
+      const mockState = {
+        id: 'offline-game',
+        players: [
+          mockPlayer,
+          ...(opponents || []).map((o: any, i: number) => ({
+            id: `opponent-${i}`,
+            name: o.name,
+            beans: o.beans,
+            status: o.status,
+            hand: [],
+            isHuman: true,
+            isCpu: false,
+            avatar: '👤',
+            isConnected: true,
+          })),
+        ],
+        currentPlayerIndex: 0,
+        pot: pot || 0,
+        can: can || 50,
+        deck: [],
+        discardPile: [],
+        phase: 'action' as const,
+        actionsRemaining: 2,
+        turnNumber: 1,
+        winner: null,
+        pendingDefense: null,
+        rules: DEFAULT_RULES,
+      };
+
+      const message = await generateCpuChatMessage(
+        mockState as any,
+        mockPlayer as any,
+        actionType || 'chat',
+        lastAction
+      );
+
+      res.json({ message });
+    } catch (error) {
+      console.error('CPU chat error:', error);
+      res.json({ message: "Let's play! 🎮" });
+    }
+  });
+
   app.get('/api/games/:id', async (req, res) => {
     try {
       const game = await storage.getGame(req.params.id);
