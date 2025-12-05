@@ -246,3 +246,410 @@ export function getPublicGameState(state: ServerGameState, forPlayerId?: string)
     rules: state.rules,
   };
 }
+
+export function canPlayerPlayCard(player: Player, card: Card, rules: RulesConfig): boolean {
+  if (player.status === 'eliminated') return false;
+  if (player.status === 'ghost') {
+    return rules.enableGhostMode && canGhostPlay(card);
+  }
+  return true;
+}
+
+export function cardNeedsTarget(card: Card): boolean {
+  return !!(card.effect.damage || card.effect.steal || card.effect.discardRandom);
+}
+
+export function getValidTargets(state: ServerGameState, attackerId: string, card: Card): Player[] {
+  return state.players.filter(p => 
+    p.id !== attackerId && 
+    p.status !== 'eliminated' &&
+    (card.effect.steal ? p.beans > 0 : true)
+  );
+}
+
+function updatePlayerStatus(player: Player, rules: RulesConfig): void {
+  if (player.beans <= 0) {
+    if (rules.enableGhostMode && player.status === 'alive') {
+      player.status = 'ghost';
+      player.beans = 0;
+    } else if (player.status === 'ghost' || !rules.enableGhostMode) {
+      player.status = 'eliminated';
+      player.beans = 0;
+    }
+  }
+}
+
+function checkWinner(state: ServerGameState): Player | null {
+  const alivePlayers = state.players.filter(p => p.status !== 'eliminated');
+  if (alivePlayers.length === 1) {
+    return alivePlayers[0];
+  }
+  if (alivePlayers.length === 0) {
+    return state.players[0];
+  }
+  return null;
+}
+
+function drawCardsForPlayer(state: ServerGameState, player: Player, count: number): Card[] {
+  const drawn: Card[] = [];
+  for (let i = 0; i < count; i++) {
+    if (state.deck.length === 0) {
+      if (state.discardPile.length === 0) break;
+      state.deck = shuffleDeck(state.discardPile);
+      state.discardPile = [];
+    }
+    const card = state.deck.shift();
+    if (card) {
+      drawn.push(card);
+      player.hand.push(card);
+    }
+  }
+  return drawn;
+}
+
+export interface ActionResult {
+  success: boolean;
+  error?: string;
+  log?: string;
+}
+
+export function executeDrawCard(state: ServerGameState, playerId: string): ActionResult {
+  const player = state.players.find(p => p.id === playerId || p.userId === playerId);
+  const currentPlayer = state.players[state.currentPlayerIndex];
+  
+  if (!player || (player.id !== currentPlayer.id && player.userId !== currentPlayer.userId)) {
+    return { success: false, error: "Not your turn" };
+  }
+  if (state.phase !== 'draw') {
+    return { success: false, error: "Not in draw phase" };
+  }
+  if (state.pendingDefense) {
+    return { success: false, error: "Waiting for defense" };
+  }
+  
+  const drawn = drawCardsForPlayer(state, player, 1);
+  if (drawn.length === 0) {
+    return { success: false, error: "No cards to draw" };
+  }
+  
+  state.phase = 'action';
+  return { success: true, log: `${player.name} drew a card.` };
+}
+
+export function executePlayCard(
+  state: ServerGameState, 
+  playerId: string, 
+  cardId: string, 
+  targetId?: string
+): ActionResult {
+  const player = state.players.find(p => p.id === playerId || p.userId === playerId);
+  const currentPlayer = state.players[state.currentPlayerIndex];
+  
+  if (!player || (player.id !== currentPlayer.id && player.userId !== currentPlayer.userId)) {
+    return { success: false, error: "Not your turn" };
+  }
+  if (state.phase !== 'action') {
+    return { success: false, error: "Not in action phase" };
+  }
+  if (state.pendingDefense) {
+    return { success: false, error: "Waiting for defense" };
+  }
+  
+  const cardIndex = player.hand.findIndex(c => c.id === cardId);
+  if (cardIndex === -1) {
+    return { success: false, error: "Card not in hand" };
+  }
+  
+  const card = player.hand[cardIndex];
+  
+  if (state.actionsRemaining < card.actionCost) {
+    return { success: false, error: "Not enough actions" };
+  }
+  
+  if (!canPlayerPlayCard(player, card, state.rules)) {
+    return { success: false, error: "Cannot play this card" };
+  }
+  
+  if (cardNeedsTarget(card)) {
+    if (!targetId) {
+      return { success: false, error: "Target required" };
+    }
+    const target = state.players.find(p => p.id === targetId);
+    if (!target || target.status === 'eliminated') {
+      return { success: false, error: "Invalid target" };
+    }
+    if (target.id === player.id) {
+      return { success: false, error: "Cannot target yourself" };
+    }
+    
+    if (card.effect.damage || card.effect.discardRandom) {
+      const targetHasDefense = target.hand.some(c => c.effect.blockAttack);
+      if (targetHasDefense && target.isHuman) {
+        player.hand.splice(cardIndex, 1);
+        state.actionsRemaining -= card.actionCost;
+        state.pendingDefense = {
+          attackerId: player.id,
+          targetId: target.id,
+          card: card,
+        };
+        return { success: true, log: `${player.name} plays ${card.name} on ${target.name}! Waiting for defense...` };
+      }
+    }
+    
+    return resolveCardEffect(state, player, card, cardIndex, target);
+  }
+  
+  return resolveCardEffect(state, player, card, cardIndex);
+}
+
+function resolveCardEffect(
+  state: ServerGameState,
+  attacker: Player,
+  card: Card,
+  cardIndex: number,
+  target?: Player
+): ActionResult {
+  attacker.hand.splice(cardIndex, 1);
+  state.discardPile.push(card);
+  state.actionsRemaining -= card.actionCost;
+  
+  let log = `${attacker.name} plays ${card.name}`;
+  if (target) log += ` on ${target.name}`;
+  log += '!';
+  
+  if (card.effect.damage && target) {
+    const damage = card.effect.damage;
+    const beansTaken = Math.min(target.beans, damage);
+    target.beans -= beansTaken;
+    state.pot += beansTaken;
+    log += ` ${target.name} loses ${beansTaken} beans to the pot!`;
+    updatePlayerStatus(target, state.rules);
+  }
+  
+  if (card.effect.steal && target) {
+    const stolen = Math.min(target.beans, card.effect.steal);
+    target.beans -= stolen;
+    attacker.beans += stolen;
+    log += ` Stole ${stolen} bean(s)!`;
+    updatePlayerStatus(target, state.rules);
+  }
+  
+  if (card.effect.discardRandom && target) {
+    const count = Math.min(target.hand.length, card.effect.discardRandom);
+    for (let i = 0; i < count; i++) {
+      if (target.hand.length > 0) {
+        const randIdx = Math.floor(Math.random() * target.hand.length);
+        const discarded = target.hand.splice(randIdx, 1)[0];
+        state.discardPile.push(discarded);
+      }
+    }
+    log += ` ${target.name} discards ${count} card(s)!`;
+  }
+  
+  if (card.effect.heal) {
+    const healed = Math.min(state.can, card.effect.heal);
+    attacker.beans += healed;
+    state.can -= healed;
+    log += ` Gained ${healed} beans from the can!`;
+  }
+  
+  if (card.effect.draw) {
+    const drawn = drawCardsForPlayer(state, attacker, card.effect.draw);
+    log += ` Drew ${drawn.length} card(s)!`;
+  }
+  
+  if (card.effect.extraActions) {
+    state.actionsRemaining += card.effect.extraActions;
+    log += ` Gained ${card.effect.extraActions} extra action(s)!`;
+  }
+  
+  if (card.effect.addToPot) {
+    const added = Math.min(state.can, card.effect.addToPot);
+    state.can -= added;
+    state.pot += added;
+    log += ` Added ${added} beans to the pot!`;
+  }
+  
+  if (card.effect.halfBeansToPot) {
+    let totalAdded = 0;
+    for (const p of state.players) {
+      if (p.status !== 'eliminated') {
+        const half = Math.floor(p.beans / 2);
+        p.beans -= half;
+        state.pot += half;
+        totalAdded += half;
+        updatePlayerStatus(p, state.rules);
+      }
+    }
+    log += ` Everyone loses half their beans! ${totalAdded} beans added to pot!`;
+  }
+  
+  if (card.effect.takeJackpot) {
+    const jackpot = state.pot;
+    attacker.beans += jackpot;
+    state.pot = 0;
+    log += ` JACKPOT! Took ${jackpot} beans!`;
+  }
+  
+  const winner = checkWinner(state);
+  if (winner) {
+    state.winner = winner;
+    state.phase = 'gameOver';
+  }
+  
+  return { success: true, log };
+}
+
+export function executeDefense(state: ServerGameState, playerId: string, defenseCardId: string | null): ActionResult {
+  if (!state.pendingDefense) {
+    return { success: false, error: "No pending attack" };
+  }
+  
+  if (state.pendingDefense.targetId !== playerId) {
+    const target = state.players.find(p => p.userId === playerId);
+    if (!target || target.id !== state.pendingDefense.targetId) {
+      return { success: false, error: "Not the target of this attack" };
+    }
+  }
+  
+  const target = state.players.find(p => p.id === state.pendingDefense!.targetId);
+  const attacker = state.players.find(p => p.id === state.pendingDefense!.attackerId);
+  
+  if (!target || !attacker) {
+    state.pendingDefense = null;
+    return { success: false, error: "Invalid attack state" };
+  }
+  
+  const attackCard = state.pendingDefense.card;
+  
+  if (defenseCardId) {
+    const defenseIdx = target.hand.findIndex(c => c.id === defenseCardId && c.effect.blockAttack);
+    if (defenseIdx === -1) {
+      return { success: false, error: "Invalid defense card" };
+    }
+    
+    const defenseCard = target.hand.splice(defenseIdx, 1)[0];
+    state.discardPile.push(defenseCard);
+    state.discardPile.push(attackCard);
+    state.pendingDefense = null;
+    
+    return { success: true, log: `${target.name} blocks with ${defenseCard.name}!` };
+  } else {
+    state.pendingDefense = null;
+    
+    let log = `${target.name} doesn't defend! `;
+    
+    if (attackCard.effect.damage) {
+      const damage = attackCard.effect.damage;
+      const beansTaken = Math.min(target.beans, damage);
+      target.beans -= beansTaken;
+      state.pot += beansTaken;
+      log += `Loses ${beansTaken} beans to the pot!`;
+      updatePlayerStatus(target, state.rules);
+    }
+    
+    if (attackCard.effect.discardRandom) {
+      const count = Math.min(target.hand.length, attackCard.effect.discardRandom);
+      for (let i = 0; i < count; i++) {
+        if (target.hand.length > 0) {
+          const randIdx = Math.floor(Math.random() * target.hand.length);
+          const discarded = target.hand.splice(randIdx, 1)[0];
+          state.discardPile.push(discarded);
+        }
+      }
+      log += ` Discards ${count} card(s)!`;
+    }
+    
+    state.discardPile.push(attackCard);
+    
+    const winner = checkWinner(state);
+    if (winner) {
+      state.winner = winner;
+      state.phase = 'gameOver';
+    }
+    
+    return { success: true, log };
+  }
+}
+
+export function executeEndTurn(state: ServerGameState, playerId: string): ActionResult {
+  const player = state.players.find(p => p.id === playerId || p.userId === playerId);
+  const currentPlayer = state.players[state.currentPlayerIndex];
+  
+  if (!player || (player.id !== currentPlayer.id && player.userId !== currentPlayer.userId)) {
+    return { success: false, error: "Not your turn" };
+  }
+  if (state.pendingDefense) {
+    return { success: false, error: "Waiting for defense" };
+  }
+  if (state.phase === 'gameOver') {
+    return { success: false, error: "Game is over" };
+  }
+  
+  let nextIndex = (state.currentPlayerIndex + 1) % state.players.length;
+  let loopCount = 0;
+  while (state.players[nextIndex].status === 'eliminated' && loopCount < state.players.length) {
+    nextIndex = (nextIndex + 1) % state.players.length;
+    loopCount++;
+  }
+  
+  state.currentPlayerIndex = nextIndex;
+  state.phase = 'draw';
+  state.actionsRemaining = state.rules.actionsPerTurn;
+  state.turnNumber++;
+  
+  return { success: true, log: `${player.name} ends their turn.` };
+}
+
+export function executeCpuTurn(state: ServerGameState): ActionResult[] {
+  const results: ActionResult[] = [];
+  const cpu = state.players[state.currentPlayerIndex];
+  
+  if (!cpu.isCpu || cpu.status === 'eliminated') {
+    return results;
+  }
+  
+  if (state.phase === 'draw') {
+    const drawResult = executeDrawCard(state, cpu.id);
+    if (drawResult.success) results.push(drawResult);
+  }
+  
+  let actionCount = 0;
+  const maxActions = 10;
+  
+  while (state.phase === 'action' && state.actionsRemaining > 0 && state.winner === null && actionCount < maxActions) {
+    actionCount++;
+    
+    if (state.pendingDefense) {
+      const defResult = executeDefense(state, state.pendingDefense.targetId, null);
+      if (defResult.success) results.push(defResult);
+      continue;
+    }
+    
+    const playableCards = cpu.hand.filter(c => 
+      c.actionCost <= state.actionsRemaining && canPlayerPlayCard(cpu, c, state.rules)
+    );
+    
+    if (playableCards.length === 0) break;
+    
+    const card = playableCards[Math.floor(Math.random() * playableCards.length)];
+    
+    if (cardNeedsTarget(card)) {
+      const targets = getValidTargets(state, cpu.id, card);
+      if (targets.length === 0) break;
+      const target = targets[Math.floor(Math.random() * targets.length)];
+      const result = executePlayCard(state, cpu.id, card.id, target.id);
+      if (result.success) results.push(result);
+    } else {
+      const result = executePlayCard(state, cpu.id, card.id);
+      if (result.success) results.push(result);
+    }
+  }
+  
+  if (state.phase === 'action' && state.winner === null && !state.pendingDefense) {
+    const endResult = executeEndTurn(state, cpu.id);
+    if (endResult.success) results.push(endResult);
+  }
+  
+  return results;
+}

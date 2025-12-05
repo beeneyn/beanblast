@@ -215,8 +215,12 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         const data = JSON.parse(event.data);
         if (data.type === 'game_state_update' && data.gameState) {
           setOnlineGameState(data.gameState);
+        } else if (data.type === 'game_state' && data.gameState) {
+          setOnlineGameState(data.gameState);
         } else if (data.type === 'chat_message' && data.message) {
           setChatMessages(prev => [...prev, data.message]);
+        } else if (data.type === 'action_error' && data.error) {
+          console.warn('Game action error:', data.error);
         }
       } catch (e) {
         console.error('WebSocket message error:', e);
@@ -323,86 +327,60 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     }
   }, [drawCard, isOnline, sendAction]);
 
-  const syncGameState = useCallback(() => {
-    if (isOnline && gameState) {
-      setTimeout(() => {
-        sendAction({ 
-          type: 'sync_state', 
-          gameState: {
-            players: gameState.players.map(p => ({
-              id: p.id,
-              beans: p.beans,
-              status: p.status,
-              hand: p.hand,
-            })),
-            currentPlayerIndex: gameState.currentPlayerIndex,
-            pot: gameState.pot,
-            can: gameState.can,
-            phase: gameState.phase,
-            actionsRemaining: gameState.actionsRemaining,
-            turnNumber: gameState.turnNumber,
-            winner: gameState.winner ? { id: gameState.winner.id } : null,
-          }
-        });
-      }, 100);
-    }
-  }, [isOnline, gameState, sendAction]);
+  const [pendingCardPlay, setPendingCardPlay] = useState<{ cardId: string; card: any } | null>(null);
 
   const handlePlayCard = useCallback((cardId: string) => {
     if (!gameState) return;
     const localPlayer = gameState.players.find(p => p.id === currentUserId) || gameState.players[0];
-    const card = localPlayer.hand.find(c => c.id === cardId);
-    if (card) {
-      triggerCardAnimation(card);
-      playCard(card);
-      if (isOnline) {
-        syncGameState();
+    const card = localPlayer.hand?.find((c: any) => c.id === cardId);
+    if (!card) return;
+    
+    triggerCardAnimation(card);
+    
+    if (isOnline) {
+      const needsTarget = card.effect?.damage || card.effect?.steal || card.effect?.discardRandom;
+      if (needsTarget) {
+        setPendingCardPlay({ cardId, card });
+      } else {
+        sendAction({ type: 'play_card', cardId });
       }
+    } else {
+      playCard(card);
     }
-  }, [gameState, currentUserId, playCard, isOnline, syncGameState, triggerCardAnimation]);
+  }, [gameState, currentUserId, playCard, isOnline, sendAction, triggerCardAnimation]);
 
   const handleSelectTarget = useCallback((targetId: string) => {
-    selectTarget(targetId);
-    if (isOnline) {
-      setTimeout(() => syncGameState(), 100);
+    if (isOnline && pendingCardPlay) {
+      sendAction({ type: 'play_card', cardId: pendingCardPlay.cardId, targetId });
+      setPendingCardPlay(null);
+    } else {
+      selectTarget(targetId);
     }
-  }, [selectTarget, isOnline, syncGameState]);
+  }, [selectTarget, isOnline, sendAction, pendingCardPlay]);
 
   const handleEndTurn = useCallback(() => {
-    endTurn();
     if (isOnline) {
       sendAction({ type: 'end_turn' });
+    } else {
+      endTurn();
     }
   }, [endTurn, isOnline, sendAction]);
 
   const handleDefenseCard = useCallback((card: any) => {
-    playDefenseCard(card);
     if (isOnline) {
-      sendAction({ type: 'defend', cardId: card.id });
+      sendAction({ type: 'defense', cardId: card.id });
+    } else {
+      playDefenseCard(card);
     }
   }, [playDefenseCard, isOnline, sendAction]);
 
   const handleSkipDefense = useCallback(() => {
-    skipDefense();
     if (isOnline) {
       sendAction({ type: 'skip_defense' });
+    } else {
+      skipDefense();
     }
   }, [skipDefense, isOnline, sendAction]);
-
-  useEffect(() => {
-    if (isOnline && gameState) {
-      syncGameState();
-    }
-  }, [
-    isOnline,
-    syncGameState,
-    gameState?.turnNumber, 
-    gameState?.phase, 
-    gameState?.pot, 
-    gameState?.can,
-    gameState?.actionsRemaining,
-    gameState?.players?.map(p => `${p.id}:${p.beans}:${p.status}:${p.hand.length}`).join(','),
-  ]);
 
   if (!gameState) {
     return (
@@ -812,12 +790,25 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         </div>
       )}
       
-      {targetSelection && (
+      {(targetSelection || pendingCardPlay) && (
         <TargetSelector
-          card={targetSelection.card}
-          validTargets={targetSelection.validTargets}
+          card={pendingCardPlay?.card || targetSelection?.card}
+          validTargets={pendingCardPlay 
+            ? gameState.players.filter(p => 
+                p.id !== currentUserId && 
+                p.status !== 'eliminated' &&
+                (pendingCardPlay.card.effect?.steal ? p.beans > 0 : true)
+              )
+            : targetSelection?.validTargets || []
+          }
           onSelect={handleSelectTarget}
-          onCancel={cancelTargetSelection}
+          onCancel={() => {
+            if (pendingCardPlay) {
+              setPendingCardPlay(null);
+            } else {
+              cancelTargetSelection();
+            }
+          }}
         />
       )}
 

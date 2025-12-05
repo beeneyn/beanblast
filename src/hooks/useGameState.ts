@@ -749,6 +749,30 @@ export const useGameState = () => {
       pendingAttack: null,
     });
 
+    if (serverState.pendingDefense) {
+      const attacker = players.find(p => p.id === serverState.pendingDefense.attackerId);
+      const target = players.find(p => p.id === serverState.pendingDefense.targetId);
+      const defenseCards = target?.hand?.filter((c: Card) => c.effect?.blockAttack) || [];
+      
+      if (attacker && target && defenseCards.length > 0) {
+        setDefensePrompt({
+          attacker,
+          target,
+          attackCard: serverState.pendingDefense.card,
+          defenseCards,
+        });
+      } else if (attacker && target) {
+        setDefensePrompt({
+          attacker,
+          target,
+          attackCard: serverState.pendingDefense.card,
+          defenseCards: [],
+        });
+      }
+    } else {
+      setDefensePrompt(null);
+    }
+
     if (serverState.rules) {
       setCurrentRules(serverState.rules);
     }

@@ -8,6 +8,11 @@ import {
   initializeServerGame, 
   addCpuPlayer, 
   getPublicGameState,
+  executeDrawCard,
+  executePlayCard,
+  executeDefense,
+  executeEndTurn,
+  executeCpuTurn,
   type ServerGameState,
   type RulesConfig,
   DEFAULT_RULES
@@ -647,65 +652,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
             if (!state) break;
 
             const action = data.action;
-            let stateChanged = false;
+            let result: { success: boolean; error?: string; log?: string } = { success: false };
 
             if (action.type === 'draw') {
-              const player = state.players.find(p => p.userId === userId || p.id === userId);
-              if (player && state.deck.length > 0 && state.phase === 'draw') {
-                const card = state.deck.shift()!;
-                player.hand.push(card);
-                state.phase = 'action';
-                stateChanged = true;
-              }
+              result = executeDrawCard(state, userId);
+            } else if (action.type === 'play_card') {
+              result = executePlayCard(state, userId, action.cardId, action.targetId);
+            } else if (action.type === 'defense') {
+              result = executeDefense(state, userId, action.cardId || null);
+            } else if (action.type === 'skip_defense') {
+              result = executeDefense(state, userId, null);
             } else if (action.type === 'end_turn') {
-              if (state.phase === 'action' || state.phase === 'draw') {
-                let nextIndex = (state.currentPlayerIndex + 1) % state.players.length;
-                while (state.players[nextIndex].status === 'eliminated') {
-                  nextIndex = (nextIndex + 1) % state.players.length;
-                  if (nextIndex === state.currentPlayerIndex) break;
-                }
-                state.currentPlayerIndex = nextIndex;
-                state.phase = 'draw';
-                state.actionsRemaining = state.rules.actionsPerTurn;
-                state.turnNumber++;
-                stateChanged = true;
-              }
-            } else if (action.type === 'sync_state' && action.gameState) {
-              const incomingState = action.gameState;
-              state.players = incomingState.players.map((p: any, i: number) => ({
-                ...state.players[i],
-                beans: p.beans,
-                status: p.status,
-                hand: p.hand || state.players[i].hand,
-              }));
-              state.currentPlayerIndex = incomingState.currentPlayerIndex;
-              state.pot = incomingState.pot;
-              state.can = incomingState.can;
-              state.phase = incomingState.phase;
-              state.actionsRemaining = incomingState.actionsRemaining;
-              state.turnNumber = incomingState.turnNumber;
-              if (incomingState.winner) {
-                state.winner = state.players.find(p => p.id === incomingState.winner.id) || null;
-              }
-              stateChanged = true;
+              result = executeEndTurn(state, userId);
             }
 
-            if (stateChanged) {
-              playerConnections.forEach((conn) => {
-                if (conn.gameId === gameId && conn.ws.readyState === WebSocket.OPEN) {
-                  conn.ws.send(JSON.stringify({ 
-                    type: 'game_state_update', 
-                    gameState: getPublicGameState(state, conn.userId) 
-                  }));
-                }
-              });
+            if (result.success) {
+              const broadcastState = () => {
+                playerConnections.forEach((conn) => {
+                  if (conn.gameId === gameId && conn.ws.readyState === WebSocket.OPEN) {
+                    conn.ws.send(JSON.stringify({ 
+                      type: 'game_state_update', 
+                      gameState: getPublicGameState(state, conn.userId),
+                      log: result.log,
+                    }));
+                  }
+                });
+              };
+              
+              broadcastState();
 
-              const currentPlayer = state.players[state.currentPlayerIndex];
-              if (currentPlayer && currentPlayer.isCpu && state.phase === 'draw') {
-                setTimeout(() => {
-                  sendCpuChatMessage(gameId!, state, currentPlayer, 'turn_start');
-                }, 500);
-              }
+              const runCpuTurns = () => {
+                const currentPlayer = state.players[state.currentPlayerIndex];
+                if (currentPlayer && currentPlayer.isCpu && state.phase !== 'gameOver' && !state.pendingDefense) {
+                  setTimeout(() => {
+                    sendCpuChatMessage(gameId!, state, currentPlayer, 'turn_start');
+                    
+                    setTimeout(() => {
+                      const cpuResults = executeCpuTurn(state);
+                      if (cpuResults.length > 0) {
+                        broadcastState();
+                        runCpuTurns();
+                      }
+                    }, 800);
+                  }, 500);
+                }
+              };
+              
+              runCpuTurns();
+            } else if (result.error) {
+              ws.send(JSON.stringify({ type: 'action_error', error: result.error }));
             }
             break;
 
