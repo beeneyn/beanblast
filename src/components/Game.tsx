@@ -982,7 +982,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         background: 'rgba(0, 0, 0, 0.4)',
         backdropFilter: 'blur(10px)',
         borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-        padding: '16px 20px 24px',
+        padding: '20px 20px 32px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -1030,9 +1030,9 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
             
             <div style={{
               position: 'relative',
-              height: '160px',
+              height: '200px',
               width: '100%',
-              maxWidth: '600px',
+              maxWidth: '650px',
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'flex-end',
