@@ -7,8 +7,8 @@ Bean Blast is a digital card game where 2-5 players compete to be the last one w
 - Full-stack application with custom email/password authentication
 - Offline mode: Play against CPU opponents
 - Online mode: Create/join games with friends via 6-digit codes
-- Real-time chat system for online multiplayer games
-- CPU players use Gemini AI to generate contextual chat messages
+- Real-time chat system for both online multiplayer and offline vs CPU games
+- CPU players use Gemini AI to generate contextual chat messages with fallback responses
 - All card types implemented (Attack, Steal, Healing, Defense, Special, Wildcard)
 - Wildcard cards with animated rainbow effects
 - Ghost Mode mechanics (optional toggle)
