@@ -35,8 +35,8 @@ export const BASE_CARD_COUNTS: { [cardName: string]: number } = {
   'Kick The Can': 3,
   'Market Crash': 2,
   'The Big Spoon': 2,
-  'Wild Bean': 3,
-  'Soul Reaper': 2,
+  'Wild Bean': 1,
+  'Soul Reaper': 1,
 };
 
 export const DEFAULT_RULES: RulesConfig = {
