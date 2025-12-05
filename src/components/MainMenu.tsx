@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { playMusic, playSound } from '../hooks/useSound';
 
 interface MainMenuProps {
   onPlayOffline: () => void;
@@ -13,6 +14,10 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
   const [showJoinInput, setShowJoinInput] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    playMusic('mainMenu');
+  }, []);
 
   const [joining, setJoining] = useState(false);
 

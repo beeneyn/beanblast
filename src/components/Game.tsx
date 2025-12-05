@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useGameState } from '../hooks/useGameState';
 import { useAuth } from '../context/AuthContext';
-import { playSound } from '../hooks/useSound';
+import { playSound, playRandomGameMusic, stopMusic, playMusic } from '../hooks/useSound';
 import { Card } from './Card';
 import { BeanContainer } from './BeanContainer';
 import { PlayerArea } from './PlayerArea';
@@ -323,11 +323,13 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
   };
 
   const startGame = (playerCount: number) => {
+    playRandomGameMusic();
     initializeGame(playerCount, customRules);
   };
 
   useEffect(() => {
     if (isOnline && initialGameState && !gameState) {
+      playRandomGameMusic();
       setOnlineGameState(initialGameState);
       gameIdRef.current = initialGameState.id;
     }
@@ -730,6 +732,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
               setWinRecorded(false);
               setCoinsEarned(0);
               setEloChange(0);
+              playRandomGameMusic();
               initializeGame(gameState.players.length, customRules);
             }}
             style={{
@@ -757,7 +760,10 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           </button>
           {onExit && (
             <button
-              onClick={onExit}
+              onClick={() => {
+                playMusic('mainMenu');
+                onExit();
+              }}
               style={{
                 background: 'rgba(255,255,255,0.1)',
                 border: '2px solid rgba(255,255,255,0.2)',

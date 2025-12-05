@@ -128,6 +128,13 @@ shared/
     - Victory/loss sounds: victoryChime, loss
     - Sound files located in public/sounds/
 
+11. **Background Music System:**
+    - Main menu music plays on menu screen
+    - Game music (3 random tracks) plays during gameplay
+    - Music automatically switches between menu/game
+    - Separate music volume control (default 30%)
+    - Music files located in public/music/
+
 ### API Endpoints
 - POST /api/auth/signup - Create new account
 - POST /api/auth/login - Login with email/password
@@ -149,6 +156,8 @@ shared/
 - game_players: Players in each game
 
 ## Recent Changes
+- December 5, 2025: Added background music system with main menu and game tracks
+- December 5, 2025: Made sound effects louder (default volume increased to 100%)
 - December 5, 2025: Added sound effects system with preloaded audio for all game events
 - December 5, 2025: Added discard card feature with shatter animation
 - December 5, 2025: Added peek feature to view cards when not your turn
