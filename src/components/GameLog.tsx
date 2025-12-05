@@ -22,13 +22,13 @@ export const GameLog = ({ logs }: GameLogProps) => {
         backdropFilter: 'blur(10px)',
         borderRadius: '12px',
         padding: '12px',
-        height: '140px',
+        height: '180px',
         overflowY: 'auto',
         border: '1px solid rgba(255, 255, 255, 0.1)',
       }}
     >
       <div style={{ 
-        fontSize: '10px', 
+        fontSize: '11px', 
         fontWeight: '600', 
         color: 'rgba(255, 255, 255, 0.5)',
         marginBottom: '8px',
@@ -37,7 +37,7 @@ export const GameLog = ({ logs }: GameLogProps) => {
       }}>
         Game Log
       </div>
-      {logs.slice(-8).map((log, i, arr) => (
+      {logs.slice(-12).map((log, i, arr) => (
         <div
           key={log.id}
           style={{

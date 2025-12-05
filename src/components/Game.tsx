@@ -602,53 +602,6 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           width: '100%',
         }}>
           <div style={{
-            flexShrink: 0,
-            width: '120px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            position: 'relative',
-          }}>
-            {floatingTexts.filter(f => f.playerId === localPlayer.id).map(float => (
-              <div
-                key={float.id}
-                style={{
-                  position: 'absolute',
-                  top: '-20px',
-                  left: '50%',
-                  transform: 'translateX(-50%)',
-                  fontSize: '22px',
-                  fontWeight: 'bold',
-                  color: float.color,
-                  textShadow: '0 2px 8px rgba(0,0,0,0.8)',
-                  animation: 'floatUp 1.5s ease-out forwards',
-                  pointerEvents: 'none',
-                  zIndex: 10,
-                }}
-              >
-                {float.text}
-              </div>
-            ))}
-            <BeanContainer 
-              type="plate" 
-              beans={localPlayer.beans} 
-              label="Your Stash" 
-              size="small" 
-            />
-            {localPlayer.status === 'ghost' && (
-              <div style={{ 
-                fontSize: '10px', 
-                color: '#a78bfa', 
-                marginTop: '4px',
-                fontWeight: 'bold',
-              }}>
-                👻 GHOST
-              </div>
-            )}
-          </div>
-          
-          <div style={{
             flex: 1,
             display: 'flex',
             flexDirection: 'column',
@@ -720,7 +673,54 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           
           <div style={{
             flexShrink: 0,
-            width: '120px',
+            width: '100px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            position: 'relative',
+          }}>
+            {floatingTexts.filter(f => f.playerId === localPlayer.id).map(float => (
+              <div
+                key={float.id}
+                style={{
+                  position: 'absolute',
+                  top: '-20px',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  fontSize: '22px',
+                  fontWeight: 'bold',
+                  color: float.color,
+                  textShadow: '0 2px 8px rgba(0,0,0,0.8)',
+                  animation: 'floatUp 1.5s ease-out forwards',
+                  pointerEvents: 'none',
+                  zIndex: 10,
+                }}
+              >
+                {float.text}
+              </div>
+            ))}
+            <BeanContainer 
+              type="plate" 
+              beans={localPlayer.beans} 
+              label="Your Stash" 
+              size="small" 
+            />
+            {localPlayer.status === 'ghost' && (
+              <div style={{ 
+                fontSize: '10px', 
+                color: '#a78bfa', 
+                marginTop: '4px',
+                fontWeight: 'bold',
+              }}>
+                👻 GHOST
+              </div>
+            )}
+          </div>
+          
+          <div style={{
+            flexShrink: 0,
+            width: '180px',
           }}>
             <GameLog logs={gameLogs} />
           </div>
