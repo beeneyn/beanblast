@@ -463,6 +463,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
           case 'ping':
             ws.send(JSON.stringify({ type: 'pong' }));
             break;
+
+          case 'chat_message':
+            if (!gameId || !userId) break;
+            const chatState = activeGames.get(gameId);
+            if (!chatState) break;
+
+            const sender = chatState.players.find(p => p.userId === userId);
+            if (!sender) break;
+
+            const chatMsg = {
+              id: uuidv4(),
+              playerId: userId,
+              playerName: sender.name,
+              message: data.message.slice(0, 200),
+              timestamp: Date.now(),
+            };
+
+            playerConnections.forEach((conn) => {
+              if (conn.gameId === gameId && conn.ws.readyState === WebSocket.OPEN) {
+                conn.ws.send(JSON.stringify({ 
+                  type: 'chat_message',
+                  message: chatMsg,
+                }));
+              }
+            });
+            break;
         }
       } catch (error) {
         console.error("WebSocket message error:", error);
