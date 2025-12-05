@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChatMessage } from '../types/game';
+import { playSound } from '../hooks/useSound';
 
 interface ChatPanelProps {
   messages: ChatMessage[];
@@ -11,10 +12,19 @@ export function ChatPanel({ messages, onSendMessage, currentPlayerId }: ChatPane
   const [inputValue, setInputValue] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const prevMessageCountRef = useRef(messages.length);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+    
+    if (messages.length > prevMessageCountRef.current) {
+      const latestMessage = messages[messages.length - 1];
+      if (latestMessage.playerId !== currentPlayerId) {
+        playSound('chatMessage');
+      }
+    }
+    prevMessageCountRef.current = messages.length;
+  }, [messages, currentPlayerId]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

@@ -1320,6 +1320,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
               
               <button
                 onClick={() => {
+                  playSound('buttonClick');
                   setDiscardMode(!discardMode);
                   if (!discardMode) {
                     setSelectedCardId(null);
@@ -1387,7 +1388,10 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           
           {!isLocalPlayerTurn && gameState.phase !== 'gameOver' && (
             <button
-              onClick={() => setIsPeeking(!isPeeking)}
+              onClick={() => {
+                playSound('buttonClick');
+                setIsPeeking(!isPeeking);
+              }}
               title={isPeeking ? "Hide Cards" : "Peek at Cards"}
               style={{
                 background: isPeeking 
