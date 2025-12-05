@@ -68,6 +68,17 @@ body {
   }
 }
 
+@keyframes cardShatter {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x, 0), var(--y, 100px)) rotate(var(--r, 180deg)) scale(0.3);
+  }
+}
+
 @keyframes rainbowShift {
   0% {
     background-position: 0% 50%;

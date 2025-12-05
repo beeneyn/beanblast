@@ -7,6 +7,7 @@ interface CardProps {
   isBack?: boolean;
   isFlipped?: boolean;
   isSelected?: boolean;
+  isDiscardTarget?: boolean;
   rotation?: number;
   index?: number;
   totalCards?: number;
@@ -62,7 +63,7 @@ const getTypeName = (type: string): string => {
   return type.charAt(0).toUpperCase() + type.slice(1);
 };
 
-export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSelected = false, rotation = 0, index = 0, totalCards = 1 }: CardProps) => {
+export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSelected = false, isDiscardTarget = false, rotation = 0, index = 0, totalCards = 1 }: CardProps) => {
   const typeColors: Record<string, { bg: string; border: string; glow: string; accent: string }> = {
     attack: { bg: '#e74c3c', border: '#ff6b6b', glow: 'rgba(231, 76, 60, 0.5)', accent: '#c0392b' },
     steal: { bg: '#f39c12', border: '#ffd93d', glow: 'rgba(243, 156, 18, 0.5)', accent: '#d68910' },
@@ -166,11 +167,13 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
             flexDirection: 'column',
             padding: `${8 * cardScale}px`,
             opacity: disabled ? 0.5 : 1,
-            boxShadow: isSelected 
-              ? `0 15px 35px rgba(0,0,0,0.5), 0 0 30px ${colors.glow}, 0 0 0 2px rgba(255,255,255,0.3)`
-              : isWildcard && !disabled
-                ? undefined
-                : `0 6px 16px rgba(0,0,0,0.4), 0 0 20px ${disabled ? 'transparent' : colors.glow}`,
+            boxShadow: isDiscardTarget
+              ? `0 15px 35px rgba(0,0,0,0.5), 0 0 25px rgba(231, 76, 60, 0.8), 0 0 0 3px #e74c3c`
+              : isSelected 
+                ? `0 15px 35px rgba(0,0,0,0.5), 0 0 30px ${colors.glow}, 0 0 0 2px rgba(255,255,255,0.3)`
+                : isWildcard && !disabled
+                  ? undefined
+                  : `0 6px 16px rgba(0,0,0,0.4), 0 0 20px ${disabled ? 'transparent' : colors.glow}`,
             color: 'white',
             filter: disabled ? 'grayscale(30%)' : 'none',
             transition: 'box-shadow 0.25s ease-out, border 0.25s ease-out',

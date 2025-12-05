@@ -1107,10 +1107,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                         }
                       }
                     }}
-                    style={isSelectedForDiscard ? {
-                      boxShadow: '0 0 20px rgba(231, 76, 60, 0.8)',
-                      border: '2px solid #e74c3c',
-                    } : undefined}
+                    isDiscardTarget={isSelectedForDiscard}
                   />
                 );
               })}
@@ -1306,8 +1303,43 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
               
               <button
                 onClick={() => {
+                  setDiscardMode(!discardMode);
+                  if (!discardMode) {
+                    setSelectedCardId(null);
+                  }
+                }}
+                title={discardMode ? "Cancel Discard" : "Discard Card"}
+                style={{
+                  background: discardMode 
+                    ? 'linear-gradient(145deg, #9b59b6, #8e44ad)'
+                    : 'linear-gradient(145deg, #95a5a6, #7f8c8d)',
+                  border: discardMode ? '2px solid #fff' : 'none',
+                  borderRadius: '10px',
+                  padding: '8px 12px',
+                  cursor: 'pointer',
+                  boxShadow: discardMode 
+                    ? '0 4px 15px rgba(155, 89, 182, 0.5)'
+                    : '0 4px 15px rgba(0, 0, 0, 0.2)',
+                  transition: 'all 0.2s',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-2px)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                }}
+              >
+                <img src={discardIcon} alt="Discard" style={{ width: '28px', height: '28px', filter: 'brightness(0) invert(1)' }} />
+              </button>
+              
+              <button
+                onClick={() => {
                   handleEndTurn();
                   setSelectedCardId(null);
+                  setDiscardMode(false);
                 }}
                 title="End Turn"
                 style={{
@@ -1334,6 +1366,37 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                 <img src={endTurnIcon} alt="End Turn" style={{ width: '28px', height: '28px', filter: 'brightness(0) invert(1)' }} />
               </button>
             </>
+          )}
+          
+          {!isLocalPlayerTurn && gameState.phase !== 'gameOver' && (
+            <button
+              onClick={() => setIsPeeking(!isPeeking)}
+              title={isPeeking ? "Hide Cards" : "Peek at Cards"}
+              style={{
+                background: isPeeking 
+                  ? 'linear-gradient(145deg, #3498db, #2980b9)'
+                  : 'linear-gradient(145deg, #34495e, #2c3e50)',
+                border: isPeeking ? '2px solid #fff' : 'none',
+                borderRadius: '10px',
+                padding: '8px 12px',
+                cursor: 'pointer',
+                boxShadow: isPeeking 
+                  ? '0 4px 15px rgba(52, 152, 219, 0.5)'
+                  : '0 4px 15px rgba(0, 0, 0, 0.2)',
+                transition: 'all 0.2s',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+              }}
+            >
+              <img src={flipcardIcon} alt="Peek" style={{ width: '28px', height: '28px', filter: 'brightness(0) invert(1)' }} />
+            </button>
           )}
         </div>
       </div>
