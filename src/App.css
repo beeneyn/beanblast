@@ -47,6 +47,15 @@ body {
   }
 }
 
+@keyframes float {
+  0%, 100% {
+    margin-top: 0;
+  }
+  50% {
+    margin-top: -3px;
+  }
+}
+
 @keyframes shake {
   0%, 100% {
     transform: translateX(0);
