@@ -30,6 +30,7 @@ export const users = pgTable("users", {
   avatar: varchar("avatar"),
   gamesPlayed: integer("games_played").default(0),
   gamesWon: integer("games_won").default(0),
+  coins: integer("coins").default(100),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

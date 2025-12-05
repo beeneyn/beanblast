@@ -8,6 +8,7 @@ export interface User {
   avatar: string | null;
   gamesPlayed: number;
   gamesWon: number;
+  coins: number;
 }
 
 interface AuthContextType {
@@ -16,6 +17,9 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   signup: (email: string, username: string, password: string, displayName?: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
+  recordWin: (playerCount?: number) => Promise<number>;
+  recordGame: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -94,8 +98,64 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function recordWin(playerCount: number = 2): Promise<number> {
+    try {
+      const response = await fetch('/api/user/record-win', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ playerCount }),
+        credentials: 'include',
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setUser(prev => prev ? {
+          ...prev,
+          gamesWon: data.gamesWon,
+          gamesPlayed: data.gamesPlayed,
+          coins: data.coins,
+        } : null);
+        return data.coinsEarned || 0;
+      }
+    } catch (error) {
+      console.error('Failed to record win:', error);
+    }
+    return 0;
+  }
+
+  async function recordGame() {
+    try {
+      const response = await fetch('/api/user/record-game', {
+        method: 'POST',
+        credentials: 'include',
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setUser(prev => prev ? {
+          ...prev,
+          gamesPlayed: data.gamesPlayed,
+        } : null);
+      }
+    } catch (error) {
+      console.error('Failed to record game:', error);
+    }
+  }
+
+  async function refreshUser() {
+    try {
+      const response = await fetch('/api/auth/user', { credentials: 'include' });
+      if (response.ok) {
+        const userData = await response.json();
+        setUser(userData);
+      }
+    } catch (error) {
+      console.error('Failed to refresh user:', error);
+    }
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, signup, logout, recordWin, recordGame, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

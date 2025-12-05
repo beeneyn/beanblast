@@ -104,11 +104,19 @@ shared/
    - Structure ready for adding new card packs
    - Cards can be added via AVAILABLE_EXPANSIONS array
 
+8. **Progression System:**
+   - Wins and games played tracked per user in database
+   - Coins earned on victory (50 base + 25 per additional opponent)
+   - Stats displayed in MainMenu header (coins, wins, games played)
+   - Victory screen shows "+X Coins Earned!" animation for wins
+
 ### API Endpoints
 - POST /api/auth/signup - Create new account
 - POST /api/auth/login - Login with email/password
 - POST /api/auth/logout - End session
 - GET /api/auth/user - Get current user
+- POST /api/user/record-win - Record a win and award coins
+- POST /api/user/record-game - Record a game played
 - POST /api/games - Create new game
 - GET /api/games - List waiting games
 - GET /api/games/:id - Get game details
@@ -123,6 +131,7 @@ shared/
 - game_players: Players in each game
 
 ## Recent Changes
+- December 5, 2025: Added progression system with coins, wins tracking, and victory rewards
 - December 5, 2025: Added real-time chat system for online multiplayer games
 - December 5, 2025: Added comprehensive "How to Play" guide with 4 tabs (Basics, Cards, Strategies, Advanced)
 - December 5, 2025: Made Wild Bean and Soul Reaper more rare (1 copy each instead of 3/2)

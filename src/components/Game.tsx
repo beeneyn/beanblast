@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useGameState } from '../hooks/useGameState';
+import { useAuth } from '../context/AuthContext';
 import { Card } from './Card';
 import { BeanContainer } from './BeanContainer';
 import { PlayerArea } from './PlayerArea';
@@ -74,11 +75,15 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     skipDefense,
   } = useGameState();
 
+  const { user, recordWin, recordGame } = useAuth();
+
   const [showRulesPanel, setShowRulesPanel] = useState(false);
   const [customRules, setCustomRules] = useState<RulesConfig>(loadSavedRules);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [animatingCard, setAnimatingCard] = useState<{ card: CardType; particles: { id: number; x: number; y: number; color: string }[] } | null>(null);
+  const [winRecorded, setWinRecorded] = useState(false);
+  const [coinsEarned, setCoinsEarned] = useState(0);
   const wsRef = useRef<WebSocket | null>(null);
   const gameIdRef = useRef<string | null>(initialGameState?.id || null);
 
@@ -272,6 +277,32 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
       return () => clearTimeout(timeout);
     }
   }, [gameState, cpuTurn, isOnline, requestCpuChat]);
+
+  useEffect(() => {
+    if (gameState?.phase === 'gameOver' && gameState.winner && user && !winRecorded) {
+      const localPlayer = isOnline && currentUserId
+        ? gameState.players.find(p => p.id === currentUserId)
+        : gameState.players.find(p => p.isHuman);
+      
+      setWinRecorded(true);
+      
+      if (localPlayer && gameState.winner.id === localPlayer.id) {
+        const playerCount = gameState.players.length;
+        recordWin(playerCount).then(earned => {
+          setCoinsEarned(earned);
+        });
+      } else {
+        recordGame();
+      }
+    }
+  }, [gameState, user, winRecorded, recordWin, recordGame, isOnline, currentUserId]);
+
+  useEffect(() => {
+    if (gameState?.turnNumber === 1) {
+      setWinRecorded(false);
+      setCoinsEarned(0);
+    }
+  }, [gameState?.turnNumber]);
   
   const handleDrawCard = useCallback(() => {
     drawCard();
@@ -519,6 +550,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
   const isLocalPlayerTurn = currentPlayer.id === localPlayer.id;
 
   if (gameState.phase === 'gameOver' && gameState.winner) {
+    const isWinner = gameState.winner.id === localPlayer.id;
     return (
       <div style={{
         height: '100vh',
@@ -533,16 +565,16 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
       }}>
         <Confetti show={true} />
         <div style={{ fontSize: '100px' }}>
-          {gameState.winner.id === localPlayer.id ? '🏆' : '😢'}
+          {isWinner ? '🏆' : '😢'}
         </div>
         <h1 style={{ 
           fontSize: '52px', 
-          color: gameState.winner.id === localPlayer.id ? '#ff6b35' : '#fff',
+          color: isWinner ? '#ff6b35' : '#fff',
           textShadow: '0 4px 20px rgba(255, 107, 53, 0.4)',
           margin: 0,
           fontWeight: 'bold',
         }}>
-          {gameState.winner.id === localPlayer.id ? 'Victory!' : `${gameState.winner.name} Wins!`}
+          {isWinner ? 'Victory!' : `${gameState.winner.name} Wins!`}
         </h1>
         <p style={{ 
           color: 'rgba(255, 255, 255, 0.7)',
@@ -551,32 +583,85 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         }}>
           Final Bean Count: <span style={{ color: '#ff6b35', fontWeight: 'bold' }}>{gameState.winner.beans}</span>
         </p>
-        <button
-          onClick={() => initializeGame(gameState.players.length, customRules)}
-          style={{
-            marginTop: '24px',
-            background: 'linear-gradient(145deg, #ff6b35, #e55a2b)',
-            border: 'none',
-            borderRadius: '12px',
-            padding: '16px 40px',
-            color: 'white',
-            fontSize: '18px',
-            fontWeight: 'bold',
-            cursor: 'pointer',
-            boxShadow: '0 4px 15px rgba(255, 107, 53, 0.4)',
-            transition: 'all 0.2s',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = '0 6px 20px rgba(255, 107, 53, 0.5)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = '0 4px 15px rgba(255, 107, 53, 0.4)';
-          }}
-        >
-          Play Again
-        </button>
+        {isWinner && coinsEarned > 0 && user && (
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            background: 'rgba(255, 215, 0, 0.15)',
+            padding: '16px 32px',
+            borderRadius: '50px',
+            border: '2px solid rgba(255, 215, 0, 0.4)',
+            animation: 'pulse 1.5s infinite',
+          }}>
+            <span style={{ fontSize: '32px' }}>🪙</span>
+            <span style={{ 
+              color: '#ffd700', 
+              fontWeight: 'bold', 
+              fontSize: '24px',
+              textShadow: '0 2px 10px rgba(255, 215, 0, 0.5)',
+            }}>
+              +{coinsEarned} Coins Earned!
+            </span>
+          </div>
+        )}
+        <div style={{ display: 'flex', gap: '16px', marginTop: '16px' }}>
+          <button
+            onClick={() => {
+              setWinRecorded(false);
+              setCoinsEarned(0);
+              initializeGame(gameState.players.length, customRules);
+            }}
+            style={{
+              background: 'linear-gradient(145deg, #ff6b35, #e55a2b)',
+              border: 'none',
+              borderRadius: '12px',
+              padding: '16px 40px',
+              color: 'white',
+              fontSize: '18px',
+              fontWeight: 'bold',
+              cursor: 'pointer',
+              boxShadow: '0 4px 15px rgba(255, 107, 53, 0.4)',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-2px)';
+              e.currentTarget.style.boxShadow = '0 6px 20px rgba(255, 107, 53, 0.5)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 4px 15px rgba(255, 107, 53, 0.4)';
+            }}
+          >
+            Play Again
+          </button>
+          {onExit && (
+            <button
+              onClick={onExit}
+              style={{
+                background: 'rgba(255,255,255,0.1)',
+                border: '2px solid rgba(255,255,255,0.2)',
+                borderRadius: '12px',
+                padding: '16px 40px',
+                color: 'white',
+                fontSize: '18px',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.background = 'rgba(255,255,255,0.15)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.background = 'rgba(255,255,255,0.1)';
+              }}
+            >
+              Main Menu
+            </button>
+          )}
+        </div>
       </div>
     );
   }

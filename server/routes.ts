@@ -107,6 +107,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           avatar: user.avatar,
           gamesPlayed: user.gamesPlayed,
           gamesWon: user.gamesWon,
+          coins: user.coins,
         } 
       });
     } catch (error) {
@@ -144,6 +145,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           avatar: user.avatar,
           gamesPlayed: user.gamesPlayed,
           gamesWon: user.gamesWon,
+          coins: user.coins,
         } 
       });
     } catch (error) {
@@ -175,9 +177,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
         avatar: user.avatar,
         gamesPlayed: user.gamesPlayed,
         gamesWon: user.gamesWon,
+        coins: user.coins,
       });
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  app.post('/api/user/record-win', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const { playerCount = 2 } = req.body;
+      
+      const validPlayerCount = Math.max(2, Math.min(5, Number(playerCount) || 2));
+      const baseCoins = 50;
+      const bonusCoins = (validPlayerCount - 2) * 25;
+      const coinsEarned = baseCoins + bonusCoins;
+      
+      const user = await storage.recordWin(userId, coinsEarned);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      res.json({ 
+        gamesWon: user.gamesWon,
+        gamesPlayed: user.gamesPlayed,
+        coins: user.coins,
+        coinsEarned,
+      });
+    } catch (error) {
+      console.error("Record win error:", error);
+      res.status(500).json({ message: "Failed to record win" });
+    }
+  });
+
+  app.post('/api/user/record-game', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      
+      const user = await storage.recordGamePlayed(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      res.json({ 
+        gamesPlayed: user.gamesPlayed,
+      });
+    } catch (error) {
+      console.error("Record game error:", error);
+      res.status(500).json({ message: "Failed to record game" });
     }
   });
 

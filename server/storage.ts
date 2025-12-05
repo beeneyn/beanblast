@@ -10,7 +10,7 @@ import {
   type InsertGamePlayer,
 } from "../shared/schema";
 import { db } from "./db";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -18,6 +18,10 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: UpsertUser): Promise<User>;
   upsertUser(user: UpsertUser): Promise<User>;
+  updateUserStats(id: string, stats: { gamesPlayed?: number; gamesWon?: number; coins?: number }): Promise<User | undefined>;
+  addCoins(id: string, amount: number): Promise<User | undefined>;
+  recordWin(id: string, coinsEarned: number): Promise<User | undefined>;
+  recordGamePlayed(id: string): Promise<User | undefined>;
   
   createGame(game: InsertGame): Promise<Game>;
   getGame(id: string): Promise<Game | undefined>;
@@ -66,6 +70,53 @@ export class DatabaseStorage implements IStorage {
           updatedAt: new Date(),
         },
       })
+      .returning();
+    return user;
+  }
+
+  async updateUserStats(id: string, stats: { gamesPlayed?: number; gamesWon?: number; coins?: number }): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ ...stats, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async addCoins(id: string, amount: number): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ 
+        coins: sql`COALESCE(${users.coins}, 0) + ${amount}`,
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async recordWin(id: string, coinsEarned: number): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ 
+        gamesWon: sql`COALESCE(${users.gamesWon}, 0) + 1`,
+        gamesPlayed: sql`COALESCE(${users.gamesPlayed}, 0) + 1`,
+        coins: sql`COALESCE(${users.coins}, 0) + ${coinsEarned}`,
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async recordGamePlayed(id: string): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ 
+        gamesPlayed: sql`COALESCE(${users.gamesPlayed}, 0) + 1`,
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, id))
       .returning();
     return user;
   }
