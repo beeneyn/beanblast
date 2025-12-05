@@ -624,7 +624,9 @@ export const useGameState = () => {
 
   const selectTarget = useCallback((targetId: string) => {
     if (!targetSelection) return;
-    executeCard(targetSelection.card, targetId);
+    const cardToExecute = targetSelection.card;
+    setTargetSelection(null);
+    executeCard(cardToExecute, targetId);
   }, [targetSelection, executeCard]);
 
   const cancelTargetSelection = useCallback(() => {
