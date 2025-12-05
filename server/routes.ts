@@ -62,6 +62,10 @@ async function sendCpuChatMessage(
 export async function registerRoutes(app: Express): Promise<Server> {
   setupAuth(app);
 
+  app.get('/api/health', (req, res) => {
+    res.json({ status: 'OK' });
+  });
+
   app.post('/api/auth/signup', async (req, res) => {
     try {
       const { email, username, password, displayName } = req.body;

@@ -10,9 +10,7 @@ import { TargetSelector } from './TargetSelector';
 import { DefensePrompt } from './DefensePrompt';
 import { RulesPanel } from './RulesPanel';
 import { RulesConfig, DEFAULT_RULES, GAME_MODE_PRESETS, ChatMessage, Card as CardType } from '../types/game';
-import drawCardIcon from '/drawcard.svg';
-import playCardIcon from '/playcard.svg';
-import endTurnIcon from '/endturn.svg';
+import actionsIcon from '/actions.svg';
 
 const STORAGE_KEY = 'lottaBeans_customRules';
 
@@ -996,7 +994,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                 e.currentTarget.style.boxShadow = '0 4px 15px rgba(52, 152, 219, 0.4)';
               }}
             >
-              <img src={drawCardIcon} alt="Draw" style={{ width: '28px', height: '28px', filter: 'brightness(0) invert(1)' }} />
+              <img src={actionsIcon} alt="Draw" style={{ width: '28px', height: '28px', filter: 'brightness(0) invert(1)' }} />
             </button>
           )}
           
@@ -1048,7 +1046,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                         : '0 4px 15px rgba(0, 0, 0, 0.2)';
                     }}
                   >
-                    <img src={playCardIcon} alt="Play" style={{ width: '28px', height: '28px', filter: 'brightness(0) invert(1)' }} />
+                    <img src={actionsIcon} alt="Play" style={{ width: '28px', height: '28px', filter: 'brightness(0) invert(1)' }} />
                   </button>
                 );
               })()}
@@ -1080,7 +1078,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                   e.currentTarget.style.boxShadow = '0 4px 15px rgba(231, 76, 60, 0.4)';
                 }}
               >
-                <img src={endTurnIcon} alt="End Turn" style={{ width: '28px', height: '28px', filter: 'brightness(0) invert(1)' }} />
+                <img src={actionsIcon} alt="End Turn" style={{ width: '28px', height: '28px', filter: 'brightness(0) invert(1)' }} />
               </button>
             </>
           )}
