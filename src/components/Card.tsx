@@ -88,7 +88,7 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
   const baseWidth = 110 * cardScale;
   const baseHeight = 160 * cardScale;
 
-  const canClick = !disabled && isFlipped;
+  const canClick = !disabled && (isFlipped || isDiscardTarget);
   
   const selectedAngle = cardAngle * 0.3;
   const selectedY = y - 50;

@@ -1080,7 +1080,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                   gameState.actionsRemaining < card.actionCost ||
                   !canPlayCard(localPlayer, card);
                 
-                const shouldFlip = isLocalPlayerTurn ? !isCardDisabled : isPeeking;
+                const shouldFlip = discardMode || (isLocalPlayerTurn ? true : isPeeking);
                 const isSelectedForDiscard = discardMode && selectedCardId === card.id;
                 
                 return (
@@ -1094,11 +1094,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                     disabled={false}
                     onClick={() => {
                       if (discardMode && isLocalPlayerTurn && gameState.phase === 'action') {
-                        if (selectedCardId === card.id) {
-                          handleDiscardCard(card.id);
-                        } else {
-                          setSelectedCardId(card.id);
-                        }
+                        handleDiscardCard(card.id);
                       } else {
                         if (selectedCardId === card.id) {
                           setSelectedCardId(null);
