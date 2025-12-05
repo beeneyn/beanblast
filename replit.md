@@ -139,6 +139,9 @@ shared/
 - game_players: Players in each game
 
 ## Recent Changes
+- December 5, 2025: Fixed online multiplayer with server-authoritative architecture - all game logic now processed server-side
+- December 5, 2025: Improved defense prompt flow to be fully server-driven with pendingDefense state
+- December 5, 2025: Added error handling for invalid game actions with client feedback
 - December 5, 2025: Added ELO rating system with 8 rank tiers and color-coded badges
 - December 5, 2025: Added progression system with coins, wins tracking, and victory rewards
 - December 5, 2025: Added real-time chat system for online multiplayer games
