@@ -48,7 +48,8 @@ src/
 ├── context/
 │   └── AuthContext.tsx       # Authentication state management
 ├── hooks/
-│   └── useGameState.ts       # Game logic and state management
+│   ├── useGameState.ts       # Game logic and state management
+│   └── useSound.ts           # Sound effects system with preloading
 ├── types/
 │   └── game.ts               # TypeScript type definitions
 ├── data/
@@ -118,6 +119,15 @@ shared/
    - Color-coded rank badges displayed in MainMenu
    - Victory/loss screen shows ELO change with +/- styling
 
+10. **Sound Effects System:**
+    - Preloaded audio for instant playback
+    - Volume control with localStorage persistence
+    - Sound toggle (enable/disable)
+    - Game sounds: drawCard, playCard, attack, heal, steal, defense, discardCard
+    - UI sounds: buttonClick, turnChange, chatMessage
+    - Victory/loss sounds: victoryChime, loss
+    - Sound files located in public/sounds/
+
 ### API Endpoints
 - POST /api/auth/signup - Create new account
 - POST /api/auth/login - Login with email/password
@@ -139,6 +149,9 @@ shared/
 - game_players: Players in each game
 
 ## Recent Changes
+- December 5, 2025: Added sound effects system with preloaded audio for all game events
+- December 5, 2025: Added discard card feature with shatter animation
+- December 5, 2025: Added peek feature to view cards when not your turn
 - December 5, 2025: Fixed online multiplayer with server-authoritative architecture - all game logic now processed server-side
 - December 5, 2025: Improved defense prompt flow to be fully server-driven with pendingDefense state
 - December 5, 2025: Added error handling for invalid game actions with client feedback
