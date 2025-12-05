@@ -126,19 +126,47 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         }),
       });
 
-      const data = await response.json();
-      if (data.message) {
-        const chatMsg: ChatMessage = {
-          id: Date.now().toString() + cpuPlayer.id,
-          playerId: cpuPlayer.id,
-          playerName: cpuPlayer.name,
-          message: data.message,
-          timestamp: Date.now(),
-        };
-        setChatMessages(prev => [...prev, chatMsg]);
+      let message: string | null = null;
+      
+      if (response.ok) {
+        const data = await response.json();
+        message = data.message || null;
       }
+      
+      if (!message) {
+        const fallbackMessages = [
+          "Hmm, let me think about my next move...",
+          "This is getting interesting!",
+          "Watch out, beans!",
+          "Time to play some cards!",
+          "Let's see what happens next...",
+        ];
+        message = fallbackMessages[Math.floor(Math.random() * fallbackMessages.length)];
+      }
+      
+      const chatMsg: ChatMessage = {
+        id: Date.now().toString() + cpuPlayer.id,
+        playerId: cpuPlayer.id,
+        playerName: cpuPlayer.name,
+        message,
+        timestamp: Date.now(),
+      };
+      setChatMessages(prev => [...prev, chatMsg]);
     } catch (error) {
       console.error('Failed to get CPU chat:', error);
+      const fallbackMessages = [
+        "...",
+        "*thinking*",
+        "Hmm...",
+      ];
+      const chatMsg: ChatMessage = {
+        id: Date.now().toString() + cpuPlayer.id,
+        playerId: cpuPlayer.id,
+        playerName: cpuPlayer.name,
+        message: fallbackMessages[Math.floor(Math.random() * fallbackMessages.length)],
+        timestamp: Date.now(),
+      };
+      setChatMessages(prev => [...prev, chatMsg]);
     }
   }, [gameState]);
 
