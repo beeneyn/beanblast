@@ -115,7 +115,7 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
           zIndex: index,
         }}
       >
-        <img src="/thesvgicon.svg" alt="" style={{ width: `${26 * cardScale}px`, height: `${26 * cardScale}px`, filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))' }} />
+        <img src="/thesvgicon.svg" alt="" style={{ width: `${45 * cardScale}px`, height: `${45 * cardScale}px`, filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))' }} />
       </div>
     );
   }
@@ -296,8 +296,8 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
             src="/thesvgicon.svg" 
             alt="" 
             style={{ 
-              width: `${36 * cardScale}px`, 
-              height: `${36 * cardScale}px`, 
+              width: `${55 * cardScale}px`, 
+              height: `${55 * cardScale}px`, 
               filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))',
               marginBottom: '6px',
             }} 
@@ -350,7 +350,7 @@ export const CardBack = ({ rotation = 0, index = 0, totalCards = 1, size = 'smal
         marginLeft: index > 0 ? `${s.marginLeft}px` : '0',
       }}
     >
-      <img src="/thesvgicon.svg" alt="" style={{ width: `${s.fontSize}px`, height: `${s.fontSize}px`, opacity: 0.8 }} />
+      <img src="/thesvgicon.svg" alt="" style={{ width: `${s.fontSize * 1.8}px`, height: `${s.fontSize * 1.8}px`, opacity: 0.9 }} />
     </div>
   );
 };
