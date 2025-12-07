@@ -8,7 +8,6 @@ export const BeanExplosion = ({ active }: BeanExplosionProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const beansRef = useRef<Bean[]>([]);
   const animationRef = useRef<number>(0);
-  const imageRef = useRef<HTMLImageElement | null>(null);
 
   class Bean {
     x: number;
@@ -47,32 +46,20 @@ export const BeanExplosion = ({ active }: BeanExplosionProps) => {
       }
     }
 
-    draw(ctx: CanvasRenderingContext2D, image: HTMLImageElement | null) {
+    draw(ctx: CanvasRenderingContext2D) {
       ctx.save();
       ctx.translate(this.x, this.y);
       ctx.rotate(this.angle);
       ctx.scale(this.scale, this.scale);
 
-      if (image) {
-        ctx.drawImage(image, -25, -25, 50, 50);
-      } else {
-        ctx.font = '40px Arial';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('🫘', 0, 0);
-      }
+      ctx.font = '40px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🫘', 0, 0);
 
       ctx.restore();
     }
   }
-
-  useEffect(() => {
-    const img = new Image();
-    img.src = '/thesvgicon.svg';
-    img.onload = () => {
-      imageRef.current = img;
-    };
-  }, []);
 
   useEffect(() => {
     if (!active) return;
@@ -94,18 +81,12 @@ export const BeanExplosion = ({ active }: BeanExplosionProps) => {
       beansRef.current.push(new Bean(canvas.width, canvas.height));
     }
 
-    const burstInterval = setInterval(() => {
-      for (let i = 0; i < 30; i++) {
-        beansRef.current.push(new Bean(canvas.width, canvas.height));
-      }
-    }, 800);
-
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       for (let i = 0; i < beansRef.current.length; i++) {
         beansRef.current[i].update();
-        beansRef.current[i].draw(ctx, imageRef.current);
+        beansRef.current[i].draw(ctx);
 
         if (beansRef.current[i].markedForDeletion) {
           beansRef.current.splice(i, 1);
@@ -113,7 +94,9 @@ export const BeanExplosion = ({ active }: BeanExplosionProps) => {
         }
       }
 
-      animationRef.current = requestAnimationFrame(animate);
+      if (beansRef.current.length > 0) {
+        animationRef.current = requestAnimationFrame(animate);
+      }
     };
 
     animate();
@@ -121,7 +104,6 @@ export const BeanExplosion = ({ active }: BeanExplosionProps) => {
     return () => {
       window.removeEventListener('resize', resize);
       cancelAnimationFrame(animationRef.current);
-      clearInterval(burstInterval);
       beansRef.current = [];
     };
   }, [active]);
