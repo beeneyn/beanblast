@@ -71,22 +71,32 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
       position: 'relative',
       overflow: 'hidden',
     }}>
-      <div style={{
-        position: 'absolute',
-        top: '5%',
-        left: '10%',
-        fontSize: '100px',
-        opacity: 0.05,
-        transform: 'rotate(-10deg)',
-      }}>🫘</div>
-      <div style={{
-        position: 'absolute',
-        bottom: '10%',
-        right: '5%',
-        fontSize: '120px',
-        opacity: 0.05,
-        transform: 'rotate(15deg)',
-      }}>💥</div>
+      <img 
+        src="/thesvgicon.svg" 
+        alt="" 
+        style={{
+          position: 'absolute',
+          top: '5%',
+          left: '10%',
+          width: '100px',
+          height: '100px',
+          opacity: 0.08,
+          transform: 'rotate(-10deg)',
+        }} 
+      />
+      <img 
+        src="/thesvgicon.svg" 
+        alt="" 
+        style={{
+          position: 'absolute',
+          bottom: '10%',
+          right: '5%',
+          width: '120px',
+          height: '120px',
+          opacity: 0.08,
+          transform: 'rotate(15deg)',
+        }} 
+      />
 
       {user && (
         <div style={{
