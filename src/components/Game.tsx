@@ -8,6 +8,7 @@ import { PlayerArea } from './PlayerArea';
 import { GameLog } from './GameLog';
 import { ChatPanel } from './ChatPanel';
 import { Confetti } from './Confetti';
+import { BeanExplosion } from './BeanExplosion';
 import { TargetSelector } from './TargetSelector';
 import { DefensePrompt } from './DefensePrompt';
 import { RulesPanel } from './RulesPanel';
@@ -666,6 +667,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         overflow: 'hidden',
       }}>
         <Confetti show={true} />
+        <BeanExplosion active={isWinner} />
         <div style={{ fontSize: '100px' }}>
           {isWinner ? '🏆' : '😢'}
         </div>
