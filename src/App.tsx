@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { LandingPage } from "./components/LandingPage";
 import { AuthForm } from "./components/AuthForm";
 import { MainMenu } from "./components/MainMenu";
 import { GameLobby } from "./components/GameLobby";
@@ -8,6 +9,7 @@ import { HowToPlay } from "./components/HowToPlay";
 import "./App.css";
 
 type AppState =
+  | { screen: "landing" }
   | { screen: "auth" }
   | { screen: "menu" }
   | { screen: "lobby"; gameId: string }
@@ -17,7 +19,7 @@ type AppState =
 
 function AppContent() {
   const { user, loading } = useAuth();
-  const [state, setState] = useState<AppState>({ screen: "auth" });
+  const [state, setState] = useState<AppState>({ screen: "landing" });
   const [error, setError] = useState("");
 
   if (loading) {
@@ -37,6 +39,21 @@ function AppContent() {
         Loading
       </div>
     );
+  }
+
+  if (state.screen === "landing" && !user) {
+    return (
+      <LandingPage
+        onGetStarted={() => setState({ screen: "auth" })}
+        onPlayOffline={() => setState({ screen: "offline" })}
+        onHowToPlay={() => setState({ screen: "howtoplay" })}
+      />
+    );
+  }
+
+  if (state.screen === "landing" && user) {
+    setState({ screen: "menu" });
+    return null;
   }
 
   if (state.screen === "auth" && !user) {
@@ -107,7 +124,7 @@ function AppContent() {
   if (state.screen === "howtoplay") {
     return (
       <HowToPlay
-        onBack={() => setState(user ? { screen: "menu" } : { screen: "auth" })}
+        onBack={() => setState(user ? { screen: "menu" } : { screen: "landing" })}
       />
     );
   }
@@ -139,7 +156,7 @@ function AppContent() {
     return (
       <Game
         isOnline={false}
-        onExit={() => setState(user ? { screen: "menu" } : { screen: "auth" })}
+        onExit={() => setState(user ? { screen: "menu" } : { screen: "landing" })}
       />
     );
   }
