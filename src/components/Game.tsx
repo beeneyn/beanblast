@@ -2,7 +2,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { useGameState } from '../hooks/useGameState';
 import { useAuth } from '../context/AuthContext';
 import { playSound, playRandomGameMusic, stopMusic, playMusic } from '../hooks/useSound';
-import { Card } from './Card';
+import { Card, CardSkinStyle } from './Card';
 import { BeanContainer } from './BeanContainer';
 import { PlayerArea } from './PlayerArea';
 import { GameLog } from './GameLog';
@@ -95,8 +95,26 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
   const [isPeeking, setIsPeeking] = useState(false);
   const [discardMode, setDiscardMode] = useState(false);
   const [discardingCard, setDiscardingCard] = useState<{ card: CardType; pieces: { id: number; x: number; y: number; rotation: number; opacity: number }[] } | null>(null);
+  const [equippedSkin, setEquippedSkin] = useState<CardSkinStyle | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
   const gameIdRef = useRef<string | null>(initialGameState?.id || null);
+
+  useEffect(() => {
+    const fetchEquippedSkin = async () => {
+      try {
+        const response = await fetch('/api/user/skins', { credentials: 'include' });
+        if (response.ok) {
+          const data = await response.json();
+          if (data.equippedSkin?.cssStyle) {
+            setEquippedSkin(data.equippedSkin.cssStyle as CardSkinStyle);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to fetch equipped skin:', error);
+      }
+    };
+    fetchEquippedSkin();
+  }, []);
 
   const triggerCardAnimation = useCallback((card: CardType) => {
     const colors = ['#ff6b35', '#f7c948', '#e74c3c', '#9b59b6', '#3498db', '#2ecc71', '#ff69b4'];
@@ -1192,6 +1210,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                       }
                     }}
                     isDiscardTarget={isSelectedForDiscard}
+                    skinStyle={equippedSkin}
                   />
                 );
               })}

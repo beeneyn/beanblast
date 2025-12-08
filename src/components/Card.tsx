@@ -1,5 +1,13 @@
 import { Card as CardType } from '../types/game';
 
+export interface CardSkinStyle {
+  background?: string;
+  backgroundSize?: string;
+  animation?: string;
+  border?: string;
+  boxShadow?: string;
+}
+
 interface CardProps {
   card: CardType;
   onClick?: () => void;
@@ -11,6 +19,7 @@ interface CardProps {
   rotation?: number;
   index?: number;
   totalCards?: number;
+  skinStyle?: CardSkinStyle | null;
 }
 
 const getArcParams = (totalCards: number) => {
@@ -63,7 +72,7 @@ const getTypeName = (type: string): string => {
   return type.charAt(0).toUpperCase() + type.slice(1);
 };
 
-export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSelected = false, isDiscardTarget = false, rotation = 0, index = 0, totalCards = 1 }: CardProps) => {
+export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSelected = false, isDiscardTarget = false, rotation = 0, index = 0, totalCards = 1, skinStyle }: CardProps) => {
   const typeColors: Record<string, { bg: string; border: string; glow: string; accent: string }> = {
     attack: { bg: '#e74c3c', border: '#ff6b6b', glow: 'rgba(231, 76, 60, 0.5)', accent: '#c0392b' },
     steal: { bg: '#f39c12', border: '#ffd93d', glow: 'rgba(243, 156, 18, 0.5)', accent: '#d68910' },
@@ -94,18 +103,31 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
   const selectedY = y - 50;
 
   if (isBack) {
+    const defaultBackStyle = {
+      background: 'linear-gradient(145deg, #2c3e50, #1a252f)',
+      border: '3px solid #4a6278',
+      boxShadow: '0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)',
+    };
+    
+    const backStyle = skinStyle ? {
+      background: skinStyle.background || defaultBackStyle.background,
+      backgroundSize: skinStyle.backgroundSize,
+      animation: skinStyle.animation,
+      border: skinStyle.border || defaultBackStyle.border,
+      boxShadow: skinStyle.boxShadow || defaultBackStyle.boxShadow,
+    } : defaultBackStyle;
+    
     return (
       <div
+        className={skinStyle?.animation ? 'skin-animated' : ''}
         style={{
           width: `${baseWidth * 0.7}px`,
           height: `${baseHeight * 0.7}px`,
-          background: 'linear-gradient(145deg, #2c3e50, #1a252f)',
+          ...backStyle,
           borderRadius: '12px',
-          border: '3px solid #4a6278',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          boxShadow: '0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)',
           transform: `translateX(${x}px) translateY(${y}px) rotate(${cardAngle}deg)`,
           transformOrigin: 'center 200%',
           transition: 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
@@ -276,20 +298,22 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
         </div>
 
         <div
+          className={skinStyle?.animation ? 'skin-animated' : ''}
           style={{
             position: 'absolute',
             width: '100%',
             height: '100%',
             backfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)',
-            background: 'linear-gradient(145deg, #2c3e50, #1a252f)',
+            background: skinStyle?.background || 'linear-gradient(145deg, #2c3e50, #1a252f)',
+            backgroundSize: skinStyle?.backgroundSize,
             borderRadius: '14px',
-            border: '3px solid #4a6278',
+            border: skinStyle?.border || '3px solid #4a6278',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 6px 16px rgba(0,0,0,0.4)',
+            boxShadow: skinStyle?.boxShadow || '0 6px 16px rgba(0,0,0,0.4)',
           }}
         >
           <img 
@@ -305,15 +329,16 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
           <div style={{
             width: '60%',
             height: '2px',
-            background: 'linear-gradient(90deg, transparent, #4a6278, transparent)',
+            background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)',
             margin: '10px 0',
           }} />
           <div style={{
             fontSize: `${8 * cardScale}px`,
-            color: '#4a6278',
+            color: 'rgba(255,255,255,0.6)',
             textTransform: 'uppercase',
             letterSpacing: '2px',
             fontWeight: 'bold',
+            textShadow: '0 1px 2px rgba(0,0,0,0.5)',
           }}>
             Bean Blast
           </div>
@@ -323,7 +348,15 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
   );
 };
 
-export const CardBack = ({ rotation = 0, index = 0, totalCards = 1, size = 'small' }: { rotation?: number; index?: number; totalCards?: number; size?: 'small' | 'medium' }) => {
+interface CardBackProps {
+  rotation?: number;
+  index?: number;
+  totalCards?: number;
+  size?: 'small' | 'medium';
+  skinStyle?: CardSkinStyle | null;
+}
+
+export const CardBack = ({ rotation = 0, index = 0, totalCards = 1, size = 'small', skinStyle }: CardBackProps) => {
   const fanAngle = totalCards > 1 ? (index - (totalCards - 1) / 2) * 5 : 0;
   const finalRotation = rotation + fanAngle;
   
@@ -333,24 +366,32 @@ export const CardBack = ({ rotation = 0, index = 0, totalCards = 1, size = 'smal
   };
   const s = sizeStyles[size];
   
+  const defaultStyle = {
+    background: 'linear-gradient(145deg, #34495e, #2c3e50)',
+    border: '3px solid #4a6278',
+    boxShadow: '0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)',
+  };
+  
   return (
     <div
+      className={skinStyle?.animation ? 'skin-animated' : ''}
       style={{
         width: `${s.width}px`,
         height: `${s.height}px`,
-        background: 'linear-gradient(145deg, #34495e, #2c3e50)',
+        background: skinStyle?.background || defaultStyle.background,
+        backgroundSize: skinStyle?.backgroundSize,
         borderRadius: `${s.borderRadius}px`,
-        border: '3px solid #4a6278',
+        border: skinStyle?.border || defaultStyle.border,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        boxShadow: '0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)',
+        boxShadow: skinStyle?.boxShadow || defaultStyle.boxShadow,
         transform: `rotate(${finalRotation}deg)`,
         transition: 'transform 0.2s',
         marginLeft: index > 0 ? `${s.marginLeft}px` : '0',
       }}
     >
-      <img src="/thesvgicon.svg" alt="" style={{ width: `${s.fontSize * 1.8}px`, height: `${s.fontSize * 1.8}px`, opacity: 0.9 }} />
+      <img src="/thesvgicon.svg" alt="" style={{ width: `${s.fontSize * 1.8}px`, height: `${s.fontSize * 1.8}px`, opacity: 0.9, filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))' }} />
     </div>
   );
 };
