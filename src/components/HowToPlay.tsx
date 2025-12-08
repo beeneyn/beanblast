@@ -370,6 +370,14 @@ const CardsTab = () => (
           tip="Trade places! Steal a rich player's beans or dump your low count on them!"
           count={2}
         />
+        <CardInfo 
+          emoji="⚖️" 
+          name="Equally Balanced" 
+          description="All beans redistributed equally to players, pot, and can"
+          color="#9b59b6"
+          tip="Great equalizer! Everyone gets the same amount. Can revive Ghosts!"
+          count={2}
+        />
       </div>
     </Section>
 
@@ -656,7 +664,7 @@ const AdvancedTab = () => (
           { type: 'Steal', count: 4, color: '#f39c12' },
           { type: 'Healing', count: 14, color: '#27ae60' },
           { type: 'Defense', count: 6, color: '#3498db' },
-          { type: 'Special', count: 9, color: '#9b59b6' },
+          { type: 'Special', count: 11, color: '#9b59b6' },
           { type: 'Wildcard', count: 4, color: '#e91e63' },
         ].map(cat => (
           <div key={cat.type} style={{
@@ -682,7 +690,7 @@ const AdvancedTab = () => (
         marginBottom: 0,
         textAlign: 'center',
       }}>
-        Total: 53 cards in standard deck
+        Total: 55 cards in standard deck
       </p>
     </Section>
 

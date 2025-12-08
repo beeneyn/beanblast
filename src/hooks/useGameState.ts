@@ -597,6 +597,35 @@ export const useGameState = () => {
       triggerConfetti();
     }
 
+    if (card.effect.equallyBalanced) {
+      const alivePlayers = newPlayers.filter(p => p.status !== 'eliminated');
+      const totalBeans = alivePlayers.reduce((sum, p) => sum + p.beans, 0) + newPot + newCan;
+      const totalRecipients = alivePlayers.length + 2;
+      const beansEach = Math.floor(totalBeans / totalRecipients);
+      const remainder = totalBeans % totalRecipients;
+      
+      alivePlayers.forEach((player, idx) => {
+        const playerIdx = newPlayers.findIndex(p => p.id === player.id);
+        const wasGhost = newPlayers[playerIdx].status === 'ghost';
+        const newBeans = beansEach + (idx < remainder ? 1 : 0);
+        newPlayers[playerIdx] = {
+          ...newPlayers[playerIdx],
+          beans: newBeans,
+          status: newBeans > 0 ? 'alive' : newPlayers[playerIdx].status,
+        };
+        addFloatingText(`⚖️ ${newBeans}`, player.id, '#9b59b6');
+        if (wasGhost && newBeans > 0) {
+          addLog(`${player.name} revived from Ghost! 🎉`);
+        }
+      });
+      
+      newPot = beansEach;
+      newCan = beansEach;
+      
+      addLog(`${currentPlayer.name} played Equally Balanced! ⚖️ Everyone gets ${beansEach} beans!`);
+      triggerConfetti();
+    }
+
     if (card.effect.randomAction) {
       const randomEffects = [
         { effect: 'damage', action: () => {

@@ -107,6 +107,7 @@ shared/
    - Bean Bomb (Attack): Deal 1 damage to ALL other players
    - Lucky Bean (Healing): Draw 2 cards
    - Bean Swap (Special): Swap your beans with an opponent
+   - Equally Balanced (Special): Redistribute all beans equally among players, pot, and can
 
 8. **Expansion Pack System:**
    - Structure ready for adding new card packs

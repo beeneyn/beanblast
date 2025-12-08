@@ -28,6 +28,7 @@ const CARD_DEFINITIONS: CardDefinition[] = [
   { name: 'Soul Reaper', type: 'wildcard', description: 'Instantly turn an opponent into a Ghost!', effect: { instantGhost: true }, emoji: '💀', color: 'rainbow' },
   { name: 'Can Crusher', type: 'wildcard', description: 'Dump the Can! Take ALL beans from The Can for yourself.', effect: { dumpCan: true }, emoji: '💪', color: 'rainbow' },
   { name: 'Effect Card', type: 'wildcard', description: 'CHAOS! Trigger a random screen effect on everyone!', effect: { screenEffect: true }, emoji: '🎭', color: 'rainbow' },
+  { name: 'Equally Balanced', type: 'special', description: 'Perfect balance! All beans redistributed equally to players, pot, and can.', effect: { equallyBalanced: true }, emoji: '⚖️', color: '#9b59b6' },
 ];
 
 const createCards = (def: CardDefinition, count: number): Card[] => {

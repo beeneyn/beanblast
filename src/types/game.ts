@@ -42,6 +42,7 @@ export const BASE_CARD_COUNTS: { [cardName: string]: number } = {
   'Soul Reaper': 1,
   'Can Crusher': 1,
   'Effect Card': 1,
+  'Equally Balanced': 2,
 };
 
 export const DEFAULT_RULES: RulesConfig = {
@@ -129,6 +130,7 @@ export interface CardEffect {
   damageAll?: number;
   swapBeans?: boolean;
   screenEffect?: boolean;
+  equallyBalanced?: boolean;
 }
 
 export type PlayerStatus = 'alive' | 'ghost' | 'eliminated';
