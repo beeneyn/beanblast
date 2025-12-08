@@ -18,6 +18,9 @@ Bean Blast is a digital card game where 2-5 players compete to be the last one w
 - Rules customization dashboard with localStorage persistence
 - Expansion pack system ready for future content
 - CPU AI targets random opponents
+- Custom Card Creator with Blockly visual programming and Monaco code editor
+- Admin review workflow for approving player-created cards
+- Marketplace for buying/selling approved custom cards
 
 ## Project Architecture
 
