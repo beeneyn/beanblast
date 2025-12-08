@@ -439,7 +439,7 @@ export function executePlayCard(
     }
     
     if (card.effect.damage || card.effect.discardRandom) {
-      const targetHasDefense = target.hand.some(c => c.effect.blockAttack);
+      const targetHasDefense = target.hand.some(c => c.effect.blockAttack || c.effect.deflectAttack);
       if (targetHasDefense && target.isHuman) {
         player.hand.splice(cardIndex, 1);
         state.actionsRemaining -= card.actionCost;

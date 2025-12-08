@@ -48,20 +48,23 @@ export default function CardCreator({ onClose, onCardCreated }: CardCreatorProps
 
   useEffect(() => {
     if (blocklyDiv.current && !workspaceRef.current && !useAdvancedCode) {
+      const beanBlastTheme = Blockly.Theme.defineTheme('beanBlast', {
+        name: 'beanBlast',
+        base: Blockly.Themes.Classic,
+        componentStyles: {
+          workspaceBackgroundColour: '#1a1a2e',
+          toolboxBackgroundColour: '#16213e',
+          flyoutBackgroundColour: '#0f3460',
+          scrollbarColour: '#4a4a6a',
+        },
+      } as any);
+      
       workspaceRef.current = Blockly.inject(blocklyDiv.current, {
         toolbox: CARD_CREATOR_TOOLBOX,
         grid: { spacing: 20, length: 3, colour: '#444', snap: true },
         zoom: { controls: true, wheel: true, startScale: 1.0, maxScale: 2, minScale: 0.5 },
         trashcan: true,
-        theme: Blockly.Theme.defineTheme('beanBlast', {
-          base: Blockly.Themes.Classic,
-          componentStyles: {
-            workspaceBackgroundColour: '#1a1a2e',
-            toolboxBackgroundColour: '#16213e',
-            flyoutBackgroundColour: '#0f3460',
-            scrollbarColour: '#4a4a6a',
-          },
-        }),
+        theme: beanBlastTheme,
       });
 
       workspaceRef.current.addChangeListener(() => {

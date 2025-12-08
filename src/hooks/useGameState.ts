@@ -276,7 +276,7 @@ export const useGameState = () => {
 
     addLog(`${currentPlayer.name} played ${card.emoji} ${card.name} on ${target.name}!`);
 
-    const defenseCards = target.hand.filter(c => c.effect.blockAttack);
+    const defenseCards = target.hand.filter(c => c.effect.blockAttack || c.effect.deflectAttack);
 
     if (defenseCards.length > 0) {
       if (target.isHuman) {
@@ -890,7 +890,7 @@ export const useGameState = () => {
     if (serverState.pendingDefense) {
       const attacker = players.find(p => p.id === serverState.pendingDefense.attackerId);
       const target = players.find(p => p.id === serverState.pendingDefense.targetId);
-      const defenseCards = target?.hand?.filter((c: Card) => c.effect?.blockAttack) || [];
+      const defenseCards = target?.hand?.filter((c: Card) => c.effect?.blockAttack || c.effect?.deflectAttack) || [];
       
       if (attacker && target && defenseCards.length > 0) {
         setDefensePrompt({
