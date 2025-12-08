@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { playMusic, playSound, isMusicPlaying } from '../hooks/useSound';
+import { Shop } from './Shop';
 
 interface MainMenuProps {
   onPlayOffline: () => void;
@@ -14,6 +15,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
   const [showJoinInput, setShowJoinInput] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [error, setError] = useState('');
+  const [showShop, setShowShop] = useState(false);
   const musicStartedRef = useRef(false);
 
   useEffect(() => {
@@ -416,43 +418,88 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
           </div>
         </button>
 
-        <button
-          onClick={onHowToPlay}
-          style={{
-            padding: '24px 32px',
-            borderRadius: '20px',
-            border: '1px solid rgba(52, 152, 219, 0.3)',
-            background: 'rgba(52, 152, 219, 0.1)',
-            color: '#3498db',
-            fontSize: '18px',
-            fontWeight: '600',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '16px',
-            transition: 'all 0.3s ease',
-          }}
-        >
-          <div style={{
-            width: '56px',
-            height: '56px',
-            borderRadius: '16px',
-            background: 'rgba(52, 152, 219, 0.15)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '28px',
-          }}>
-            📖
-          </div>
-          <div style={{ textAlign: 'left' }}>
-            <div>How to Play</div>
-            <div style={{ fontSize: '13px', opacity: 0.6, fontWeight: '400', marginTop: '4px' }}>
-              Learn rules, cards & strategies
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: '12px',
+        }}>
+          <button
+            onClick={() => { playSound('buttonClick'); setShowShop(true); }}
+            style={{
+              padding: '20px 24px',
+              borderRadius: '20px',
+              border: '1px solid rgba(251, 191, 36, 0.3)',
+              background: 'rgba(251, 191, 36, 0.1)',
+              color: '#fbbf24',
+              fontSize: '16px',
+              fontWeight: '600',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              transition: 'all 0.3s ease',
+            }}
+          >
+            <div style={{
+              width: '48px',
+              height: '48px',
+              borderRadius: '14px',
+              background: 'rgba(251, 191, 36, 0.15)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '24px',
+            }}>
+              🛒
             </div>
-          </div>
-        </button>
+            <div style={{ textAlign: 'left' }}>
+              <div>Shop</div>
+              <div style={{ fontSize: '11px', opacity: 0.6, fontWeight: '400', marginTop: '2px' }}>
+                Card skins
+              </div>
+            </div>
+          </button>
+
+          <button
+            onClick={onHowToPlay}
+            style={{
+              padding: '20px 24px',
+              borderRadius: '20px',
+              border: '1px solid rgba(52, 152, 219, 0.3)',
+              background: 'rgba(52, 152, 219, 0.1)',
+              color: '#3498db',
+              fontSize: '16px',
+              fontWeight: '600',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              transition: 'all 0.3s ease',
+            }}
+          >
+            <div style={{
+              width: '48px',
+              height: '48px',
+              borderRadius: '14px',
+              background: 'rgba(52, 152, 219, 0.15)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '24px',
+            }}>
+              📖
+            </div>
+            <div style={{ textAlign: 'left' }}>
+              <div>How to Play</div>
+              <div style={{ fontSize: '11px', opacity: 0.6, fontWeight: '400', marginTop: '2px' }}>
+                Rules & tips
+              </div>
+            </div>
+          </button>
+        </div>
       </div>
+
+      {showShop && <Shop onClose={() => setShowShop(false)} />}
 
       <div style={{
         marginTop: '48px',
