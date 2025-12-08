@@ -1,0 +1,559 @@
+import { useState, useEffect, useRef } from 'react';
+import * as Blockly from 'blockly';
+import { javascriptGenerator } from 'blockly/javascript';
+import Editor from '@monaco-editor/react';
+import { initializeBlocklyBlocks, CARD_CREATOR_TOOLBOX } from '../data/blocklyBlocks';
+import { validateEffectDsl, generateEffectDescription, EffectAction } from '../data/effectDsl';
+import { useAuth } from '../context/AuthContext';
+
+interface CardCreatorProps {
+  onClose: () => void;
+  onCardCreated?: () => void;
+}
+
+const CARD_TYPES = [
+  { value: 'attack', label: 'Attack', color: '#e74c3c' },
+  { value: 'defense', label: 'Defense', color: '#3498db' },
+  { value: 'healing', label: 'Healing', color: '#27ae60' },
+  { value: 'steal', label: 'Steal', color: '#f39c12' },
+  { value: 'special', label: 'Special', color: '#9b59b6' },
+  { value: 'wildcard', label: 'Wildcard', color: '#e91e63' },
+];
+
+export default function CardCreator({ onClose, onCardCreated }: CardCreatorProps) {
+  const { user } = useAuth();
+  const [cardName, setCardName] = useState('');
+  const [cardDescription, setCardDescription] = useState('');
+  const [cardType, setCardType] = useState<string>('attack');
+  const [actionCost, setActionCost] = useState(1);
+  const [useAdvancedCode, setUseAdvancedCode] = useState(false);
+  const [advancedCode, setAdvancedCode] = useState('[\n  { "action": "damage", "amount": 2, "target": "opponent" }\n]');
+  const [blocklyXml, setBlocklyXml] = useState('');
+  const [effectDsl, setEffectDsl] = useState<EffectAction[]>([]);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [myCards, setMyCards] = useState<any[]>([]);
+  const [activeTab, setActiveTab] = useState<'create' | 'my-cards'>('create');
+  
+  const blocklyDiv = useRef<HTMLDivElement>(null);
+  const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
+  const blocksInitialized = useRef(false);
+
+  useEffect(() => {
+    if (!blocksInitialized.current) {
+      initializeBlocklyBlocks();
+      blocksInitialized.current = true;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (blocklyDiv.current && !workspaceRef.current && !useAdvancedCode) {
+      workspaceRef.current = Blockly.inject(blocklyDiv.current, {
+        toolbox: CARD_CREATOR_TOOLBOX,
+        grid: { spacing: 20, length: 3, colour: '#444', snap: true },
+        zoom: { controls: true, wheel: true, startScale: 1.0, maxScale: 2, minScale: 0.5 },
+        trashcan: true,
+        theme: Blockly.Theme.defineTheme('beanBlast', {
+          base: Blockly.Themes.Classic,
+          componentStyles: {
+            workspaceBackgroundColour: '#1a1a2e',
+            toolboxBackgroundColour: '#16213e',
+            flyoutBackgroundColour: '#0f3460',
+            scrollbarColour: '#4a4a6a',
+          },
+        }),
+      });
+
+      workspaceRef.current.addChangeListener(() => {
+        if (workspaceRef.current) {
+          const xml = Blockly.Xml.workspaceToDom(workspaceRef.current);
+          setBlocklyXml(Blockly.Xml.domToText(xml));
+          
+          try {
+            const code = javascriptGenerator.workspaceToCode(workspaceRef.current);
+            const cleanedCode = code.replace(/,\s*]/g, ']').replace(/,\s*,/g, ',');
+            if (cleanedCode && cleanedCode !== '[]') {
+              const parsed = JSON.parse(cleanedCode);
+              setEffectDsl(parsed);
+              const validation = validateEffectDsl(parsed);
+              setValidationErrors(validation.errors);
+            } else {
+              setEffectDsl([]);
+              setValidationErrors(['Add some effect blocks to your card']);
+            }
+          } catch (e) {
+            setValidationErrors(['Invalid block configuration']);
+          }
+        }
+      });
+    }
+
+    return () => {
+      if (workspaceRef.current) {
+        workspaceRef.current.dispose();
+        workspaceRef.current = null;
+      }
+    };
+  }, [useAdvancedCode]);
+
+  useEffect(() => {
+    if (useAdvancedCode) {
+      try {
+        const parsed = JSON.parse(advancedCode);
+        setEffectDsl(parsed);
+        const validation = validateEffectDsl(parsed);
+        setValidationErrors(validation.errors);
+      } catch (e) {
+        setValidationErrors(['Invalid JSON syntax']);
+      }
+    }
+  }, [advancedCode, useAdvancedCode]);
+
+  useEffect(() => {
+    fetchMyCards();
+  }, []);
+
+  const fetchMyCards = async () => {
+    try {
+      const response = await fetch('/api/custom-cards/my-cards', { credentials: 'include' });
+      if (response.ok) {
+        const data = await response.json();
+        setMyCards(data.cards || []);
+      }
+    } catch (e) {
+      console.error('Failed to fetch cards:', e);
+    }
+  };
+
+  const handleSave = async (submitForReview = false) => {
+    if (!cardName.trim()) {
+      setValidationErrors(['Please enter a card name']);
+      return;
+    }
+    
+    if (validationErrors.length > 0) {
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const response = await fetch('/api/custom-cards', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          name: cardName,
+          description: cardDescription || generateEffectDescription(effectDsl),
+          cardType,
+          actionCost,
+          blocklyXml: useAdvancedCode ? null : blocklyXml,
+          effectCode: useAdvancedCode ? advancedCode : null,
+          effectDsl,
+          useAdvancedCode,
+          submitForReview,
+        }),
+      });
+
+      if (response.ok) {
+        fetchMyCards();
+        onCardCreated?.();
+        if (submitForReview) {
+          alert('Card submitted for review!');
+        } else {
+          alert('Card saved as draft!');
+        }
+        setCardName('');
+        setCardDescription('');
+        setEffectDsl([]);
+        if (workspaceRef.current) {
+          workspaceRef.current.clear();
+        }
+      } else {
+        const error = await response.json();
+        setValidationErrors([error.error || 'Failed to save card']);
+      }
+    } catch (e) {
+      setValidationErrors(['Network error saving card']);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteCard = async (cardId: string) => {
+    if (!confirm('Delete this card?')) return;
+    
+    try {
+      const response = await fetch(`/api/custom-cards/${cardId}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      if (response.ok) {
+        fetchMyCards();
+      }
+    } catch (e) {
+      console.error('Failed to delete card:', e);
+    }
+  };
+
+  const selectedType = CARD_TYPES.find(t => t.value === cardType);
+
+  return (
+    <div style={{
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      background: 'rgba(0,0,0,0.9)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 1000,
+    }}>
+      <div style={{
+        background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)',
+        borderRadius: '16px',
+        width: '95%',
+        maxWidth: '1400px',
+        height: '90vh',
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+        border: '2px solid #3a3a5a',
+      }}>
+        <div style={{
+          padding: '20px',
+          borderBottom: '1px solid #3a3a5a',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}>
+          <h2 style={{ margin: 0, color: '#fff', fontSize: '24px' }}>Card Creator</h2>
+          <div style={{ display: 'flex', gap: '10px' }}>
+            <button
+              onClick={() => setActiveTab('create')}
+              style={{
+                padding: '10px 20px',
+                background: activeTab === 'create' ? '#FF6B35' : '#2a2a4a',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer',
+              }}
+            >
+              Create Card
+            </button>
+            <button
+              onClick={() => setActiveTab('my-cards')}
+              style={{
+                padding: '10px 20px',
+                background: activeTab === 'my-cards' ? '#FF6B35' : '#2a2a4a',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer',
+              }}
+            >
+              My Cards ({myCards.length})
+            </button>
+            <button
+              onClick={onClose}
+              style={{
+                padding: '10px 20px',
+                background: '#c0392b',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer',
+              }}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+
+        {activeTab === 'create' ? (
+          <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
+            <div style={{
+              width: '300px',
+              padding: '20px',
+              borderRight: '1px solid #3a3a5a',
+              overflowY: 'auto',
+            }}>
+              <div style={{ marginBottom: '20px' }}>
+                <label style={{ color: '#aaa', display: 'block', marginBottom: '5px' }}>Card Name</label>
+                <input
+                  type="text"
+                  value={cardName}
+                  onChange={(e) => setCardName(e.target.value)}
+                  placeholder="Enter card name..."
+                  style={{
+                    width: '100%',
+                    padding: '10px',
+                    background: '#2a2a4a',
+                    border: '1px solid #3a3a5a',
+                    borderRadius: '8px',
+                    color: '#fff',
+                  }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '20px' }}>
+                <label style={{ color: '#aaa', display: 'block', marginBottom: '5px' }}>Card Type</label>
+                <select
+                  value={cardType}
+                  onChange={(e) => setCardType(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '10px',
+                    background: '#2a2a4a',
+                    border: `2px solid ${selectedType?.color || '#3a3a5a'}`,
+                    borderRadius: '8px',
+                    color: '#fff',
+                  }}
+                >
+                  {CARD_TYPES.map(type => (
+                    <option key={type.value} value={type.value}>{type.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div style={{ marginBottom: '20px' }}>
+                <label style={{ color: '#aaa', display: 'block', marginBottom: '5px' }}>Action Cost</label>
+                <select
+                  value={actionCost}
+                  onChange={(e) => setActionCost(Number(e.target.value))}
+                  style={{
+                    width: '100%',
+                    padding: '10px',
+                    background: '#2a2a4a',
+                    border: '1px solid #3a3a5a',
+                    borderRadius: '8px',
+                    color: '#fff',
+                  }}
+                >
+                  <option value={1}>1 Action</option>
+                  <option value={2}>2 Actions</option>
+                </select>
+              </div>
+
+              <div style={{ marginBottom: '20px' }}>
+                <label style={{ color: '#aaa', display: 'block', marginBottom: '5px' }}>Description (optional)</label>
+                <textarea
+                  value={cardDescription}
+                  onChange={(e) => setCardDescription(e.target.value)}
+                  placeholder="Auto-generated from effects..."
+                  style={{
+                    width: '100%',
+                    padding: '10px',
+                    background: '#2a2a4a',
+                    border: '1px solid #3a3a5a',
+                    borderRadius: '8px',
+                    color: '#fff',
+                    minHeight: '80px',
+                    resize: 'vertical',
+                  }}
+                />
+              </div>
+
+              <div style={{
+                padding: '15px',
+                background: '#2a2a4a',
+                borderRadius: '8px',
+                marginBottom: '20px',
+              }}>
+                <div style={{ color: '#aaa', marginBottom: '10px', fontSize: '14px' }}>Preview Effect:</div>
+                <div style={{ color: '#fff', fontSize: '13px' }}>
+                  {effectDsl.length > 0 ? generateEffectDescription(effectDsl) : 'No effects configured'}
+                </div>
+              </div>
+
+              {validationErrors.length > 0 && (
+                <div style={{
+                  padding: '15px',
+                  background: '#c0392b33',
+                  borderRadius: '8px',
+                  border: '1px solid #c0392b',
+                  marginBottom: '20px',
+                }}>
+                  {validationErrors.map((err, i) => (
+                    <div key={i} style={{ color: '#e74c3c', fontSize: '13px' }}>{err}</div>
+                  ))}
+                </div>
+              )}
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <button
+                  onClick={() => handleSave(false)}
+                  disabled={saving || !cardName.trim()}
+                  style={{
+                    padding: '12px',
+                    background: '#2ecc71',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: '8px',
+                    cursor: saving ? 'not-allowed' : 'pointer',
+                    opacity: saving || !cardName.trim() ? 0.5 : 1,
+                  }}
+                >
+                  {saving ? 'Saving...' : 'Save Draft'}
+                </button>
+                <button
+                  onClick={() => handleSave(true)}
+                  disabled={saving || !cardName.trim() || validationErrors.length > 0}
+                  style={{
+                    padding: '12px',
+                    background: '#FF6B35',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: '8px',
+                    cursor: saving || validationErrors.length > 0 ? 'not-allowed' : 'pointer',
+                    opacity: saving || !cardName.trim() || validationErrors.length > 0 ? 0.5 : 1,
+                  }}
+                >
+                  Submit for Review
+                </button>
+              </div>
+            </div>
+
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              <div style={{
+                padding: '10px 20px',
+                borderBottom: '1px solid #3a3a5a',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '20px',
+              }}>
+                <label style={{ color: '#fff', display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={useAdvancedCode}
+                    onChange={(e) => setUseAdvancedCode(e.target.checked)}
+                  />
+                  Advanced Code Mode
+                </label>
+                {useAdvancedCode && (
+                  <span style={{ color: '#f39c12', fontSize: '13px' }}>
+                    Advanced mode requires manual review
+                  </span>
+                )}
+              </div>
+
+              {useAdvancedCode ? (
+                <div style={{ flex: 1 }}>
+                  <Editor
+                    height="100%"
+                    defaultLanguage="json"
+                    theme="vs-dark"
+                    value={advancedCode}
+                    onChange={(value) => setAdvancedCode(value || '')}
+                    options={{
+                      minimap: { enabled: false },
+                      fontSize: 14,
+                      lineNumbers: 'on',
+                      formatOnPaste: true,
+                    }}
+                  />
+                </div>
+              ) : (
+                <div ref={blocklyDiv} style={{ flex: 1, width: '100%' }} />
+              )}
+            </div>
+          </div>
+        ) : (
+          <div style={{ flex: 1, padding: '20px', overflowY: 'auto' }}>
+            {myCards.length === 0 ? (
+              <div style={{ textAlign: 'center', color: '#aaa', padding: '40px' }}>
+                You haven't created any cards yet. Start creating!
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
+                {myCards.map((card) => {
+                  const typeInfo = CARD_TYPES.find(t => t.value === card.cardType);
+                  return (
+                    <div
+                      key={card.id}
+                      style={{
+                        background: '#2a2a4a',
+                        borderRadius: '12px',
+                        padding: '20px',
+                        border: `2px solid ${typeInfo?.color || '#3a3a5a'}`,
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
+                        <h3 style={{ margin: 0, color: '#fff' }}>{card.name}</h3>
+                        <span style={{
+                          padding: '4px 8px',
+                          borderRadius: '4px',
+                          fontSize: '12px',
+                          background: card.status === 'approved' ? '#2ecc71' :
+                                     card.status === 'pending' ? '#f39c12' :
+                                     card.status === 'rejected' ? '#e74c3c' : '#95a5a6',
+                          color: '#fff',
+                        }}>
+                          {card.status}
+                        </span>
+                      </div>
+                      <div style={{ color: typeInfo?.color, fontSize: '13px', marginBottom: '10px' }}>
+                        {typeInfo?.label} - {card.actionCost} Action{card.actionCost > 1 ? 's' : ''}
+                      </div>
+                      <div style={{ color: '#aaa', fontSize: '13px', marginBottom: '15px' }}>
+                        {card.description || 'No description'}
+                      </div>
+                      {card.reviewNotes && (
+                        <div style={{
+                          padding: '10px',
+                          background: '#1a1a2e',
+                          borderRadius: '8px',
+                          marginBottom: '15px',
+                          fontSize: '12px',
+                          color: '#f39c12',
+                        }}>
+                          Review notes: {card.reviewNotes}
+                        </div>
+                      )}
+                      <div style={{ display: 'flex', gap: '10px' }}>
+                        {card.status === 'draft' && (
+                          <button
+                            onClick={() => handleDeleteCard(card.id)}
+                            style={{
+                              padding: '8px 12px',
+                              background: '#c0392b',
+                              color: '#fff',
+                              border: 'none',
+                              borderRadius: '6px',
+                              cursor: 'pointer',
+                              fontSize: '12px',
+                            }}
+                          >
+                            Delete
+                          </button>
+                        )}
+                        {card.status === 'approved' && !card.marketplaceListing && (
+                          <button
+                            onClick={() => {/* TODO: List on marketplace */}}
+                            style={{
+                              padding: '8px 12px',
+                              background: '#2ecc71',
+                              color: '#fff',
+                              border: 'none',
+                              borderRadius: '6px',
+                              cursor: 'pointer',
+                              fontSize: '12px',
+                            }}
+                          >
+                            List on Marketplace
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

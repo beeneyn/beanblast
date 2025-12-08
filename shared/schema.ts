@@ -33,6 +33,7 @@ export const users = pgTable("users", {
   coins: integer("coins").default(100),
   elo: integer("elo").default(1000),
   peakElo: integer("peak_elo").default(1000),
+  isAdmin: boolean("is_admin").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -113,6 +114,72 @@ export const userSkinsRelations = relations(userSkins, ({ one }) => ({
   skin: one(cardSkins, { fields: [userSkins.skinId], references: [cardSkins.id] }),
 }));
 
+export const customCards = pgTable("custom_cards", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  creatorId: varchar("creator_id").references(() => users.id).notNull(),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  cardType: varchar("card_type", { enum: ["attack", "defense", "healing", "steal", "special", "wildcard"] }).notNull(),
+  actionCost: integer("action_cost").default(1).notNull(),
+  blocklyXml: text("blockly_xml"),
+  effectCode: text("effect_code"),
+  effectDsl: jsonb("effect_dsl").$type<EffectAction[]>().default([]),
+  useAdvancedCode: boolean("use_advanced_code").default(false),
+  status: varchar("status", { enum: ["draft", "pending", "approved", "rejected"] }).default("draft").notNull(),
+  reviewNotes: text("review_notes"),
+  reviewedBy: varchar("reviewed_by").references(() => users.id),
+  reviewedAt: timestamp("reviewed_at"),
+  previewImage: varchar("preview_image"),
+  timesUsed: integer("times_used").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const marketplaceListings = pgTable("marketplace_listings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  cardId: varchar("card_id").references(() => customCards.id).notNull(),
+  sellerId: varchar("seller_id").references(() => users.id).notNull(),
+  price: integer("price").notNull(),
+  isActive: boolean("is_active").default(true),
+  salesCount: integer("sales_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const userCustomCards = pgTable("user_custom_cards", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  cardId: varchar("card_id").references(() => customCards.id).notNull(),
+  purchasedAt: timestamp("purchased_at").defaultNow(),
+  purchasePrice: integer("purchase_price"),
+});
+
+export const customCardsRelations = relations(customCards, ({ one, many }) => ({
+  creator: one(users, { fields: [customCards.creatorId], references: [users.id] }),
+  reviewer: one(users, { fields: [customCards.reviewedBy], references: [users.id] }),
+  listings: many(marketplaceListings),
+  owners: many(userCustomCards),
+}));
+
+export const marketplaceListingsRelations = relations(marketplaceListings, ({ one }) => ({
+  card: one(customCards, { fields: [marketplaceListings.cardId], references: [customCards.id] }),
+  seller: one(users, { fields: [marketplaceListings.sellerId], references: [users.id] }),
+}));
+
+export const userCustomCardsRelations = relations(userCustomCards, ({ one }) => ({
+  user: one(users, { fields: [userCustomCards.userId], references: [users.id] }),
+  card: one(customCards, { fields: [userCustomCards.cardId], references: [customCards.id] }),
+}));
+
+export interface EffectAction {
+  action: "damage" | "heal" | "steal" | "draw" | "addToPot" | "addToCan" | "takeFromPot" | "takeFromCan" | "discardCards" | "skipTurn" | "extraAction";
+  target?: "self" | "opponent" | "all" | "random";
+  amount?: number;
+  condition?: {
+    type: "if_ghost" | "if_beans_below" | "if_beans_above" | "random_chance";
+    value?: number;
+  };
+}
+
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type Game = typeof games.$inferSelect;
@@ -123,3 +190,9 @@ export type CardSkin = typeof cardSkins.$inferSelect;
 export type InsertCardSkin = typeof cardSkins.$inferInsert;
 export type UserSkin = typeof userSkins.$inferSelect;
 export type InsertUserSkin = typeof userSkins.$inferInsert;
+export type CustomCard = typeof customCards.$inferSelect;
+export type InsertCustomCard = typeof customCards.$inferInsert;
+export type MarketplaceListing = typeof marketplaceListings.$inferSelect;
+export type InsertMarketplaceListing = typeof marketplaceListings.$inferInsert;
+export type UserCustomCard = typeof userCustomCards.$inferSelect;
+export type InsertUserCustomCard = typeof userCustomCards.$inferInsert;

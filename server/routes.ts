@@ -19,6 +19,7 @@ import {
 } from "./gameEngine";
 import { generateCpuChatMessage } from "./cpuAI";
 import { seedSkins } from "./seedSkins";
+import { validateEffectDslServer } from "./effectValidation";
 
 const activeGames = new Map<string, ServerGameState>();
 const playerConnections = new Map<string, { ws: WebSocket; gameId: string; userId: string }>();
@@ -425,6 +426,202 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Equip skin error:", error);
       res.status(500).json({ message: "Failed to equip skin" });
+    }
+  });
+
+  app.post('/api/custom-cards', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const { name, description, cardType, actionCost, blocklyXml, effectCode, effectDsl, useAdvancedCode, submitForReview } = req.body;
+      
+      if (!name || !cardType || !effectDsl || effectDsl.length === 0) {
+        return res.status(400).json({ error: "Name, type, and effects are required" });
+      }
+      
+      const validCardTypes = ['attack', 'defense', 'healing', 'steal', 'special', 'wildcard'];
+      if (!validCardTypes.includes(cardType)) {
+        return res.status(400).json({ error: "Invalid card type" });
+      }
+      
+      const validation = validateEffectDslServer(effectDsl);
+      if (!validation.valid) {
+        return res.status(400).json({ error: validation.errors.join(', ') });
+      }
+      
+      const sanitizedName = name.slice(0, 50).trim();
+      const sanitizedDescription = description?.slice(0, 200)?.trim() || '';
+      
+      const card = await storage.createCustomCard({
+        creatorId: userId,
+        name: sanitizedName,
+        description: sanitizedDescription,
+        cardType,
+        actionCost: Math.min(Math.max(actionCost || 1, 1), 2),
+        blocklyXml,
+        effectCode,
+        effectDsl,
+        useAdvancedCode: useAdvancedCode || false,
+        status: submitForReview ? 'pending' : 'draft',
+      });
+      
+      res.json({ card });
+    } catch (error) {
+      console.error("Create custom card error:", error);
+      res.status(500).json({ error: "Failed to create card" });
+    }
+  });
+
+  app.get('/api/custom-cards/my-cards', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const cards = await storage.getUserCustomCards(userId);
+      res.json({ cards });
+    } catch (error) {
+      console.error("Get my cards error:", error);
+      res.status(500).json({ error: "Failed to fetch cards" });
+    }
+  });
+
+  app.delete('/api/custom-cards/:id', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const cardId = req.params.id;
+      
+      const card = await storage.getCustomCard(cardId);
+      if (!card) {
+        return res.status(404).json({ error: "Card not found" });
+      }
+      
+      if (card.creatorId !== userId) {
+        return res.status(403).json({ error: "Not authorized" });
+      }
+      
+      if (card.status !== 'draft') {
+        return res.status(400).json({ error: "Can only delete draft cards" });
+      }
+      
+      await storage.deleteCustomCard(cardId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Delete card error:", error);
+      res.status(500).json({ error: "Failed to delete card" });
+    }
+  });
+
+  app.get('/api/custom-cards/pending', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const user = await storage.getUser(userId);
+      if (!user?.isAdmin) {
+        return res.status(403).json({ error: "Admin access required" });
+      }
+      const cards = await storage.getPendingCustomCards();
+      res.json({ cards });
+    } catch (error) {
+      console.error("Get pending cards error:", error);
+      res.status(500).json({ error: "Failed to fetch pending cards" });
+    }
+  });
+
+  app.post('/api/custom-cards/:id/review', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const user = await storage.getUser(userId);
+      if (!user?.isAdmin) {
+        return res.status(403).json({ error: "Admin access required" });
+      }
+      
+      const cardId = req.params.id;
+      const { status, notes } = req.body;
+      
+      if (!['approved', 'rejected'].includes(status)) {
+        return res.status(400).json({ error: "Invalid status" });
+      }
+      
+      const card = await storage.reviewCustomCard(cardId, userId, status, notes);
+      res.json({ card });
+    } catch (error) {
+      console.error("Review card error:", error);
+      res.status(500).json({ error: "Failed to review card" });
+    }
+  });
+
+  app.get('/api/marketplace', async (req, res) => {
+    try {
+      const listings = await storage.getActiveListings();
+      res.json({ listings });
+    } catch (error) {
+      console.error("Get marketplace error:", error);
+      res.status(500).json({ error: "Failed to fetch marketplace" });
+    }
+  });
+
+  app.post('/api/marketplace/list', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const { cardId, price } = req.body;
+      
+      if (!cardId || !price || price < 50 || price > 10000) {
+        return res.status(400).json({ error: "Valid card ID and price (50-10000) required" });
+      }
+      
+      const card = await storage.getCustomCard(cardId);
+      if (!card) {
+        return res.status(404).json({ error: "Card not found" });
+      }
+      
+      if (card.creatorId !== userId) {
+        return res.status(403).json({ error: "Not authorized" });
+      }
+      
+      if (card.status !== 'approved') {
+        return res.status(400).json({ error: "Card must be approved before listing" });
+      }
+      
+      const listing = await storage.createMarketplaceListing({
+        cardId,
+        sellerId: userId,
+        price,
+      });
+      
+      res.json({ listing });
+    } catch (error) {
+      console.error("Create listing error:", error);
+      res.status(500).json({ error: "Failed to create listing" });
+    }
+  });
+
+  app.post('/api/marketplace/purchase', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const { listingId } = req.body;
+      
+      if (!listingId) {
+        return res.status(400).json({ error: "Listing ID required" });
+      }
+      
+      const result = await storage.purchaseCustomCard(userId, listingId);
+      
+      if (!result.success) {
+        return res.status(400).json({ error: result.error });
+      }
+      
+      res.json({ success: true, message: "Card purchased!" });
+    } catch (error) {
+      console.error("Purchase card error:", error);
+      res.status(500).json({ error: "Failed to purchase card" });
+    }
+  });
+
+  app.get('/api/user/custom-cards', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const ownedCards = await storage.getUserOwnedCustomCards(userId);
+      const createdCards = await storage.getUserCustomCards(userId);
+      res.json({ ownedCards, createdCards });
+    } catch (error) {
+      console.error("Get user custom cards error:", error);
+      res.status(500).json({ error: "Failed to fetch cards" });
     }
   });
 

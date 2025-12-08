@@ -4,6 +4,9 @@ import {
   gamePlayers,
   cardSkins,
   userSkins,
+  customCards,
+  marketplaceListings,
+  userCustomCards,
   type User,
   type UpsertUser,
   type Game,
@@ -14,6 +17,11 @@ import {
   type InsertCardSkin,
   type UserSkin,
   type InsertUserSkin,
+  type CustomCard,
+  type InsertCustomCard,
+  type MarketplaceListing,
+  type InsertMarketplaceListing,
+  type UserCustomCard,
 } from "../shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sql } from "drizzle-orm";
@@ -311,6 +319,113 @@ export class DatabaseStorage implements IStorage {
       .update(userSkins)
       .set({ isEquipped: false })
       .where(eq(userSkins.userId, userId));
+  }
+
+  async createCustomCard(card: InsertCustomCard): Promise<CustomCard> {
+    const [newCard] = await db.insert(customCards).values(card).returning();
+    return newCard;
+  }
+
+  async getCustomCard(id: string): Promise<CustomCard | undefined> {
+    const [card] = await db.select().from(customCards).where(eq(customCards.id, id));
+    return card;
+  }
+
+  async getUserCustomCards(userId: string): Promise<CustomCard[]> {
+    return await db.select().from(customCards).where(eq(customCards.creatorId, userId)).orderBy(desc(customCards.createdAt));
+  }
+
+  async updateCustomCard(id: string, updates: Partial<InsertCustomCard>): Promise<CustomCard | undefined> {
+    const [card] = await db.update(customCards).set({ ...updates, updatedAt: new Date() }).where(eq(customCards.id, id)).returning();
+    return card;
+  }
+
+  async deleteCustomCard(id: string): Promise<void> {
+    await db.delete(customCards).where(eq(customCards.id, id));
+  }
+
+  async getPendingCustomCards(): Promise<CustomCard[]> {
+    return await db.select().from(customCards).where(eq(customCards.status, 'pending')).orderBy(customCards.createdAt);
+  }
+
+  async getApprovedCustomCards(): Promise<CustomCard[]> {
+    return await db.select().from(customCards).where(eq(customCards.status, 'approved')).orderBy(desc(customCards.timesUsed));
+  }
+
+  async reviewCustomCard(id: string, reviewerId: string, status: 'approved' | 'rejected', notes?: string): Promise<CustomCard | undefined> {
+    const [card] = await db.update(customCards).set({
+      status,
+      reviewedBy: reviewerId,
+      reviewedAt: new Date(),
+      reviewNotes: notes,
+    }).where(eq(customCards.id, id)).returning();
+    return card;
+  }
+
+  async createMarketplaceListing(listing: InsertMarketplaceListing): Promise<MarketplaceListing> {
+    const [newListing] = await db.insert(marketplaceListings).values(listing).returning();
+    return newListing;
+  }
+
+  async getActiveListings(): Promise<(MarketplaceListing & { card: CustomCard; seller: User })[]> {
+    const results = await db
+      .select()
+      .from(marketplaceListings)
+      .innerJoin(customCards, eq(marketplaceListings.cardId, customCards.id))
+      .innerJoin(users, eq(marketplaceListings.sellerId, users.id))
+      .where(eq(marketplaceListings.isActive, true))
+      .orderBy(desc(marketplaceListings.createdAt));
+    
+    return results.map(r => ({
+      ...r.marketplace_listings,
+      card: r.custom_cards,
+      seller: r.users,
+    }));
+  }
+
+  async getListing(id: string): Promise<MarketplaceListing | undefined> {
+    const [listing] = await db.select().from(marketplaceListings).where(eq(marketplaceListings.id, id));
+    return listing;
+  }
+
+  async purchaseCustomCard(buyerId: string, listingId: string): Promise<{ success: boolean; error?: string }> {
+    const listing = await this.getListing(listingId);
+    if (!listing || !listing.isActive) return { success: false, error: 'Listing not found or inactive' };
+
+    const buyer = await this.getUser(buyerId);
+    if (!buyer) return { success: false, error: 'Buyer not found' };
+
+    if ((buyer.coins || 0) < listing.price) {
+      return { success: false, error: 'Not enough coins' };
+    }
+
+    const existingOwnership = await db.select().from(userCustomCards)
+      .where(and(eq(userCustomCards.userId, buyerId), eq(userCustomCards.cardId, listing.cardId)));
+    if (existingOwnership.length > 0) {
+      return { success: false, error: 'You already own this card' };
+    }
+
+    await db.insert(userCustomCards).values({
+      userId: buyerId,
+      cardId: listing.cardId,
+      purchasePrice: listing.price,
+    });
+
+    await db.update(users).set({ coins: sql`COALESCE(${users.coins}, 0) - ${listing.price}` }).where(eq(users.id, buyerId));
+    await db.update(users).set({ coins: sql`COALESCE(${users.coins}, 0) + ${listing.price}` }).where(eq(users.id, listing.sellerId));
+    await db.update(marketplaceListings).set({ salesCount: sql`${marketplaceListings.salesCount} + 1` }).where(eq(marketplaceListings.id, listingId));
+
+    return { success: true };
+  }
+
+  async getUserOwnedCustomCards(userId: string): Promise<CustomCard[]> {
+    const results = await db
+      .select({ card: customCards })
+      .from(userCustomCards)
+      .innerJoin(customCards, eq(userCustomCards.cardId, customCards.id))
+      .where(eq(userCustomCards.userId, userId));
+    
+    return results.map(r => r.card);
   }
 }
 

@@ -2,6 +2,9 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { playMusic, playSound, isMusicPlaying } from '../hooks/useSound';
 import { Shop } from './Shop';
+import CardCreator from './CardCreator';
+import Marketplace from './Marketplace';
+import AdminReview from './AdminReview';
 
 interface MainMenuProps {
   onPlayOffline: () => void;
@@ -16,6 +19,9 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
   const [joinCode, setJoinCode] = useState('');
   const [error, setError] = useState('');
   const [showShop, setShowShop] = useState(false);
+  const [showCardCreator, setShowCardCreator] = useState(false);
+  const [showMarketplace, setShowMarketplace] = useState(false);
+  const [showAdminReview, setShowAdminReview] = useState(false);
   const musicStartedRef = useRef(false);
 
   useEffect(() => {
@@ -497,9 +503,113 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
             </div>
           </button>
         </div>
+
+        {user && (
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: '12px',
+            marginTop: '12px',
+          }}>
+            <button
+              onClick={() => { playSound('buttonClick'); setShowCardCreator(true); }}
+              style={{
+                padding: '20px 24px',
+                borderRadius: '20px',
+                border: '1px solid rgba(155, 89, 182, 0.3)',
+                background: 'rgba(155, 89, 182, 0.1)',
+                color: '#9b59b6',
+                fontSize: '16px',
+                fontWeight: '600',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                transition: 'all 0.3s ease',
+              }}
+            >
+              <div style={{
+                width: '48px',
+                height: '48px',
+                borderRadius: '14px',
+                background: 'rgba(155, 89, 182, 0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '24px',
+              }}>
+                🎨
+              </div>
+              <div style={{ textAlign: 'left' }}>
+                <div>Card Creator</div>
+                <div style={{ fontSize: '11px', opacity: 0.6, fontWeight: '400', marginTop: '2px' }}>
+                  Make custom cards
+                </div>
+              </div>
+            </button>
+
+            <button
+              onClick={() => { playSound('buttonClick'); setShowMarketplace(true); }}
+              style={{
+                padding: '20px 24px',
+                borderRadius: '20px',
+                border: '1px solid rgba(46, 204, 113, 0.3)',
+                background: 'rgba(46, 204, 113, 0.1)',
+                color: '#2ecc71',
+                fontSize: '16px',
+                fontWeight: '600',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                transition: 'all 0.3s ease',
+              }}
+            >
+              <div style={{
+                width: '48px',
+                height: '48px',
+                borderRadius: '14px',
+                background: 'rgba(46, 204, 113, 0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '24px',
+              }}>
+                🏪
+              </div>
+              <div style={{ textAlign: 'left' }}>
+                <div>Marketplace</div>
+                <div style={{ fontSize: '11px', opacity: 0.6, fontWeight: '400', marginTop: '2px' }}>
+                  Buy player cards
+                </div>
+              </div>
+            </button>
+          </div>
+        )}
+
+        <button
+          onClick={() => { playSound('buttonClick'); setShowAdminReview(true); }}
+          style={{
+            marginTop: '12px',
+            padding: '12px 20px',
+            borderRadius: '12px',
+            border: '1px solid rgba(231, 76, 60, 0.3)',
+            background: 'rgba(231, 76, 60, 0.1)',
+            color: '#e74c3c',
+            fontSize: '14px',
+            fontWeight: '600',
+            cursor: 'pointer',
+            transition: 'all 0.3s ease',
+          }}
+        >
+          Admin Review Panel
+        </button>
       </div>
 
       {showShop && <Shop onClose={() => setShowShop(false)} />}
+      {showCardCreator && <CardCreator onClose={() => setShowCardCreator(false)} />}
+      {showMarketplace && <Marketplace onClose={() => setShowMarketplace(false)} />}
+      {showAdminReview && <AdminReview onClose={() => setShowAdminReview(false)} />}
 
       <div style={{
         marginTop: '48px',
