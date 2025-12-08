@@ -155,6 +155,29 @@ shared/
     - 13 initial skins seeded on server startup
     - Skins apply to card backs when flipped
 
+14. **Custom Card Creator:**
+    - Blockly visual programming for creating card effects
+    - Monaco code editor for advanced JavaScript/TypeScript effects
+    - Effect DSL with 11 action types: damage, heal, steal, draw, addToPot, takeFromPot, addToCan, takeFromCan, discardCards, skipTurn, extraAction
+    - Conditional logic: if_ghost, if_beans_below, if_beans_above, random_chance
+    - Target options: self, opponent, random, all
+    - Card categories: Attack, Healing, Defense, Steal, Special, Wildcard
+    - Draft/submit workflow for player-created cards
+    - Server-side effect validation and sanitization
+
+15. **Admin Review System:**
+    - Admin role for reviewing submitted custom cards
+    - Approve/reject workflow with feedback
+    - View effect DSL and card details before approval
+    - Only admins can access /admin-review route
+
+16. **Custom Card Marketplace:**
+    - Browse and purchase approved custom cards
+    - 5 rarity tiers with pricing: Common (100), Rare (250), Epic (500), Legendary (1000), Ultra (2000)
+    - Creators earn coins when cards are purchased
+    - Cards owned by players can be used in games
+    - Full integration with deck builder
+
 ### API Endpoints
 - POST /api/auth/signup - Create new account
 - POST /api/auth/login - Login with email/password
@@ -182,6 +205,9 @@ shared/
 - user_skins: User's purchased and equipped skins
 
 ## Recent Changes
+- December 8, 2025: Integrated custom cards into deck builder - players can toggle their cards on/off for gameplay
+- December 8, 2025: Added effect DSL executor in game engine for processing custom card actions during games
+- December 8, 2025: Enhanced cardNeedsTarget and canGhostPlay to support custom cards with effectDsl
 - December 8, 2025: Added Shop system with 13 card skins (5 rarity tiers), purchase and equip functionality
 - December 8, 2025: Added Effect Card wildcard with random screen effects (invert, flip, shake, blur, hue rotate, grayscale)
 - December 8, 2025: Added Bean Bomb (attack all), Lucky Bean (draw 2), Bean Swap (swap beans with opponent)
