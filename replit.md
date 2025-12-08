@@ -143,6 +143,15 @@ shared/
     - Separate music volume control (default 30%)
     - Music files located in public/music/
 
+13. **Shop System:**
+    - Card skins to customize card back appearance
+    - 5 rarity tiers: Common (250), Rare (500), Epic (900), Legendary (1500), Ultra (2200 coins)
+    - Skin types: card_back (global card back style)
+    - Equip/unequip system with database persistence
+    - Shop accessible from Main Menu
+    - 13 initial skins seeded on server startup
+    - Skins apply to card backs when flipped
+
 ### API Endpoints
 - POST /api/auth/signup - Create new account
 - POST /api/auth/login - Login with email/password
@@ -156,14 +165,21 @@ shared/
 - POST /api/games/join - Join game with code
 - POST /api/games/:id/add-cpu - Add CPU player
 - POST /api/games/:id/start - Start the game
+- GET /api/shop/skins - Get all skins (with owned/equipped status if logged in)
+- POST /api/shop/purchase - Purchase a skin
+- GET /api/user/skins - Get user's owned skins
+- POST /api/user/skins/equip - Equip or unequip a skin
 
 ### Database Tables
 - users: Player accounts with stats
 - sessions: Session storage for auth
 - games: Game instances with state
 - game_players: Players in each game
+- card_skins: Available skins catalog
+- user_skins: User's purchased and equipped skins
 
 ## Recent Changes
+- December 8, 2025: Added Shop system with 13 card skins (5 rarity tiers), purchase and equip functionality
 - December 8, 2025: Added Effect Card wildcard with random screen effects (invert, flip, shake, blur, hue rotate, grayscale)
 - December 8, 2025: Added Bean Bomb (attack all), Lucky Bean (draw 2), Bean Swap (swap beans with opponent)
 - December 5, 2025: Added background music system with main menu and game tracks
