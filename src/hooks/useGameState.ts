@@ -25,6 +25,7 @@ export const useGameState = () => {
   const [floatingTexts, setFloatingTexts] = useState<FloatingText[]>([]);
   const [gameLogs, setGameLogs] = useState<GameLog[]>([]);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [screenEffect, setScreenEffect] = useState<string | null>(null);
   const [targetSelection, setTargetSelection] = useState<{ card: Card; validTargets: Player[] } | null>(null);
   const [defensePrompt, setDefensePrompt] = useState<{
     attacker: Player;
@@ -49,6 +50,11 @@ export const useGameState = () => {
   const triggerConfetti = useCallback(() => {
     setShowConfetti(true);
     setTimeout(() => setShowConfetti(false), 3000);
+  }, []);
+
+  const triggerScreenEffect = useCallback((effect: string) => {
+    setScreenEffect(effect);
+    setTimeout(() => setScreenEffect(null), 3000);
   }, []);
 
   const initializeGame = useCallback((playerCount: number, rules: RulesConfig = currentRules) => {
@@ -139,7 +145,7 @@ export const useGameState = () => {
     
     const currentPlayer = gameState.players[gameState.currentPlayerIndex];
     
-    if (card.effect.damage || card.effect.steal || card.effect.discardRandom || card.effect.instantGhost || card.effect.randomAction) {
+    if (card.effect.damage || card.effect.steal || card.effect.discardRandom || card.effect.instantGhost || card.effect.randomAction || card.effect.swapBeans) {
       return gameState.players.filter(p => 
         p.id !== currentPlayer.id && 
         p.status !== 'eliminated' &&
@@ -544,6 +550,53 @@ export const useGameState = () => {
       }
     }
 
+    if (card.effect.damageAll) {
+      const damage = card.effect.damageAll;
+      let totalDamage = 0;
+      newPlayers.forEach((player, idx) => {
+        if (player.id !== currentPlayer.id && player.status !== 'eliminated') {
+          const wasGhost = player.status === 'ghost';
+          const actualDamage = Math.min(damage, player.beans);
+          const targetNewBeans = player.beans - actualDamage;
+          let targetNewStatus: 'alive' | 'ghost' | 'eliminated' = player.status;
+          
+          if (targetNewBeans === 0 && player.status === 'alive') {
+            targetNewStatus = currentRules.enableGhostMode ? 'ghost' : 'eliminated';
+          } else if (wasGhost && actualDamage > 0) {
+            targetNewStatus = 'eliminated';
+          }
+          
+          newPlayers[idx] = { ...player, beans: targetNewBeans, status: targetNewStatus };
+          newPot += actualDamage;
+          totalDamage += actualDamage;
+          addFloatingText(`-${actualDamage}`, player.id, '#e74c3c');
+        }
+      });
+      addLog(`${currentPlayer.name} used Bean Bomb! 💣 Hit everyone for ${damage} damage!`);
+      triggerConfetti();
+    }
+
+    if (card.effect.swapBeans && target) {
+      const playerBeans = newPlayers[playerIndex].beans;
+      const targetBeans = target.beans;
+      
+      newPlayers[playerIndex] = { ...newPlayers[playerIndex], beans: targetBeans };
+      newPlayers[targetIndex] = { ...newPlayers[targetIndex], beans: playerBeans };
+      
+      addFloatingText(`🔄 ${targetBeans}`, currentPlayer.id, '#9b59b6');
+      addFloatingText(`🔄 ${playerBeans}`, target.id, '#9b59b6');
+      addLog(`${currentPlayer.name} swapped beans with ${target.name}! (${playerBeans} ↔ ${targetBeans})`);
+      triggerConfetti();
+    }
+
+    if (card.effect.screenEffect) {
+      const effects = ['invert', 'flip', 'shake', 'blur', 'hueRotate', 'grayscale'];
+      const randomEffect = effects[Math.floor(Math.random() * effects.length)];
+      triggerScreenEffect(randomEffect);
+      addLog(`${currentPlayer.name} played Effect Card! 🎭 Screen goes wild!`);
+      triggerConfetti();
+    }
+
     if (card.effect.randomAction) {
       const randomEffects = [
         { effect: 'damage', action: () => {
@@ -634,7 +687,7 @@ export const useGameState = () => {
     const currentPlayer = gameState.players[gameState.currentPlayerIndex];
     if (!canPlayCard(currentPlayer, card)) return;
 
-    const needsTarget = card.effect.damage || card.effect.steal || card.effect.discardRandom || card.effect.instantGhost || card.effect.randomAction;
+    const needsTarget = card.effect.damage || card.effect.steal || card.effect.discardRandom || card.effect.instantGhost || card.effect.randomAction || card.effect.swapBeans;
     
     if (needsTarget && !targetId) {
       const validTargets = getValidTargets(card);
@@ -839,6 +892,7 @@ export const useGameState = () => {
     floatingTexts,
     gameLogs,
     showConfetti,
+    screenEffect,
     targetSelection,
     defensePrompt,
     currentRules,

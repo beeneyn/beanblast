@@ -63,6 +63,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     floatingTexts,
     gameLogs,
     showConfetti,
+    screenEffect,
     targetSelection,
     defensePrompt,
     currentRules,
@@ -801,6 +802,27 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     );
   }
 
+  const getScreenEffectStyle = (): React.CSSProperties => {
+    if (!screenEffect) return {};
+    
+    switch (screenEffect) {
+      case 'invert':
+        return { filter: 'invert(1)', transition: 'filter 0.3s' };
+      case 'flip':
+        return { transform: 'rotate(180deg)', transition: 'transform 0.5s' };
+      case 'shake':
+        return { animation: 'screenShake 0.5s ease-in-out infinite' };
+      case 'blur':
+        return { filter: 'blur(3px)', transition: 'filter 0.3s' };
+      case 'hueRotate':
+        return { filter: 'hue-rotate(180deg)', transition: 'filter 0.3s' };
+      case 'grayscale':
+        return { filter: 'grayscale(1)', transition: 'filter 0.3s' };
+      default:
+        return {};
+    }
+  };
+
   return (
     <div style={{
       height: '100vh',
@@ -810,6 +832,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
       flexDirection: 'column',
       overflow: 'hidden',
       position: 'relative',
+      ...getScreenEffectStyle(),
     }}>
       <Confetti show={showConfetti} />
 

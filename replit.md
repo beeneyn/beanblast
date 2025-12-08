@@ -99,19 +99,26 @@ shared/
 6. **Wildcard System:**
    - Wild Bean: Randomly performs one of many effects (damage, heal, draw, steal, or add to pot)
    - Soul Reaper: Instantly turns an opponent into a Ghost (or eliminates if already Ghost)
+   - Can Crusher: Take ALL beans from The Can for yourself
+   - Effect Card: Triggers random screen effects (invert, flip, shake, blur, hue rotate, grayscale)
    - Rainbow animated backgrounds with glowing effects
 
-7. **Expansion Pack System:**
+7. **New Cards:**
+   - Bean Bomb (Attack): Deal 1 damage to ALL other players
+   - Lucky Bean (Healing): Draw 2 cards
+   - Bean Swap (Special): Swap your beans with an opponent
+
+8. **Expansion Pack System:**
    - Structure ready for adding new card packs
    - Cards can be added via AVAILABLE_EXPANSIONS array
 
-8. **Progression System:**
+9. **Progression System:**
    - Wins and games played tracked per user in database
    - Coins earned on victory (50 base + 25 per additional opponent)
    - Stats displayed in MainMenu header (coins, wins, games played)
    - Victory screen shows "+X Coins Earned!" animation for wins
 
-9. **ELO Rating System:**
+10. **ELO Rating System:**
    - 8 rank tiers: Bronze (0-999), Silver (1000-1199), Gold (1200-1399), Platinum (1400-1599), Diamond (1600-1799), Master (1800-1999), Grandmaster (2000-2399), Legend (2400+)
    - Battle royale ELO formula treats each match as multiple 1v1s against opponents
    - K-factor of 32 for rating changes
@@ -119,7 +126,7 @@ shared/
    - Color-coded rank badges displayed in MainMenu
    - Victory/loss screen shows ELO change with +/- styling
 
-10. **Sound Effects System:**
+11. **Sound Effects System:**
     - Preloaded audio for instant playback
     - Volume control with localStorage persistence
     - Sound toggle (enable/disable)
@@ -128,7 +135,7 @@ shared/
     - Victory/loss sounds: victoryChime, loss
     - Sound files located in public/sounds/
 
-11. **Background Music System:**
+12. **Background Music System:**
     - Main menu music plays on menu screen
     - Game music (3 random tracks) plays during gameplay
     - Music automatically switches between menu/game
@@ -156,6 +163,8 @@ shared/
 - game_players: Players in each game
 
 ## Recent Changes
+- December 8, 2025: Added Effect Card wildcard with random screen effects (invert, flip, shake, blur, hue rotate, grayscale)
+- December 8, 2025: Added Bean Bomb (attack all), Lucky Bean (draw 2), Bean Swap (swap beans with opponent)
 - December 5, 2025: Added background music system with main menu and game tracks
 - December 5, 2025: Made sound effects louder (default volume increased to 100%)
 - December 5, 2025: Added sound effects system with preloaded audio for all game events

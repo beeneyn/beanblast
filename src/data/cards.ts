@@ -13,17 +13,21 @@ const CARD_DEFINITIONS: CardDefinition[] = [
   { name: 'Flick!', type: 'attack', description: 'Deal 1 damage to an opponent.', effect: { damage: 1 }, emoji: '👆', color: '#e74c3c' },
   { name: 'Roast', type: 'attack', description: 'Deal 2 damage to an opponent.', effect: { damage: 2 }, emoji: '🔥', color: '#c0392b' },
   { name: 'Musical Fruit', type: 'attack', description: 'Force opponent to discard 1 random card.', effect: { discardRandom: 1 }, emoji: '🎵', color: '#9b59b6' },
+  { name: 'Bean Bomb', type: 'attack', description: 'BOOM! Deal 1 damage to ALL other players.', effect: { damageAll: 1 }, emoji: '💣', color: '#e74c3c' },
   { name: 'Bean Burrito', type: 'steal', description: 'Steal 1 Bean directly from an opponent. Ghosts can play this!', effect: { steal: 1 }, emoji: '🌯', color: '#f39c12' },
   { name: 'Fresh Can', type: 'healing', description: 'Take 2 Beans from The Can.', effect: { heal: 2 }, emoji: '🥫', color: '#27ae60' },
   { name: 'Magic Stalk', type: 'healing', description: 'Draw 3 cards instantly.', effect: { draw: 3 }, emoji: '🌱', color: '#2ecc71' },
   { name: 'Coffee Bean', type: 'healing', description: 'Gain +2 Actions this turn.', effect: { extraActions: 2 }, emoji: '☕', color: '#8b4513' },
+  { name: 'Lucky Bean', type: 'healing', description: 'Feeling lucky! Draw 2 cards.', effect: { draw: 2 }, emoji: '🍀', color: '#2ecc71' },
   { name: 'Tin Can', type: 'defense', description: 'Negate an incoming attack.', effect: { blockAttack: true }, emoji: '🛡️', color: '#3498db' },
   { name: 'Kick The Can', type: 'special', description: 'Add 3 Beans from The Can to The Pot.', effect: { addToPot: 3 }, emoji: '🦵', color: '#e67e22' },
   { name: 'Market Crash', type: 'special', description: 'Every player loses half their beans to The Pot.', effect: { halfBeansToPot: true }, emoji: '📉', color: '#8e44ad' },
   { name: 'The Big Spoon', type: 'special', description: 'JACKPOT! Take all beans from The Pot. Ghosts can play this!', effect: { takeJackpot: true }, emoji: '🥄', color: '#f1c40f' },
+  { name: 'Bean Swap', type: 'special', description: 'Trade places! Swap your beans with an opponent.', effect: { swapBeans: true }, emoji: '🔄', color: '#9b59b6' },
   { name: 'Wild Bean', type: 'wildcard', description: 'Random chaos! Performs a random card effect.', effect: { randomAction: true }, emoji: '🌈', color: 'rainbow' },
   { name: 'Soul Reaper', type: 'wildcard', description: 'Instantly turn an opponent into a Ghost!', effect: { instantGhost: true }, emoji: '💀', color: 'rainbow' },
   { name: 'Can Crusher', type: 'wildcard', description: 'Dump the Can! Take ALL beans from The Can for yourself.', effect: { dumpCan: true }, emoji: '💪', color: 'rainbow' },
+  { name: 'Effect Card', type: 'wildcard', description: 'CHAOS! Trigger a random screen effect on everyone!', effect: { screenEffect: true }, emoji: '🎭', color: 'rainbow' },
 ];
 
 const createCards = (def: CardDefinition, count: number): Card[] => {

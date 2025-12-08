@@ -27,17 +27,21 @@ export const BASE_CARD_COUNTS: { [cardName: string]: number } = {
   'Flick!': 6,
   'Roast': 5,
   'Musical Fruit': 3,
+  'Bean Bomb': 2,
   'Bean Burrito': 4,
   'Fresh Can': 5,
   'Magic Stalk': 3,
   'Coffee Bean': 3,
+  'Lucky Bean': 3,
   'Tin Can': 6,
   'Kick The Can': 3,
   'Market Crash': 2,
   'The Big Spoon': 2,
+  'Bean Swap': 2,
   'Wild Bean': 1,
   'Soul Reaper': 1,
   'Can Crusher': 1,
+  'Effect Card': 1,
 };
 
 export const DEFAULT_RULES: RulesConfig = {
@@ -122,6 +126,9 @@ export interface CardEffect {
   randomAction?: boolean;
   instantGhost?: boolean;
   dumpCan?: boolean;
+  damageAll?: number;
+  swapBeans?: boolean;
+  screenEffect?: boolean;
 }
 
 export type PlayerStatus = 'alive' | 'ghost' | 'eliminated';

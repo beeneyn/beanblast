@@ -76,29 +76,33 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
   };
 
   const cardGroups = {
-    Attack: ["Flick!", "Roast", "Musical Fruit"],
+    Attack: ["Flick!", "Roast", "Musical Fruit", "Bean Bomb"],
     Steal: ["Bean Burrito"],
-    Healing: ["Fresh Can", "Magic Stalk", "Coffee Bean"],
+    Healing: ["Fresh Can", "Magic Stalk", "Coffee Bean", "Lucky Bean"],
     Defense: ["Tin Can"],
-    Special: ["Kick The Can", "Market Crash", "The Big Spoon"],
-    Wildcard: ["Wild Bean", "Soul Reaper", "Can Crusher"],
+    Special: ["Kick The Can", "Market Crash", "The Big Spoon", "Bean Swap"],
+    Wildcard: ["Wild Bean", "Soul Reaper", "Can Crusher", "Effect Card"],
   };
 
   const cardEmojis: Record<string, string> = {
     "Flick!": "👆",
     Roast: "🔥",
     "Musical Fruit": "🎵",
+    "Bean Bomb": "💣",
     "Bean Burrito": "🌯",
     "Fresh Can": "🥫",
     "Magic Stalk": "🌱",
     "Coffee Bean": "☕",
+    "Lucky Bean": "🍀",
     "Tin Can": "🛡️",
     "Kick The Can": "🦵",
     "Market Crash": "📉",
     "The Big Spoon": "🥄",
+    "Bean Swap": "🔄",
     "Wild Bean": "🌈",
     "Soul Reaper": "💀",
     "Can Crusher": "💪",
+    "Effect Card": "🎭",
   };
 
   const isCardDisabled = (cardName: string): boolean => {

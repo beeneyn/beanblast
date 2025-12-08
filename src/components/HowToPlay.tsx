@@ -260,6 +260,14 @@ const CardsTab = () => (
           tip="Disrupts their hand. Great against players hoarding defense cards."
           count={3}
         />
+        <CardInfo 
+          emoji="💣" 
+          name="Bean Bomb" 
+          description="Deal 1 damage to ALL other players"
+          color="#e74c3c"
+          tip="Mass damage! Great when multiple opponents are low. Can eliminate multiple Ghosts at once!"
+          count={2}
+        />
       </div>
     </Section>
 
@@ -301,6 +309,14 @@ const CardsTab = () => (
           description="Gain +2 Actions this turn"
           color="#8b4513"
           tip="Explosive turns! Combo with attacks or play multiple cards."
+          count={3}
+        />
+        <CardInfo 
+          emoji="🍀" 
+          name="Lucky Bean" 
+          description="Draw 2 cards"
+          color="#2ecc71"
+          tip="Solid card draw. Use when you need more options!"
           count={3}
         />
       </div>
@@ -346,6 +362,14 @@ const CardsTab = () => (
           count={2}
           ghostOk
         />
+        <CardInfo 
+          emoji="🔄" 
+          name="Bean Swap" 
+          description="Swap your beans with an opponent"
+          color="#9b59b6"
+          tip="Trade places! Steal a rich player's beans or dump your low count on them!"
+          count={2}
+        />
       </div>
     </Section>
 
@@ -375,6 +399,15 @@ const CardsTab = () => (
           description="Dump the Can! Take ALL beans from The Can"
           color="rainbow"
           tip="Massive heal potential! Best early game when Can is full. Can revive from Ghost!"
+          count={1}
+          isWildcard
+        />
+        <CardInfo 
+          emoji="🎭" 
+          name="Effect Card" 
+          description="CHAOS! Trigger a random screen effect on everyone"
+          color="rainbow"
+          tip="Pure chaos! Inverts colors, flips screen, shakes, blurs - surprises everyone!"
           count={1}
           isWildcard
         />
@@ -619,12 +652,12 @@ const AdvancedTab = () => (
         gap: '12px',
       }}>
         {[
-          { type: 'Attack', count: 14, color: '#e74c3c' },
+          { type: 'Attack', count: 16, color: '#e74c3c' },
           { type: 'Steal', count: 4, color: '#f39c12' },
-          { type: 'Healing', count: 11, color: '#27ae60' },
+          { type: 'Healing', count: 14, color: '#27ae60' },
           { type: 'Defense', count: 6, color: '#3498db' },
-          { type: 'Special', count: 7, color: '#9b59b6' },
-          { type: 'Wildcard', count: 3, color: '#e91e63' },
+          { type: 'Special', count: 9, color: '#9b59b6' },
+          { type: 'Wildcard', count: 4, color: '#e91e63' },
         ].map(cat => (
           <div key={cat.type} style={{
             background: `${cat.color}22`,
@@ -649,7 +682,7 @@ const AdvancedTab = () => (
         marginBottom: 0,
         textAlign: 'center',
       }}>
-        Total: 44 cards in standard deck
+        Total: 53 cards in standard deck
       </p>
     </Section>
 
