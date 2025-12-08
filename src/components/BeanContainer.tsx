@@ -5,9 +5,10 @@ interface BeanContainerProps {
   beans: number;
   label: string;
   size?: 'small' | 'medium' | 'large';
+  shake?: boolean;
 }
 
-export const BeanContainer = ({ type, beans, label, size = 'medium' }: BeanContainerProps) => {
+export const BeanContainer = ({ type, beans, label, size = 'medium', shake = false }: BeanContainerProps) => {
   const sizes = {
     small: { width: 60, height: 55, font: 16, labelFont: 9 },
     medium: { width: 95, height: 90, font: 24, labelFont: 11 },
@@ -162,6 +163,7 @@ export const BeanContainer = ({ type, beans, label, size = 'medium' }: BeanConta
         alignItems: 'center',
         cursor: 'pointer',
         transition: 'transform 0.2s',
+        animation: shake ? 'shake 0.5s ease-in-out' : 'none',
       }}>
         <div style={{
           width: canSize.width,

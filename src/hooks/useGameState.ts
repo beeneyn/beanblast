@@ -376,15 +376,20 @@ export const useGameState = () => {
     }
 
     if (card.effect.heal) {
-      const healAmount = Math.min(card.effect.heal, newCan);
-      newPlayers[playerIndex] = {
-        ...newPlayers[playerIndex],
-        beans: newPlayers[playerIndex].beans + healAmount,
-      };
-      newCan -= healAmount;
+      if (newCan === 0) {
+        addFloatingText('CAN EMPTY!', 'can', '#e74c3c');
+        addLog(`${currentPlayer.name} tried to heal but the Can is empty!`);
+      } else {
+        const healAmount = Math.min(card.effect.heal, newCan);
+        newPlayers[playerIndex] = {
+          ...newPlayers[playerIndex],
+          beans: newPlayers[playerIndex].beans + healAmount,
+        };
+        newCan -= healAmount;
 
-      addFloatingText(`+${healAmount}`, currentPlayer.id, '#27ae60');
-      addLog(`${currentPlayer.name} healed ${healAmount} beans!`);
+        addFloatingText(`+${healAmount}`, currentPlayer.id, '#27ae60');
+        addLog(`${currentPlayer.name} healed ${healAmount} beans!`);
+      }
     }
 
     if (card.effect.draw) {

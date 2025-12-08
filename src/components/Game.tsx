@@ -1045,7 +1045,36 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           gap: '32px',
           minHeight: 0,
         }}>
-          <BeanContainer type="can" beans={gameState.can} label="The Can" size="medium" />
+          <div style={{ position: 'relative' }}>
+            <BeanContainer 
+              type="can" 
+              beans={gameState.can} 
+              label="The Can" 
+              size="medium" 
+              shake={floatingTexts.some(f => f.playerId === 'can')}
+            />
+            {floatingTexts.filter(f => f.playerId === 'can').map(float => (
+              <div
+                key={float.id}
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  color: float.color,
+                  fontSize: '18px',
+                  fontWeight: 'bold',
+                  textShadow: '0 2px 8px rgba(0,0,0,0.8)',
+                  animation: 'floatUp 1.5s ease-out forwards',
+                  pointerEvents: 'none',
+                  zIndex: 100,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {float.text}
+              </div>
+            ))}
+          </div>
           <BeanContainer type="pot" beans={gameState.pot} label="The Pot" size="large" />
         </div>
 
