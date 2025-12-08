@@ -3,7 +3,6 @@ import { useAuth } from '../context/AuthContext';
 import { playMusic, playSound, isMusicPlaying } from '../hooks/useSound';
 import { Shop } from './Shop';
 import CardCreator from './CardCreator';
-import Marketplace from './Marketplace';
 import AdminReview from './AdminReview';
 
 interface MainMenuProps {
@@ -20,7 +19,6 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
   const [error, setError] = useState('');
   const [showShop, setShowShop] = useState(false);
   const [showCardCreator, setShowCardCreator] = useState(false);
-  const [showMarketplace, setShowMarketplace] = useState(false);
   const [showAdminReview, setShowAdminReview] = useState(false);
   const musicStartedRef = useRef(false);
 
@@ -548,42 +546,6 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
               </div>
             </button>
 
-            <button
-              onClick={() => { playSound('buttonClick'); setShowMarketplace(true); }}
-              style={{
-                padding: '20px 24px',
-                borderRadius: '20px',
-                border: '1px solid rgba(46, 204, 113, 0.3)',
-                background: 'rgba(46, 204, 113, 0.1)',
-                color: '#2ecc71',
-                fontSize: '16px',
-                fontWeight: '600',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                transition: 'all 0.3s ease',
-              }}
-            >
-              <div style={{
-                width: '48px',
-                height: '48px',
-                borderRadius: '14px',
-                background: 'rgba(46, 204, 113, 0.15)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '24px',
-              }}>
-                🏪
-              </div>
-              <div style={{ textAlign: 'left' }}>
-                <div>Marketplace</div>
-                <div style={{ fontSize: '11px', opacity: 0.6, fontWeight: '400', marginTop: '2px' }}>
-                  Buy player cards
-                </div>
-              </div>
-            </button>
           </div>
         )}
 
@@ -608,7 +570,6 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
 
       {showShop && <Shop onClose={() => setShowShop(false)} />}
       {showCardCreator && <CardCreator onClose={() => setShowCardCreator(false)} />}
-      {showMarketplace && <Marketplace onClose={() => setShowMarketplace(false)} />}
       {showAdminReview && <AdminReview onClose={() => setShowAdminReview(false)} />}
 
       <div style={{

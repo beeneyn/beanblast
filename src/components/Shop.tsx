@@ -16,6 +16,27 @@ interface CardSkin {
   equipped?: boolean;
 }
 
+interface MarketplaceListing {
+  id: string;
+  cardId: string;
+  sellerId: string;
+  price: number;
+  salesCount: number;
+  card: {
+    id: string;
+    name: string;
+    description: string;
+    cardType: string;
+    actionCost: number;
+    creatorId: string;
+  };
+  seller: {
+    id: string;
+    username: string;
+    displayName: string;
+  };
+}
+
 interface ShopProps {
   onClose: () => void;
 }
@@ -40,16 +61,32 @@ const RARITY_LABELS: Record<string, string> = {
   ultra: 'Ultra Rare',
 };
 
+const CARD_TYPES: Record<string, { label: string; color: string }> = {
+  attack: { label: 'Attack', color: '#e74c3c' },
+  defense: { label: 'Defense', color: '#3498db' },
+  healing: { label: 'Healing', color: '#27ae60' },
+  steal: { label: 'Steal', color: '#f39c12' },
+  special: { label: 'Special', color: '#9b59b6' },
+  wildcard: { label: 'Wildcard', color: '#e91e63' },
+};
+
+type ShopTab = 'skins' | 'owned' | 'marketplace';
+
 export function Shop({ onClose }: ShopProps) {
   const { user, refreshUser } = useAuth();
   const [skins, setSkins] = useState<CardSkin[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [listings, setListings] = useState<MarketplaceListing[]>([]);
+  const [loadingSkins, setLoadingSkins] = useState(true);
+  const [loadingListings, setLoadingListings] = useState(true);
   const [purchasing, setPurchasing] = useState<string | null>(null);
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
-  const [selectedTab, setSelectedTab] = useState<'all' | 'owned'>('all');
+  const [selectedTab, setSelectedTab] = useState<ShopTab>('skins');
+  const [filterType, setFilterType] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'price_asc' | 'price_desc' | 'popular'>('popular');
 
   useEffect(() => {
     fetchSkins();
+    fetchListings();
   }, []);
 
   const fetchSkins = async () => {
@@ -60,11 +97,25 @@ export function Shop({ onClose }: ShopProps) {
     } catch (error) {
       console.error('Failed to fetch skins:', error);
     } finally {
-      setLoading(false);
+      setLoadingSkins(false);
     }
   };
 
-  const handlePurchase = async (skinId: string) => {
+  const fetchListings = async () => {
+    try {
+      const response = await fetch('/api/marketplace');
+      if (response.ok) {
+        const data = await response.json();
+        setListings(data.listings || []);
+      }
+    } catch (e) {
+      console.error('Failed to fetch marketplace:', e);
+    } finally {
+      setLoadingListings(false);
+    }
+  };
+
+  const handlePurchaseSkin = async (skinId: string) => {
     if (purchasing) return;
     
     setPurchasing(skinId);
@@ -95,6 +146,36 @@ export function Shop({ onClose }: ShopProps) {
     }
   };
 
+  const handlePurchaseCard = async (listingId: string) => {
+    if (!user || purchasing) return;
+    
+    setPurchasing(listingId);
+    setMessage(null);
+    
+    try {
+      const response = await fetch('/api/marketplace/purchase', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ listingId }),
+      });
+
+      if (response.ok) {
+        playSound('victoryChime');
+        setMessage({ text: 'Card purchased successfully!', type: 'success' });
+        refreshUser?.();
+        fetchListings();
+      } else {
+        const error = await response.json();
+        setMessage({ text: error.error || 'Failed to purchase', type: 'error' });
+      }
+    } catch (e) {
+      setMessage({ text: 'Network error', type: 'error' });
+    } finally {
+      setPurchasing(null);
+    }
+  };
+
   const handleEquip = async (skinId: string, isEquipped: boolean) => {
     try {
       const response = await fetch('/api/user/skins/equip', {
@@ -118,6 +199,14 @@ export function Shop({ onClose }: ShopProps) {
   const displayedSkins = selectedTab === 'owned' 
     ? skins.filter(s => s.owned) 
     : skins;
+
+  const filteredListings = listings
+    .filter(l => filterType === 'all' || l.card.cardType === filterType)
+    .sort((a, b) => {
+      if (sortBy === 'price_asc') return a.price - b.price;
+      if (sortBy === 'price_desc') return b.price - a.price;
+      return b.salesCount - a.salesCount;
+    });
 
   const renderSkinCard = (skin: CardSkin) => {
     const rarityStyle = RARITY_COLORS[skin.rarity];
@@ -188,7 +277,7 @@ export function Shop({ onClose }: ShopProps) {
 
         <div style={{
           width: '100%',
-          height: '120px',
+          height: '100px',
           borderRadius: '12px',
           background: skin.previewImage 
             ? `url(${skin.previewImage}) center/cover` 
@@ -201,13 +290,13 @@ export function Shop({ onClose }: ShopProps) {
           {!skin.previewImage && (
             <div style={{
               ...skin.cssStyle,
-              width: '60px',
-              height: '80px',
+              width: '50px',
+              height: '70px',
               borderRadius: '8px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '24px',
+              fontSize: '20px',
             }}>
               {skin.skinType === 'card_back' ? '🎴' : '✨'}
             </div>
@@ -218,7 +307,7 @@ export function Shop({ onClose }: ShopProps) {
           <h3 style={{
             margin: 0,
             color: '#fff',
-            fontSize: '16px',
+            fontSize: '14px',
             fontWeight: 'bold',
           }}>
             {skin.name}
@@ -226,7 +315,7 @@ export function Shop({ onClose }: ShopProps) {
           <p style={{
             margin: '4px 0 0',
             color: 'rgba(255,255,255,0.6)',
-            fontSize: '12px',
+            fontSize: '11px',
             lineHeight: '1.4',
           }}>
             {skin.description}
@@ -246,9 +335,9 @@ export function Shop({ onClose }: ShopProps) {
             gap: '4px',
             color: '#fbbf24',
             fontWeight: 'bold',
-            fontSize: '16px',
+            fontSize: '14px',
           }}>
-            <span style={{ fontSize: '14px' }}>🪙</span>
+            <span style={{ fontSize: '12px' }}>🪙</span>
             {skin.price}
           </div>
 
@@ -256,24 +345,24 @@ export function Shop({ onClose }: ShopProps) {
             <button
               onClick={() => handleEquip(skin.id, skin.equipped || false)}
               style={{
-                padding: '8px 16px',
+                padding: '6px 14px',
                 borderRadius: '8px',
                 border: 'none',
                 background: skin.equipped ? '#e53e3e' : '#48bb78',
                 color: '#fff',
                 fontWeight: 'bold',
                 cursor: 'pointer',
-                fontSize: '13px',
+                fontSize: '12px',
               }}
             >
               {skin.equipped ? 'Unequip' : 'Equip'}
             </button>
           ) : (
             <button
-              onClick={() => handlePurchase(skin.id)}
+              onClick={() => handlePurchaseSkin(skin.id)}
               disabled={purchasing === skin.id || (user?.coins || 0) < skin.price}
               style={{
-                padding: '8px 16px',
+                padding: '6px 14px',
                 borderRadius: '8px',
                 border: 'none',
                 background: (user?.coins || 0) < skin.price 
@@ -282,7 +371,7 @@ export function Shop({ onClose }: ShopProps) {
                 color: '#fff',
                 fontWeight: 'bold',
                 cursor: (user?.coins || 0) < skin.price ? 'not-allowed' : 'pointer',
-                fontSize: '13px',
+                fontSize: '12px',
                 opacity: purchasing === skin.id ? 0.7 : 1,
               }}
             >
@@ -290,6 +379,103 @@ export function Shop({ onClose }: ShopProps) {
             </button>
           )}
         </div>
+      </div>
+    );
+  };
+
+  const renderMarketplaceCard = (listing: MarketplaceListing) => {
+    const typeInfo = CARD_TYPES[listing.card.cardType];
+    const isOwn = user?.id === listing.sellerId;
+    const canAfford = (user?.coins || 0) >= listing.price;
+    
+    return (
+      <div
+        key={listing.id}
+        style={{
+          background: 'rgba(255,255,255,0.05)',
+          borderRadius: '12px',
+          padding: '16px',
+          border: `2px solid ${typeInfo?.color || '#3a3a5a'}`,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '10px',
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <h3 style={{ margin: 0, color: '#fff', fontSize: '14px', fontWeight: 'bold' }}>
+            {listing.card.name}
+          </h3>
+          <span style={{
+            padding: '4px 8px',
+            borderRadius: '4px',
+            fontSize: '12px',
+            fontWeight: 'bold',
+            background: '#f39c12',
+            color: '#000',
+          }}>
+            {listing.price} 🪙
+          </span>
+        </div>
+        
+        <div style={{ 
+          color: typeInfo?.color, 
+          fontSize: '11px', 
+          display: 'flex',
+          gap: '8px',
+        }}>
+          <span>{typeInfo?.label}</span>
+          <span style={{ color: '#aaa' }}>|</span>
+          <span style={{ color: '#aaa' }}>{listing.card.actionCost} Action</span>
+        </div>
+        
+        <div style={{ color: '#ccc', fontSize: '11px', minHeight: '32px', lineHeight: '1.4' }}>
+          {listing.card.description || 'No description'}
+        </div>
+        
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ color: '#888', fontSize: '10px' }}>
+            By {listing.seller.displayName || listing.seller.username}
+          </div>
+          <div style={{ color: '#888', fontSize: '10px' }}>
+            {listing.salesCount} sold
+          </div>
+        </div>
+        
+        {user && !isOwn && (
+          <button
+            onClick={() => handlePurchaseCard(listing.id)}
+            disabled={!canAfford || purchasing === listing.id}
+            style={{
+              width: '100%',
+              padding: '10px',
+              background: canAfford ? '#2ecc71' : '#95a5a6',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '8px',
+              cursor: canAfford && purchasing !== listing.id ? 'pointer' : 'not-allowed',
+              opacity: purchasing === listing.id ? 0.5 : 1,
+              fontWeight: 'bold',
+              fontSize: '12px',
+            }}
+          >
+            {purchasing === listing.id ? 'Purchasing...' : 
+             !canAfford ? 'Not enough coins' : 'Purchase'}
+          </button>
+        )}
+        
+        {isOwn && (
+          <div style={{
+            width: '100%',
+            padding: '10px',
+            background: '#3a3a5a',
+            color: '#aaa',
+            borderRadius: '8px',
+            textAlign: 'center',
+            fontSize: '12px',
+          }}>
+            Your listing
+          </div>
+        )}
       </div>
     );
   };
@@ -312,7 +498,7 @@ export function Shop({ onClose }: ShopProps) {
         background: 'linear-gradient(135deg, #1a1a2e, #16213e)',
         borderRadius: '20px',
         width: '100%',
-        maxWidth: '900px',
+        maxWidth: '1000px',
         maxHeight: '90vh',
         overflow: 'hidden',
         display: 'flex',
@@ -320,7 +506,7 @@ export function Shop({ onClose }: ShopProps) {
         border: '1px solid rgba(255,255,255,0.1)',
       }}>
         <div style={{
-          padding: '24px',
+          padding: '20px 24px',
           borderBottom: '1px solid rgba(255,255,255,0.1)',
           display: 'flex',
           justifyContent: 'space-between',
@@ -330,7 +516,7 @@ export function Shop({ onClose }: ShopProps) {
             <h1 style={{
               margin: 0,
               color: '#fff',
-              fontSize: '28px',
+              fontSize: '24px',
               fontWeight: 'bold',
             }}>
               Bean Shop
@@ -338,9 +524,9 @@ export function Shop({ onClose }: ShopProps) {
             <p style={{
               margin: '4px 0 0',
               color: 'rgba(255,255,255,0.6)',
-              fontSize: '14px',
+              fontSize: '13px',
             }}>
-              Customize your cards with unique skins
+              Card skins & custom cards from players
             </p>
           </div>
           
@@ -353,16 +539,16 @@ export function Shop({ onClose }: ShopProps) {
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '10px 18px',
+              padding: '8px 16px',
               background: 'rgba(251,191,36,0.1)',
               borderRadius: '50px',
               border: '1px solid rgba(251,191,36,0.3)',
             }}>
-              <span style={{ fontSize: '18px' }}>🪙</span>
+              <span style={{ fontSize: '16px' }}>🪙</span>
               <span style={{
                 color: '#fbbf24',
                 fontWeight: 'bold',
-                fontSize: '18px',
+                fontSize: '16px',
               }}>
                 {user?.coins || 0}
               </span>
@@ -371,13 +557,13 @@ export function Shop({ onClose }: ShopProps) {
             <button
               onClick={onClose}
               style={{
-                width: '40px',
-                height: '40px',
+                width: '36px',
+                height: '36px',
                 borderRadius: '50%',
                 border: 'none',
                 background: 'rgba(255,255,255,0.1)',
                 color: '#fff',
-                fontSize: '20px',
+                fontSize: '18px',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -390,50 +576,106 @@ export function Shop({ onClose }: ShopProps) {
         </div>
 
         <div style={{
-          padding: '16px 24px',
+          padding: '12px 24px',
           borderBottom: '1px solid rgba(255,255,255,0.1)',
           display: 'flex',
           gap: '8px',
+          flexWrap: 'wrap',
+          alignItems: 'center',
         }}>
           <button
-            onClick={() => setSelectedTab('all')}
+            onClick={() => setSelectedTab('skins')}
             style={{
-              padding: '8px 20px',
+              padding: '8px 16px',
               borderRadius: '8px',
               border: 'none',
-              background: selectedTab === 'all' ? '#4299e1' : 'rgba(255,255,255,0.1)',
+              background: selectedTab === 'skins' ? '#4299e1' : 'rgba(255,255,255,0.1)',
               color: '#fff',
               fontWeight: 'bold',
               cursor: 'pointer',
-              fontSize: '14px',
+              fontSize: '13px',
             }}
           >
-            All Skins
+            🎴 Card Skins
           </button>
           <button
             onClick={() => setSelectedTab('owned')}
             style={{
-              padding: '8px 20px',
+              padding: '8px 16px',
               borderRadius: '8px',
               border: 'none',
               background: selectedTab === 'owned' ? '#48bb78' : 'rgba(255,255,255,0.1)',
               color: '#fff',
               fontWeight: 'bold',
               cursor: 'pointer',
-              fontSize: '14px',
+              fontSize: '13px',
             }}
           >
-            My Collection
+            ✨ My Collection
           </button>
+          <button
+            onClick={() => setSelectedTab('marketplace')}
+            style={{
+              padding: '8px 16px',
+              borderRadius: '8px',
+              border: 'none',
+              background: selectedTab === 'marketplace' ? '#9b59b6' : 'rgba(255,255,255,0.1)',
+              color: '#fff',
+              fontWeight: 'bold',
+              cursor: 'pointer',
+              fontSize: '13px',
+            }}
+          >
+            🛒 Custom Cards
+          </button>
+
+          {selectedTab === 'marketplace' && (
+            <div style={{ marginLeft: 'auto', display: 'flex', gap: '10px', alignItems: 'center' }}>
+              <select
+                value={filterType}
+                onChange={(e) => setFilterType(e.target.value)}
+                style={{
+                  padding: '6px 10px',
+                  background: '#2a2a4a',
+                  border: '1px solid #3a3a5a',
+                  borderRadius: '6px',
+                  color: '#fff',
+                  fontSize: '12px',
+                }}
+              >
+                <option value="all">All Types</option>
+                {Object.entries(CARD_TYPES).map(([value, { label }]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                style={{
+                  padding: '6px 10px',
+                  background: '#2a2a4a',
+                  border: '1px solid #3a3a5a',
+                  borderRadius: '6px',
+                  color: '#fff',
+                  fontSize: '12px',
+                }}
+              >
+                <option value="popular">Popular</option>
+                <option value="price_asc">Price ↑</option>
+                <option value="price_desc">Price ↓</option>
+              </select>
+            </div>
+          )}
         </div>
 
         {message && (
           <div style={{
-            padding: '12px 24px',
+            padding: '10px 24px',
             background: message.type === 'success' ? 'rgba(72,187,120,0.2)' : 'rgba(229,62,62,0.2)',
             color: message.type === 'success' ? '#48bb78' : '#e53e3e',
             fontWeight: 'bold',
             textAlign: 'center',
+            fontSize: '13px',
           }}>
             {message.text}
           </div>
@@ -442,43 +684,81 @@ export function Shop({ onClose }: ShopProps) {
         <div style={{
           flex: 1,
           overflowY: 'auto',
-          padding: '24px',
+          padding: '20px',
         }}>
-          {loading ? (
-            <div style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              height: '200px',
-              color: 'rgba(255,255,255,0.6)',
-            }}>
-              Loading skins...
-            </div>
-          ) : displayedSkins.length === 0 ? (
-            <div style={{
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'center',
-              alignItems: 'center',
-              height: '200px',
-              color: 'rgba(255,255,255,0.6)',
-              textAlign: 'center',
-            }}>
-              <span style={{ fontSize: '48px', marginBottom: '16px' }}>🎴</span>
-              <p style={{ margin: 0 }}>
-                {selectedTab === 'owned' 
-                  ? "You don't own any skins yet. Browse the shop to find your first!"
-                  : "No skins available right now. Check back later!"}
-              </p>
-            </div>
+          {selectedTab === 'marketplace' ? (
+            loadingListings ? (
+              <div style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '200px',
+                color: 'rgba(255,255,255,0.6)',
+              }}>
+                Loading custom cards...
+              </div>
+            ) : filteredListings.length === 0 ? (
+              <div style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '200px',
+                color: 'rgba(255,255,255,0.6)',
+                textAlign: 'center',
+              }}>
+                <span style={{ fontSize: '48px', marginBottom: '16px' }}>🛒</span>
+                <p style={{ margin: 0 }}>
+                  No custom cards available yet.<br />
+                  Create your own cards and list them for sale!
+                </p>
+              </div>
+            ) : (
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+                gap: '16px',
+              }}>
+                {filteredListings.map(renderMarketplaceCard)}
+              </div>
+            )
           ) : (
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-              gap: '20px',
-            }}>
-              {displayedSkins.map(renderSkinCard)}
-            </div>
+            loadingSkins ? (
+              <div style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '200px',
+                color: 'rgba(255,255,255,0.6)',
+              }}>
+                Loading skins...
+              </div>
+            ) : displayedSkins.length === 0 ? (
+              <div style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '200px',
+                color: 'rgba(255,255,255,0.6)',
+                textAlign: 'center',
+              }}>
+                <span style={{ fontSize: '48px', marginBottom: '16px' }}>🎴</span>
+                <p style={{ margin: 0 }}>
+                  {selectedTab === 'owned' 
+                    ? "You don't own any skins yet. Browse the shop to find your first!"
+                    : "No skins available right now. Check back later!"}
+                </p>
+              </div>
+            ) : (
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+                gap: '16px',
+              }}>
+                {displayedSkins.map(renderSkinCard)}
+              </div>
+            )
           )}
         </div>
       </div>
