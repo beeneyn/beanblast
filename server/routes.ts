@@ -18,6 +18,7 @@ import {
   DEFAULT_RULES
 } from "./gameEngine";
 import { generateCpuChatMessage } from "./cpuAI";
+import { seedSkins } from "./seedSkins";
 
 const activeGames = new Map<string, ServerGameState>();
 const playerConnections = new Map<string, { ws: WebSocket; gameId: string; userId: string }>();
@@ -112,6 +113,8 @@ async function sendCpuChatMessage(
 
 export async function registerRoutes(app: Express): Promise<Server> {
   setupAuth(app);
+  
+  seedSkins().catch(err => console.error('Failed to seed skins:', err));
 
   app.get('/api/health', (req, res) => {
     res.json({ status: 'OK' });
