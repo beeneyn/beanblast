@@ -73,19 +73,37 @@ export default function CardCreator({ onClose, onCardCreated }: CardCreatorProps
           setBlocklyXml(Blockly.Xml.domToText(xml));
           
           try {
-            const code = javascriptGenerator.workspaceToCode(workspaceRef.current);
-            const cleanedCode = code.replace(/,\s*]/g, ']').replace(/,\s*,/g, ',');
-            if (cleanedCode && cleanedCode !== '[]') {
+            let code = javascriptGenerator.workspaceToCode(workspaceRef.current);
+            
+            // If code doesn't start with [, wrap it in an array
+            code = code.trim();
+            if (code && !code.startsWith('[')) {
+              code = '[' + code + ']';
+            }
+            
+            // Clean up trailing commas and double commas
+            let cleanedCode = code
+              .replace(/,\s*]/g, ']')
+              .replace(/,\s*,/g, ',')
+              .replace(/\[\s*,/g, '[');
+            
+            if (cleanedCode && cleanedCode !== '[]' && cleanedCode !== '') {
               const parsed = JSON.parse(cleanedCode);
-              setEffectDsl(parsed);
-              const validation = validateEffectDsl(parsed);
-              setValidationErrors(validation.errors);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                setEffectDsl(parsed);
+                const validation = validateEffectDsl(parsed);
+                setValidationErrors(validation.errors);
+              } else {
+                setEffectDsl([]);
+                setValidationErrors(['Add some effect blocks to your card']);
+              }
             } else {
               setEffectDsl([]);
               setValidationErrors(['Add some effect blocks to your card']);
             }
           } catch (e) {
-            setValidationErrors(['Invalid block configuration']);
+            console.error('Blockly parse error:', e);
+            setValidationErrors(['Invalid block configuration - try rearranging blocks']);
           }
         }
       });
