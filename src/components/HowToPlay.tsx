@@ -369,6 +369,15 @@ const CardsTab = () => (
           count={1}
           isWildcard
         />
+        <CardInfo 
+          emoji="💪" 
+          name="Can Crusher" 
+          description="Dump the Can! Take ALL beans from The Can"
+          color="rainbow"
+          tip="Massive heal potential! Best early game when Can is full. Can revive from Ghost!"
+          count={1}
+          isWildcard
+        />
       </div>
     </Section>
   </div>
@@ -615,7 +624,7 @@ const AdvancedTab = () => (
           { type: 'Healing', count: 11, color: '#27ae60' },
           { type: 'Defense', count: 6, color: '#3498db' },
           { type: 'Special', count: 7, color: '#9b59b6' },
-          { type: 'Wildcard', count: 2, color: '#e91e63' },
+          { type: 'Wildcard', count: 3, color: '#e91e63' },
         ].map(cat => (
           <div key={cat.type} style={{
             background: `${cat.color}22`,
