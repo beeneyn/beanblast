@@ -2,12 +2,18 @@ import {
   users,
   games,
   gamePlayers,
+  cardSkins,
+  userSkins,
   type User,
   type UpsertUser,
   type Game,
   type InsertGame,
   type GamePlayer,
   type InsertGamePlayer,
+  type CardSkin,
+  type InsertCardSkin,
+  type UserSkin,
+  type InsertUserSkin,
 } from "../shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sql } from "drizzle-orm";
@@ -209,6 +215,102 @@ export class DatabaseStorage implements IStorage {
       .where(eq(gamePlayers.id, id))
       .returning();
     return player;
+  }
+
+  async getAllSkins(): Promise<CardSkin[]> {
+    return await db.select().from(cardSkins).orderBy(cardSkins.price);
+  }
+
+  async getSkin(id: string): Promise<CardSkin | undefined> {
+    const [skin] = await db.select().from(cardSkins).where(eq(cardSkins.id, id));
+    return skin;
+  }
+
+  async createSkin(skinData: InsertCardSkin): Promise<CardSkin> {
+    const [skin] = await db.insert(cardSkins).values(skinData).returning();
+    return skin;
+  }
+
+  async getUserSkins(userId: string): Promise<(UserSkin & { skin: CardSkin })[]> {
+    const results = await db
+      .select()
+      .from(userSkins)
+      .innerJoin(cardSkins, eq(userSkins.skinId, cardSkins.id))
+      .where(eq(userSkins.userId, userId));
+    
+    return results.map(r => ({
+      ...r.user_skins,
+      skin: r.card_skins,
+    }));
+  }
+
+  async getUserEquippedSkin(userId: string): Promise<CardSkin | undefined> {
+    const [result] = await db
+      .select()
+      .from(userSkins)
+      .innerJoin(cardSkins, eq(userSkins.skinId, cardSkins.id))
+      .where(and(eq(userSkins.userId, userId), eq(userSkins.isEquipped, true)));
+    
+    return result?.card_skins;
+  }
+
+  async userOwnsSkin(userId: string, skinId: string): Promise<boolean> {
+    const [result] = await db
+      .select()
+      .from(userSkins)
+      .where(and(eq(userSkins.userId, userId), eq(userSkins.skinId, skinId)));
+    return !!result;
+  }
+
+  async purchaseSkin(userId: string, skinId: string): Promise<{ success: boolean; error?: string; user?: User }> {
+    const skin = await this.getSkin(skinId);
+    if (!skin) return { success: false, error: 'Skin not found' };
+
+    const user = await this.getUser(userId);
+    if (!user) return { success: false, error: 'User not found' };
+
+    if ((user.coins || 0) < skin.price) {
+      return { success: false, error: 'Not enough coins' };
+    }
+
+    const alreadyOwns = await this.userOwnsSkin(userId, skinId);
+    if (alreadyOwns) {
+      return { success: false, error: 'Already owned' };
+    }
+
+    await db.insert(userSkins).values({ userId, skinId, isEquipped: false });
+    
+    const [updatedUser] = await db
+      .update(users)
+      .set({ coins: sql`COALESCE(${users.coins}, 0) - ${skin.price}` })
+      .where(eq(users.id, userId))
+      .returning();
+
+    return { success: true, user: updatedUser };
+  }
+
+  async equipSkin(userId: string, skinId: string): Promise<{ success: boolean; error?: string }> {
+    const owns = await this.userOwnsSkin(userId, skinId);
+    if (!owns) return { success: false, error: 'Skin not owned' };
+
+    await db
+      .update(userSkins)
+      .set({ isEquipped: false })
+      .where(eq(userSkins.userId, userId));
+
+    await db
+      .update(userSkins)
+      .set({ isEquipped: true })
+      .where(and(eq(userSkins.userId, userId), eq(userSkins.skinId, skinId)));
+
+    return { success: true };
+  }
+
+  async unequipSkin(userId: string): Promise<void> {
+    await db
+      .update(userSkins)
+      .set({ isEquipped: false })
+      .where(eq(userSkins.userId, userId));
   }
 }
 

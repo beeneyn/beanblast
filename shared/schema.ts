@@ -82,9 +82,46 @@ export const gamePlayersRelations = relations(gamePlayers, ({ one }) => ({
   user: one(users, { fields: [gamePlayers.userId], references: [users.id] }),
 }));
 
+export const cardSkins = pgTable("card_skins", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  skinType: varchar("skin_type", { enum: ["cardBack", "theme"] }).default("cardBack").notNull(),
+  rarity: varchar("rarity", { enum: ["common", "rare", "epic", "legendary"] }).default("common").notNull(),
+  price: integer("price").default(250).notNull(),
+  previewColor: varchar("preview_color"),
+  gradientStart: varchar("gradient_start"),
+  gradientEnd: varchar("gradient_end"),
+  pattern: varchar("pattern"),
+  isAnimated: boolean("is_animated").default(false),
+  isDefault: boolean("is_default").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const userSkins = pgTable("user_skins", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  skinId: varchar("skin_id").references(() => cardSkins.id).notNull(),
+  isEquipped: boolean("is_equipped").default(false),
+  purchasedAt: timestamp("purchased_at").defaultNow(),
+});
+
+export const cardSkinsRelations = relations(cardSkins, ({ many }) => ({
+  userSkins: many(userSkins),
+}));
+
+export const userSkinsRelations = relations(userSkins, ({ one }) => ({
+  user: one(users, { fields: [userSkins.userId], references: [users.id] }),
+  skin: one(cardSkins, { fields: [userSkins.skinId], references: [cardSkins.id] }),
+}));
+
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type Game = typeof games.$inferSelect;
 export type InsertGame = typeof games.$inferInsert;
 export type GamePlayer = typeof gamePlayers.$inferSelect;
 export type InsertGamePlayer = typeof gamePlayers.$inferInsert;
+export type CardSkin = typeof cardSkins.$inferSelect;
+export type InsertCardSkin = typeof cardSkins.$inferInsert;
+export type UserSkin = typeof userSkins.$inferSelect;
+export type InsertUserSkin = typeof userSkins.$inferInsert;

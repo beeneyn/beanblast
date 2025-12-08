@@ -334,6 +334,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/shop/skins', async (req, res) => {
+    try {
+      const skins = await storage.getAllSkins();
+      let ownedSkinIds: string[] = [];
+      let equippedSkinId: string | null = null;
+      
+      if (req.session?.userId) {
+        const userSkins = await storage.getUserSkins(req.session.userId);
+        ownedSkinIds = userSkins.map(us => us.skinId);
+        const equipped = userSkins.find(us => us.isEquipped);
+        equippedSkinId = equipped?.skinId || null;
+      }
+      
+      res.json({ 
+        skins: skins.map(skin => ({
+          ...skin,
+          owned: ownedSkinIds.includes(skin.id),
+          equipped: equippedSkinId === skin.id,
+        }))
+      });
+    } catch (error) {
+      console.error("Get skins error:", error);
+      res.status(500).json({ message: "Failed to fetch skins" });
+    }
+  });
+
+  app.post('/api/shop/purchase', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const { skinId } = req.body;
+      
+      if (!skinId) {
+        return res.status(400).json({ message: "Skin ID required" });
+      }
+      
+      const result = await storage.purchaseSkin(userId, skinId);
+      
+      if (!result.success) {
+        return res.status(400).json({ message: result.error });
+      }
+      
+      res.json({ 
+        success: true, 
+        coins: result.user?.coins ?? 0,
+        message: "Skin purchased successfully!"
+      });
+    } catch (error) {
+      console.error("Purchase skin error:", error);
+      res.status(500).json({ message: "Failed to purchase skin" });
+    }
+  });
+
+  app.get('/api/user/skins', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const userSkins = await storage.getUserSkins(userId);
+      const equippedSkin = await storage.getUserEquippedSkin(userId);
+      
+      res.json({ 
+        skins: userSkins,
+        equippedSkin: equippedSkin || null,
+      });
+    } catch (error) {
+      console.error("Get user skins error:", error);
+      res.status(500).json({ message: "Failed to fetch user skins" });
+    }
+  });
+
+  app.post('/api/user/skins/equip', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const { skinId } = req.body;
+      
+      if (!skinId) {
+        await storage.unequipSkin(userId);
+        return res.json({ success: true, message: "Skin unequipped" });
+      }
+      
+      const result = await storage.equipSkin(userId, skinId);
+      
+      if (!result.success) {
+        return res.status(400).json({ message: result.error });
+      }
+      
+      res.json({ success: true, message: "Skin equipped!" });
+    } catch (error) {
+      console.error("Equip skin error:", error);
+      res.status(500).json({ message: "Failed to equip skin" });
+    }
+  });
+
   app.post('/api/games', isAuthenticated, async (req, res) => {
     try {
       const { maxPlayers = 4, rules } = req.body;
