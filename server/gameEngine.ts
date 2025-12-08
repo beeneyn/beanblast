@@ -11,6 +11,8 @@ export interface CardEffect {
   halfBeansToPot?: boolean;
   takeJackpot?: boolean;
   blockAttack?: boolean;
+  deflectAttack?: boolean;
+  skipOpponentTurn?: boolean;
 }
 
 export interface Card {
@@ -81,6 +83,7 @@ export interface ServerGameState {
     targetId: string;
     card: Card;
   } | null;
+  skipNextTurn: string[];
   rules: RulesConfig;
 }
 
@@ -92,7 +95,9 @@ const CARD_DEFINITIONS = [
   { name: 'Fresh Can', type: 'healing', description: 'Take 2 Beans from The Can.', effect: { heal: 2 }, emoji: '🥫', color: '#27ae60' },
   { name: 'Magic Stalk', type: 'healing', description: 'Draw 3 cards instantly.', effect: { draw: 3 }, emoji: '🌱', color: '#2ecc71' },
   { name: 'Coffee Bean', type: 'healing', description: 'Gain +2 Actions this turn.', effect: { extraActions: 2 }, emoji: '☕', color: '#8b4513' },
+  { name: 'Time Out', type: 'special', description: "Skip an opponent's next turn!", effect: { skipOpponentTurn: true }, emoji: '⏭️', color: '#e67e22' },
   { name: 'Tin Can', type: 'defense', description: 'Negate an incoming attack.', effect: { blockAttack: true }, emoji: '🛡️', color: '#3498db' },
+  { name: 'Mirror Bean', type: 'defense', description: 'Deflect! Block the attack and deal it back to the attacker.', effect: { deflectAttack: true }, emoji: '🪞', color: '#3498db' },
   { name: 'Kick The Can', type: 'special', description: 'Add 3 Beans from The Can to The Pot.', effect: { addToPot: 3 }, emoji: '🦵', color: '#e67e22' },
   { name: 'Market Crash', type: 'special', description: 'Every player loses half their beans to The Pot.', effect: { halfBeansToPot: true }, emoji: '📉', color: '#8e44ad' },
   { name: 'The Big Spoon', type: 'special', description: 'JACKPOT! Take all beans from The Pot. Ghosts can play this!', effect: { takeJackpot: true }, emoji: '🥄', color: '#f1c40f' },
@@ -106,7 +111,9 @@ const BASE_CARD_COUNTS: { [cardName: string]: number } = {
   'Fresh Can': 5,
   'Magic Stalk': 3,
   'Coffee Bean': 3,
+  'Time Out': 2,
   'Tin Can': 6,
+  'Mirror Bean': 2,
   'Kick The Can': 3,
   'Market Crash': 2,
   'The Big Spoon': 2,
@@ -225,6 +232,7 @@ export function initializeServerGame(
     turnNumber: 1,
     winner: null,
     pendingDefense: null,
+    skipNextTurn: [],
     rules,
   };
 }
@@ -290,12 +298,12 @@ export function canPlayerPlayCard(player: Player, card: Card, rules: RulesConfig
 }
 
 export function cardNeedsTarget(card: Card): boolean {
-  if (card.effect.damage || card.effect.steal || card.effect.discardRandom) {
+  if (card.effect.damage || card.effect.steal || card.effect.discardRandom || card.effect.skipOpponentTurn) {
     return true;
   }
   
   if (card.isCustom && card.effectDsl && card.effectDsl.length > 0) {
-    const targetingActions = ['damage', 'steal', 'discardCards'];
+    const targetingActions = ['damage', 'steal', 'discardCards', 'skipTurn'];
     return card.effectDsl.some(effect => 
       targetingActions.includes(effect.action) && effect.target === 'opponent'
     );
@@ -697,6 +705,13 @@ function resolveCardEffect(
     log += ` JACKPOT! Took ${jackpot} beans!`;
   }
   
+  if (card.effect.skipOpponentTurn && target) {
+    if (!state.skipNextTurn.includes(target.id)) {
+      state.skipNextTurn.push(target.id);
+    }
+    log += ` ${target.name}'s next turn will be skipped!`;
+  }
+  
   const winner = checkWinner(state);
   if (winner) {
     state.winner = winner;
@@ -729,7 +744,7 @@ export function executeDefense(state: ServerGameState, playerId: string, defense
   const attackCard = state.pendingDefense.card;
   
   if (defenseCardId) {
-    const defenseIdx = target.hand.findIndex(c => c.id === defenseCardId && c.effect.blockAttack);
+    const defenseIdx = target.hand.findIndex(c => c.id === defenseCardId && (c.effect.blockAttack || c.effect.deflectAttack));
     if (defenseIdx === -1) {
       return { success: false, error: "Invalid defense card" };
     }
@@ -738,6 +753,22 @@ export function executeDefense(state: ServerGameState, playerId: string, defense
     state.discardPile.push(defenseCard);
     state.discardPile.push(attackCard);
     state.pendingDefense = null;
+    
+    if (defenseCard.effect.deflectAttack && attackCard.effect.damage) {
+      const damage = attackCard.effect.damage;
+      const beansTaken = Math.min(attacker.beans, damage);
+      attacker.beans -= beansTaken;
+      state.pot += beansTaken;
+      updatePlayerStatus(attacker, state.rules);
+      
+      const winner = checkWinner(state);
+      if (winner) {
+        state.winner = winner;
+        state.phase = 'gameOver';
+      }
+      
+      return { success: true, log: `${target.name} deflects with ${defenseCard.name}! ${attacker.name} takes ${beansTaken} damage instead!` };
+    }
     
     return { success: true, log: `${target.name} blocks with ${defenseCard.name}!` };
   } else {
@@ -794,9 +825,27 @@ export function executeEndTurn(state: ServerGameState, playerId: string): Action
   
   let nextIndex = (state.currentPlayerIndex + 1) % state.players.length;
   let loopCount = 0;
-  while (state.players[nextIndex].status === 'eliminated' && loopCount < state.players.length) {
-    nextIndex = (nextIndex + 1) % state.players.length;
-    loopCount++;
+  let skippedPlayers: string[] = [];
+  
+  while (loopCount < state.players.length) {
+    const nextPlayer = state.players[nextIndex];
+    
+    if (nextPlayer.status === 'eliminated') {
+      nextIndex = (nextIndex + 1) % state.players.length;
+      loopCount++;
+      continue;
+    }
+    
+    const skipIdx = state.skipNextTurn.indexOf(nextPlayer.id);
+    if (skipIdx !== -1) {
+      state.skipNextTurn.splice(skipIdx, 1);
+      skippedPlayers.push(nextPlayer.name);
+      nextIndex = (nextIndex + 1) % state.players.length;
+      loopCount++;
+      continue;
+    }
+    
+    break;
   }
   
   state.currentPlayerIndex = nextIndex;
@@ -804,7 +853,12 @@ export function executeEndTurn(state: ServerGameState, playerId: string): Action
   state.actionsRemaining = state.rules.actionsPerTurn;
   state.turnNumber++;
   
-  return { success: true, log: `${player.name} ends their turn.` };
+  let log = `${player.name} ends their turn.`;
+  if (skippedPlayers.length > 0) {
+    log += ` ${skippedPlayers.join(', ')} skipped!`;
+  }
+  
+  return { success: true, log };
 }
 
 export function executeCpuTurn(state: ServerGameState): ActionResult[] {

@@ -205,6 +205,7 @@ shared/
 - user_skins: User's purchased and equipped skins
 
 ## Recent Changes
+- December 8, 2025: Added Time Out card (skip opponent's next turn) and Mirror Bean card (deflect attack back to attacker)
 - December 8, 2025: Integrated custom cards into deck builder - players can toggle their cards on/off for gameplay
 - December 8, 2025: Added effect DSL executor in game engine for processing custom card actions during games
 - December 8, 2025: Enhanced cardNeedsTarget and canGhostPlay to support custom cards with effectDsl
