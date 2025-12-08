@@ -37,6 +37,7 @@ export const BASE_CARD_COUNTS: { [cardName: string]: number } = {
   'The Big Spoon': 2,
   'Wild Bean': 1,
   'Soul Reaper': 1,
+  'Can Crusher': 1,
 };
 
 export const DEFAULT_RULES: RulesConfig = {
@@ -120,6 +121,7 @@ export interface CardEffect {
   blockAttack?: boolean;
   randomAction?: boolean;
   instantGhost?: boolean;
+  dumpCan?: boolean;
 }
 
 export type PlayerStatus = 'alive' | 'ghost' | 'eliminated';

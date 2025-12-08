@@ -518,6 +518,32 @@ export const useGameState = () => {
       triggerConfetti();
     }
 
+    if (card.effect.dumpCan) {
+      const canAmount = newCan;
+      if (canAmount === 0) {
+        addFloatingText('CAN EMPTY!', 'can', '#e74c3c');
+        addLog(`${currentPlayer.name} tried to crush the Can but it was empty!`);
+      } else {
+        const wasGhost = newPlayers[playerIndex].status === 'ghost';
+        const newBeans = newPlayers[playerIndex].beans + canAmount;
+        
+        newPlayers[playerIndex] = {
+          ...newPlayers[playerIndex],
+          beans: newBeans,
+          status: newBeans > 0 ? 'alive' : newPlayers[playerIndex].status,
+        };
+        newCan = 0;
+
+        triggerConfetti();
+        addFloatingText(`+${canAmount} CAN CRUSHED!`, currentPlayer.id, '#27ae60');
+        addLog(`${currentPlayer.name} CRUSHED THE CAN! 💪 (+${canAmount} beans)`);
+
+        if (wasGhost && newBeans > 0 && currentRules.enableGhostMode) {
+          addLog(`${currentPlayer.name} revived from Ghost! 🎉`);
+        }
+      }
+    }
+
     if (card.effect.randomAction) {
       const randomEffects = [
         { effect: 'damage', action: () => {
