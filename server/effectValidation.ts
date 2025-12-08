@@ -10,7 +10,7 @@ interface EffectAction {
 
 const VALID_ACTIONS = new Set([
   "damage", "heal", "steal", "draw", "addToPot", "addToCan", 
-  "takeFromPot", "takeFromCan", "discardCards", "skipTurn", "extraAction"
+  "takeFromPot", "takeFromCan", "discardCards", "skipTurn", "extraAction", "customCode"
 ]);
 
 const VALID_TARGETS = new Set(["self", "opponent", "all", "random"]);
@@ -80,6 +80,28 @@ export function validateEffectDslServer(effects: any): { valid: boolean; errors:
     }
     if (effect.action === "heal") {
       totalHeal += effect.amount || 0;
+    }
+    
+    if (effect.action === "customCode") {
+      if (!effect.code || typeof effect.code !== "string") {
+        errors.push(`Effect ${i + 1}: Custom code must have a code string`);
+      } else {
+        const dangerousPatterns = [
+          /\beval\b/, /\bFunction\b/, /\bimport\b/, /\brequire\b/,
+          /\bfetch\b/, /\bXMLHttpRequest\b/, /\bwindow\b/, /\bdocument\b/,
+          /\bprocess\b/, /\bglobal\b/, /\blocalStorage\b/, /\bsessionStorage\b/,
+          /\bwhile\s*\(/, /\bfor\s*\(/, /\bsetTimeout\b/, /\bsetInterval\b/
+        ];
+        for (const pattern of dangerousPatterns) {
+          if (pattern.test(effect.code)) {
+            errors.push(`Effect ${i + 1}: Custom code contains forbidden pattern`);
+            break;
+          }
+        }
+        if (effect.code.length > 500) {
+          errors.push(`Effect ${i + 1}: Custom code exceeds 500 character limit`);
+        }
+      }
     }
   }
   

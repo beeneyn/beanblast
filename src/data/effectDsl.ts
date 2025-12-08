@@ -1,7 +1,8 @@
 export interface EffectAction {
-  action: "damage" | "heal" | "steal" | "draw" | "addToPot" | "addToCan" | "takeFromPot" | "takeFromCan" | "discardCards" | "skipTurn" | "extraAction";
+  action: "damage" | "heal" | "steal" | "draw" | "addToPot" | "addToCan" | "takeFromPot" | "takeFromCan" | "discardCards" | "skipTurn" | "extraAction" | "customCode";
   target?: "self" | "opponent" | "all" | "random";
   amount?: number;
+  code?: string;
   condition?: {
     type: "if_ghost" | "if_beans_below" | "if_beans_above" | "random_chance";
     value?: number;
@@ -75,6 +76,12 @@ export const EFFECT_ACTIONS = {
     params: ["amount"],
     targets: [],
   },
+  customCode: {
+    label: "Custom Code",
+    description: "Execute custom TypeScript code (advanced users)",
+    params: ["code"],
+    targets: [],
+  },
 } as const;
 
 export const CONDITION_TYPES = {
@@ -123,22 +130,25 @@ export function validateEffectDsl(effects: EffectAction[]): { valid: boolean; er
   
   for (let i = 0; i < effects.length; i++) {
     const effect = effects[i];
-    const actionKey = effect.action as ActionKey;
-    const actionDef = EFFECT_ACTIONS[actionKey];
+    const actionKey = effect.action;
+    const actionDef = EFFECT_ACTIONS[actionKey as keyof typeof EFFECT_ACTIONS];
     
     if (!actionDef) {
       errors.push(`Effect ${i + 1}: Unknown action "${effect.action}"`);
       continue;
     }
     
-    if (actionDef.params.includes("amount")) {
+    const params = actionDef.params as readonly string[];
+    const targets = actionDef.targets as readonly string[];
+    
+    if (params.includes("amount")) {
       if (typeof effect.amount !== "number" || effect.amount < 1 || effect.amount > 5) {
         errors.push(`Effect ${i + 1}: Amount must be between 1 and 5`);
       }
     }
     
-    if (actionDef.params.includes("target") && actionDef.targets.length > 0) {
-      if (!effect.target || !(actionDef.targets as readonly string[]).includes(effect.target)) {
+    if (params.includes("target") && targets.length > 0) {
+      if (!effect.target || !targets.includes(effect.target)) {
         errors.push(`Effect ${i + 1}: Invalid target "${effect.target}" for ${effect.action}`);
       }
     }
@@ -164,17 +174,16 @@ export function validateEffectDsl(effects: EffectAction[]): { valid: boolean; er
 
 export function generateEffectDescription(effects: EffectAction[]): string {
   return effects.map(effect => {
-    const actionKey = effect.action as ActionKey;
-    const actionDef = EFFECT_ACTIONS[actionKey];
+    const actionDef = EFFECT_ACTIONS[effect.action as keyof typeof EFFECT_ACTIONS];
     if (!actionDef) return "";
     
-    let desc = actionDef.label;
+    let desc: string = actionDef.label;
     if (effect.amount) desc += ` ${effect.amount}`;
     if (effect.target && effect.target !== "self") desc += ` to ${effect.target}`;
+    if (effect.code) desc += `: ${effect.code.slice(0, 30)}...`;
     
     if (effect.condition) {
-      const condKey = effect.condition.type as ConditionKey;
-      const condDef = CONDITION_TYPES[condKey];
+      const condDef = CONDITION_TYPES[effect.condition.type as keyof typeof CONDITION_TYPES];
       if (condDef) {
         desc = `${condDef.label}${effect.condition.value ? ` (${effect.condition.value})` : ""}: ${desc}`;
       }

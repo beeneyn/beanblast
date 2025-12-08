@@ -216,6 +216,21 @@ export function initializeBlocklyBlocks() {
     }
   };
 
+  Blockly.Blocks['custom_code_action'] = {
+    init: function() {
+      this.appendDummyInput()
+        .appendField("Custom Code:");
+      this.appendDummyInput()
+        .appendField(new Blockly.FieldTextInput('damage(target, 2)'), "CODE");
+      this.appendDummyInput()
+        .appendField("(use: damage, heal, steal, draw)");
+      this.setPreviousStatement(true, "effect");
+      this.setNextStatement(true, "effect");
+      this.setColour("#9333EA");
+      this.setTooltip("Write custom TypeScript code for advanced effects. Code is sandboxed and validated.");
+    }
+  };
+
   javascriptGenerator.forBlock['card_effect'] = function(block: any) {
     const effects = javascriptGenerator.statementToCode(block, 'EFFECTS');
     return `[${effects}]`;
@@ -310,6 +325,12 @@ export function initializeBlocklyBlocks() {
     });
     return parsed.join(',') + ',';
   };
+
+  javascriptGenerator.forBlock['custom_code_action'] = function(block: any) {
+    const code = block.getFieldValue('CODE');
+    const escapedCode = code.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n');
+    return `{"action":"customCode","code":"${escapedCode}"},`;
+  };
 }
 
 export const CARD_CREATOR_TOOLBOX = {
@@ -353,6 +374,14 @@ export const CARD_CREATOR_TOOLBOX = {
         { kind: 'block', type: 'if_ghost_condition' },
         { kind: 'block', type: 'if_beans_condition' },
         { kind: 'block', type: 'random_chance_condition' },
+      ]
+    },
+    {
+      kind: 'category',
+      name: 'Advanced',
+      colour: '#9333EA',
+      contents: [
+        { kind: 'block', type: 'custom_code_action' },
       ]
     }
   ]
