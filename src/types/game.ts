@@ -18,6 +18,7 @@ export interface RulesConfig {
   potStartingBeans: number;
   enableGhostMode: boolean;
   enabledExpansions: string[];
+  customCardIds: string[];
   cardCounts: {
     [cardName: string]: number;
   };
@@ -54,6 +55,7 @@ export const DEFAULT_RULES: RulesConfig = {
   potStartingBeans: 0,
   enableGhostMode: true,
   enabledExpansions: [],
+  customCardIds: [],
   cardCounts: { ...BASE_CARD_COUNTS },
 };
 

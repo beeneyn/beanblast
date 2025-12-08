@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import {
   RulesConfig,
   DEFAULT_RULES,
@@ -8,6 +9,15 @@ import {
   DEFENSE_CARDS,
 } from "../types/game";
 
+interface CustomCard {
+  id: string;
+  name: string;
+  description: string | null;
+  cardType: string;
+  actionCost: number;
+  effectDsl: any;
+}
+
 interface RulesPanelProps {
   rules: RulesConfig;
   onChange: (rules: RulesConfig) => void;
@@ -15,6 +25,24 @@ interface RulesPanelProps {
 }
 
 export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
+  const [customCards, setCustomCards] = useState<CustomCard[]>([]);
+  const [loadingCustomCards, setLoadingCustomCards] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/custom-cards/deck-building', { credentials: 'include' })
+      .then(res => res.ok ? res.json() : { cards: [] })
+      .then(data => setCustomCards(data.cards || []))
+      .catch(() => setCustomCards([]))
+      .finally(() => setLoadingCustomCards(false));
+  }, []);
+
+  const toggleCustomCard = (cardId: string) => {
+    const current = rules.customCardIds || [];
+    const updated = current.includes(cardId)
+      ? current.filter(id => id !== cardId)
+      : [...current, cardId];
+    onChange({ ...rules, customCardIds: updated });
+  };
   const updateRule = <K extends keyof RulesConfig>(
     key: K,
     value: RulesConfig[K],
@@ -543,25 +571,92 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
 
           <div
             style={{
-              background: "rgba(0, 0, 0, 0.2)",
+              background: "rgba(155, 89, 182, 0.1)",
               borderRadius: "12px",
               padding: "12px 16px",
-              border: "1px dashed rgba(255, 255, 255, 0.2)",
+              border: "1px solid rgba(155, 89, 182, 0.3)",
             }}
           >
             <h3
               style={{
-                color: "#7f8c8d",
-                margin: "0 0 8px 0",
+                color: "#9b59b6",
+                margin: "0 0 12px 0",
                 fontSize: "14px",
               }}
             >
-              📦 Expansion Packs
+              🎨 Custom Cards
             </h3>
-            <p style={{ color: "#95a5a6", fontSize: "12px", margin: 0 }}>
-              Expansion packs with new cards coming soon! Stay tuned for new
-              game mechanics and card types.
-            </p>
+            {loadingCustomCards ? (
+              <p style={{ color: "#95a5a6", fontSize: "12px", margin: 0 }}>
+                Loading your custom cards...
+              </p>
+            ) : customCards.length === 0 ? (
+              <p style={{ color: "#95a5a6", fontSize: "12px", margin: 0 }}>
+                No custom cards available. Create cards in the Card Creator or buy them from the Marketplace!
+              </p>
+            ) : (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                {customCards.map((card) => {
+                  const isEnabled = (rules.customCardIds || []).includes(card.id);
+                  return (
+                    <div
+                      key={card.id}
+                      onClick={() => toggleCustomCard(card.id)}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        background: isEnabled
+                          ? "rgba(155, 89, 182, 0.3)"
+                          : "rgba(255, 255, 255, 0.1)",
+                        borderRadius: "8px",
+                        padding: "8px 12px",
+                        cursor: "pointer",
+                        border: isEnabled
+                          ? "2px solid #9b59b6"
+                          : "2px solid transparent",
+                        transition: "all 0.2s ease",
+                      }}
+                    >
+                      <span style={{ fontSize: "16px" }}>
+                        {card.cardType === 'attack' ? '⚔️' :
+                         card.cardType === 'healing' ? '💚' :
+                         card.cardType === 'defense' ? '🛡️' :
+                         card.cardType === 'steal' ? '🌯' :
+                         card.cardType === 'special' ? '✨' : '🌈'}
+                      </span>
+                      <div>
+                        <div style={{ color: "#f5deb3", fontSize: "12px", fontWeight: "bold" }}>
+                          {card.name}
+                        </div>
+                        <div style={{ color: "#95a5a6", fontSize: "10px" }}>
+                          Cost: {card.actionCost} | {card.cardType}
+                        </div>
+                      </div>
+                      <div
+                        style={{
+                          width: "20px",
+                          height: "20px",
+                          borderRadius: "4px",
+                          background: isEnabled ? "#9b59b6" : "rgba(255,255,255,0.2)",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          marginLeft: "auto",
+                        }}
+                      >
+                        {isEnabled && <span style={{ color: "white", fontSize: "12px" }}>✓</span>}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {(rules.customCardIds || []).length > 0 && (
+              <div style={{ marginTop: "8px", color: "#9b59b6", fontSize: "11px" }}>
+                {(rules.customCardIds || []).length} custom card(s) will be added to the deck
+              </div>
+            )}
           </div>
         </div>
 

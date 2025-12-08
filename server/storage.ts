@@ -427,6 +427,19 @@ export class DatabaseStorage implements IStorage {
     
     return results.map(r => r.card);
   }
+
+  async getUserDeckBuildingCards(userId: string): Promise<CustomCard[]> {
+    const ownApproved = await db.select().from(customCards)
+      .where(and(eq(customCards.creatorId, userId), eq(customCards.status, 'approved')));
+    
+    const purchased = await this.getUserOwnedCustomCards(userId);
+    
+    const cardMap = new Map<string, CustomCard>();
+    for (const card of ownApproved) cardMap.set(card.id, card);
+    for (const card of purchased) cardMap.set(card.id, card);
+    
+    return Array.from(cardMap.values());
+  }
 }
 
 export const storage = new DatabaseStorage();

@@ -22,6 +22,19 @@ export interface Card {
   effect: CardEffect;
   emoji: string;
   color: string;
+  isCustom?: boolean;
+  effectDsl?: EffectDslAction[];
+}
+
+export interface EffectDslAction {
+  action: string;
+  target?: string;
+  amount?: number;
+  code?: string;
+  condition?: {
+    type: string;
+    value?: number;
+  };
 }
 
 export interface Player {
@@ -46,6 +59,8 @@ export interface RulesConfig {
   potStartingBeans: number;
   enableGhostMode: boolean;
   enabledExpansions: string[];
+  customCardIds: string[];
+  customCards?: Card[];
   cardCounts: { [cardName: string]: number };
 }
 
@@ -106,6 +121,7 @@ export const DEFAULT_RULES: RulesConfig = {
   potStartingBeans: 0,
   enableGhostMode: true,
   enabledExpansions: [],
+  customCardIds: [],
   cardCounts: { ...BASE_CARD_COUNTS },
 };
 
@@ -131,12 +147,22 @@ function shuffleDeck(deck: Card[]): Card[] {
   return shuffled;
 }
 
-export function createDeck(cardCounts?: RulesConfig['cardCounts']): Card[] {
+export function createDeck(cardCounts?: RulesConfig['cardCounts'], customCards?: Card[]): Card[] {
   const counts = cardCounts || DEFAULT_RULES.cardCounts;
   const allCards: Card[] = CARD_DEFINITIONS.flatMap(def => {
     const count = counts[def.name] ?? BASE_CARD_COUNTS[def.name] ?? 0;
     return createCards(def, count);
   });
+  
+  if (customCards && customCards.length > 0) {
+    for (const customCard of customCards) {
+      allCards.push({
+        ...customCard,
+        id: `custom-${customCard.id}-${uuidv4().slice(0, 8)}`,
+      });
+    }
+  }
+  
   return shuffleDeck(allCards);
 }
 
@@ -147,7 +173,15 @@ function drawCards(deck: Card[], count: number): { drawn: Card[], remaining: Car
 }
 
 export function canGhostPlay(card: Card): boolean {
-  return card.effect.steal !== undefined || card.effect.takeJackpot === true;
+  if (card.effect.steal !== undefined || card.effect.takeJackpot === true) {
+    return true;
+  }
+  
+  if (card.isCustom && card.effectDsl && card.effectDsl.length > 0) {
+    return card.effectDsl.some(e => e.action === 'steal' || e.action === 'takeFromPot');
+  }
+  
+  return false;
 }
 
 const CPU_NAMES = ['Bean Bot', 'Roast Master', 'Can Crusher', 'Spoon Slinger', 'Pot Grabber'];
@@ -158,7 +192,7 @@ export function initializeServerGame(
   playerInfos: Array<{ name: string; userId?: string; isCpu?: boolean; avatar?: string }>,
   rules: RulesConfig = DEFAULT_RULES
 ): ServerGameState {
-  const deck = createDeck(rules.cardCounts);
+  const deck = createDeck(rules.cardCounts, rules.customCards);
   
   const players: Player[] = playerInfos.map((info, index) => {
     const { drawn, remaining: newDeck } = drawCards(deck, rules.startingHandSize);
@@ -256,14 +290,28 @@ export function canPlayerPlayCard(player: Player, card: Card, rules: RulesConfig
 }
 
 export function cardNeedsTarget(card: Card): boolean {
-  return !!(card.effect.damage || card.effect.steal || card.effect.discardRandom);
+  if (card.effect.damage || card.effect.steal || card.effect.discardRandom) {
+    return true;
+  }
+  
+  if (card.isCustom && card.effectDsl && card.effectDsl.length > 0) {
+    const targetingActions = ['damage', 'steal', 'discardCards'];
+    return card.effectDsl.some(effect => 
+      targetingActions.includes(effect.action) && effect.target === 'opponent'
+    );
+  }
+  
+  return false;
 }
 
 export function getValidTargets(state: ServerGameState, attackerId: string, card: Card): Player[] {
+  const needsBeans = card.effect.steal || 
+    (card.isCustom && card.effectDsl?.some(e => e.action === 'steal'));
+  
   return state.players.filter(p => 
     p.id !== attackerId && 
     p.status !== 'eliminated' &&
-    (card.effect.steal ? p.beans > 0 : true)
+    (needsBeans ? p.beans > 0 : true)
   );
 }
 
@@ -402,6 +450,153 @@ export function executePlayCard(
   return resolveCardEffect(state, player, card, cardIndex);
 }
 
+function executeEffectDsl(
+  state: ServerGameState,
+  attacker: Player,
+  target: Player | undefined,
+  effects: EffectDslAction[]
+): string {
+  let log = '';
+  
+  for (const effect of effects) {
+    if (effect.condition) {
+      const conditionMet = checkCondition(effect.condition, target, attacker);
+      if (!conditionMet) continue;
+    }
+    
+    const effectTarget = resolveTarget(effect.target, attacker, target, state);
+    
+    switch (effect.action) {
+      case 'damage':
+        if (effectTarget && effect.amount) {
+          const damage = Math.min(effectTarget.beans, effect.amount);
+          effectTarget.beans -= damage;
+          state.pot += damage;
+          log += ` ${effectTarget.name} loses ${damage} beans!`;
+          updatePlayerStatus(effectTarget, state.rules);
+        }
+        break;
+      case 'heal':
+        if (effectTarget && effect.amount) {
+          const healed = Math.min(state.can, effect.amount);
+          effectTarget.beans += healed;
+          state.can -= healed;
+          log += ` ${effectTarget.name} heals ${healed} beans!`;
+        }
+        break;
+      case 'steal':
+        if (effectTarget && effect.amount && effectTarget !== attacker) {
+          const stolen = Math.min(effectTarget.beans, effect.amount);
+          effectTarget.beans -= stolen;
+          attacker.beans += stolen;
+          log += ` Stole ${stolen} beans from ${effectTarget.name}!`;
+          updatePlayerStatus(effectTarget, state.rules);
+        }
+        break;
+      case 'draw':
+        if (effect.amount) {
+          const drawn = drawCardsForPlayer(state, attacker, effect.amount);
+          log += ` Drew ${drawn.length} cards!`;
+        }
+        break;
+      case 'addToPot':
+        if (effect.amount) {
+          const added = Math.min(state.can, effect.amount);
+          state.can -= added;
+          state.pot += added;
+          log += ` Added ${added} beans to pot!`;
+        }
+        break;
+      case 'addToCan':
+        if (effect.amount && attacker.beans >= effect.amount) {
+          attacker.beans -= effect.amount;
+          state.can += effect.amount;
+          log += ` Added ${effect.amount} beans to can!`;
+        }
+        break;
+      case 'takeFromPot':
+        if (effect.amount) {
+          const taken = Math.min(state.pot, effect.amount);
+          attacker.beans += taken;
+          state.pot -= taken;
+          log += ` Took ${taken} beans from pot!`;
+        }
+        break;
+      case 'takeFromCan':
+        if (effect.amount) {
+          const taken = Math.min(state.can, effect.amount);
+          attacker.beans += taken;
+          state.can -= taken;
+          log += ` Took ${taken} beans from can!`;
+        }
+        break;
+      case 'discardCards':
+        if (effectTarget && effect.amount) {
+          const count = Math.min(effectTarget.hand.length, effect.amount);
+          for (let i = 0; i < count; i++) {
+            if (effectTarget.hand.length > 0) {
+              const randIdx = Math.floor(Math.random() * effectTarget.hand.length);
+              const discarded = effectTarget.hand.splice(randIdx, 1)[0];
+              state.discardPile.push(discarded);
+            }
+          }
+          log += ` ${effectTarget.name} discards ${count} cards!`;
+        }
+        break;
+      case 'extraAction':
+        if (effect.amount) {
+          state.actionsRemaining += effect.amount;
+          log += ` Gained ${effect.amount} extra action(s)!`;
+        }
+        break;
+    }
+  }
+  
+  return log;
+}
+
+function checkCondition(
+  condition: { type: string; value?: number },
+  target: Player | undefined,
+  attacker: Player
+): boolean {
+  switch (condition.type) {
+    case 'if_ghost':
+      return target?.status === 'ghost';
+    case 'if_beans_below':
+      return target ? target.beans < (condition.value || 5) : false;
+    case 'if_beans_above':
+      return target ? target.beans > (condition.value || 5) : false;
+    case 'random_chance':
+      return Math.random() * 100 < (condition.value || 50);
+    default:
+      return true;
+  }
+}
+
+function resolveTarget(
+  targetType: string | undefined,
+  attacker: Player,
+  target: Player | undefined,
+  state: ServerGameState
+): Player | undefined {
+  switch (targetType) {
+    case 'self':
+      return attacker;
+    case 'opponent':
+      return target;
+    case 'random':
+      const validTargets = state.players.filter(p => 
+        p.id !== attacker.id && p.status !== 'eliminated'
+      );
+      return validTargets.length > 0 
+        ? validTargets[Math.floor(Math.random() * validTargets.length)] 
+        : undefined;
+    default:
+      return target;
+  }
+}
+
 function resolveCardEffect(
   state: ServerGameState,
   attacker: Player,
@@ -416,6 +611,17 @@ function resolveCardEffect(
   let log = `${attacker.name} plays ${card.name}`;
   if (target) log += ` on ${target.name}`;
   log += '!';
+  
+  if (card.isCustom && card.effectDsl && card.effectDsl.length > 0) {
+    log += executeEffectDsl(state, attacker, target, card.effectDsl);
+    
+    const winner = checkWinner(state);
+    if (winner) {
+      state.winner = winner;
+      state.phase = 'gameOver';
+    }
+    return { success: true, log };
+  }
   
   if (card.effect.damage && target) {
     const damage = card.effect.damage;

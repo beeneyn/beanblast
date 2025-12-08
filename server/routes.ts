@@ -482,6 +482,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/custom-cards/deck-building', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const cards = await storage.getUserDeckBuildingCards(userId);
+      res.json({ cards });
+    } catch (error) {
+      console.error("Get deck building cards error:", error);
+      res.status(500).json({ error: "Failed to fetch cards" });
+    }
+  });
+
   app.delete('/api/custom-cards/:id', isAuthenticated, async (req, res) => {
     try {
       const userId = req.session.userId!;
@@ -867,6 +878,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const rules = (game.rulesJson as RulesConfig) || DEFAULT_RULES;
+      
+      if (rules.customCardIds && rules.customCardIds.length > 0) {
+        const customCardData: RulesConfig['customCards'] = [];
+        for (const cardId of rules.customCardIds) {
+          const dbCard = await storage.getCustomCard(cardId);
+          if (dbCard && dbCard.status === 'approved') {
+            customCardData.push({
+              id: dbCard.id,
+              name: dbCard.name,
+              type: dbCard.cardType,
+              description: dbCard.description || '',
+              actionCost: dbCard.actionCost,
+              effect: {},
+              emoji: dbCard.cardType === 'attack' ? '⚔️' :
+                     dbCard.cardType === 'healing' ? '💚' :
+                     dbCard.cardType === 'defense' ? '🛡️' :
+                     dbCard.cardType === 'steal' ? '🌯' :
+                     dbCard.cardType === 'special' ? '✨' : '🌈',
+              color: dbCard.cardType === 'attack' ? '#e74c3c' :
+                     dbCard.cardType === 'healing' ? '#27ae60' :
+                     dbCard.cardType === 'defense' ? '#3498db' :
+                     dbCard.cardType === 'steal' ? '#f39c12' :
+                     dbCard.cardType === 'special' ? '#9b59b6' : '#9b59b6',
+              isCustom: true,
+              effectDsl: dbCard.effectDsl as any[],
+            });
+          }
+        }
+        rules.customCards = customCardData;
+      }
+      
       const playerInfos = players.map(p => ({
         name: p.playerName,
         userId: p.userId || undefined,
