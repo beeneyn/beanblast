@@ -512,6 +512,28 @@ export class DatabaseStorage implements IStorage {
       owned: ownedIds.has(upgrade.id),
     }));
   }
+
+  async getUserDeckAssets(userId: string): Promise<{
+    upgrades: Map<string, CardUpgrade>;
+    customCards: CustomCard[];
+  }> {
+    const userUpgrades = await this.getUserCardUpgrades(userId);
+    
+    const upgradesByBaseCard = new Map<string, CardUpgrade>();
+    for (const item of userUpgrades) {
+      const existing = upgradesByBaseCard.get(item.upgrade.baseCardName);
+      if (!existing || item.upgrade.upgradeLevel > existing.upgradeLevel) {
+        upgradesByBaseCard.set(item.upgrade.baseCardName, item.upgrade);
+      }
+    }
+    
+    const deckBuildingCards = await this.getUserDeckBuildingCards(userId);
+    
+    return {
+      upgrades: upgradesByBaseCard,
+      customCards: deckBuildingCards,
+    };
+  }
 }
 
 export const storage = new DatabaseStorage();

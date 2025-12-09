@@ -31,13 +31,15 @@ export const BASE_CARD_COUNTS: { [cardName: string]: number } = {
   'Musical Fruit': 3,
   'Bean Bomb': 2,
   'Bean Burrito': 4,
+  'Pickpocket': 3,
+  'Bean Heist': 2,
+  'Pot Raid': 2,
   'Fresh Can': 5,
   'Magic Stalk': 3,
   'Coffee Bean': 3,
   'Lucky Bean': 3,
   'Time Out': 2,
   'Tin Can': 6,
-  'Mirror Bean': 2,
   'Kick The Can': 3,
   'Market Crash': 2,
   'The Big Spoon': 2,
@@ -93,7 +95,6 @@ export const GAME_MODE_PRESETS: { [key in GameMode]: { name: string; description
       cardCounts: {
         ...BASE_CARD_COUNTS,
         'Tin Can': 0,
-        'Mirror Bean': 0,
       },
     },
   },
@@ -107,7 +108,7 @@ export const GAME_MODE_PRESETS: { [key in GameMode]: { name: string; description
 export const AVAILABLE_EXPANSIONS: ExpansionPack[] = [];
 
 export const HEALING_CARDS = ['Fresh Can', 'Magic Stalk', 'Coffee Bean'];
-export const DEFENSE_CARDS = ['Tin Can', 'Mirror Bean'];
+export const DEFENSE_CARDS = ['Tin Can'];
 
 export interface Card {
   id: string;
@@ -130,6 +131,7 @@ export interface CardEffect {
   addToPot?: number;
   halfBeansToPot?: boolean;
   takeJackpot?: boolean;
+  maxTake?: number;
   blockAttack?: boolean;
   deflectAttack?: boolean;
   skipOpponentTurn?: boolean;

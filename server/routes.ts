@@ -481,6 +481,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/player/deck-assets', async (req, res) => {
+    try {
+      if (!req.session?.userId) {
+        return res.json({ upgrades: [], customCards: [] });
+      }
+      
+      const userId = req.session.userId;
+      const assets = await storage.getUserDeckAssets(userId);
+      
+      const upgradesArray: Array<{
+        baseCardName: string;
+        upgradedName: string;
+        description: string;
+        effect: Record<string, unknown>;
+        emoji: string;
+      }> = [];
+      
+      assets.upgrades.forEach((upgrade, baseCardName) => {
+        upgradesArray.push({
+          baseCardName,
+          upgradedName: upgrade.upgradedName,
+          description: upgrade.description || '',
+          effect: upgrade.effect as Record<string, unknown>,
+          emoji: upgrade.emoji || '⬆️',
+        });
+      });
+      
+      const getCardEmoji = (type: string) => {
+        switch(type) {
+          case 'attack': return '⚔️';
+          case 'healing': return '💚';
+          case 'defense': return '🛡️';
+          case 'steal': return '🌯';
+          case 'special': return '✨';
+          case 'wildcard': return '🌈';
+          default: return '🎴';
+        }
+      };
+      
+      const getCardColor = (type: string) => {
+        switch(type) {
+          case 'attack': return '#e74c3c';
+          case 'healing': return '#27ae60';
+          case 'defense': return '#3498db';
+          case 'steal': return '#f39c12';
+          case 'special': return '#9b59b6';
+          case 'wildcard': return '#9b59b6';
+          default: return '#555';
+        }
+      };
+      
+      const customCardsForDeck = assets.customCards.map(card => ({
+        id: card.id,
+        name: card.name,
+        type: card.cardType,
+        description: card.description || '',
+        actionCost: card.actionCost || 1,
+        effect: {},
+        emoji: getCardEmoji(card.cardType),
+        color: getCardColor(card.cardType),
+        isCustom: true,
+        effectDsl: card.effectDsl,
+      }));
+      
+      res.json({ upgrades: upgradesArray, customCards: customCardsForDeck });
+    } catch (error) {
+      console.error("Get deck assets error:", error);
+      res.status(500).json({ error: "Failed to fetch deck assets" });
+    }
+  });
+
   app.post('/api/custom-cards', isAuthenticated, async (req, res) => {
     try {
       const userId = req.session.userId!;
@@ -1023,7 +1094,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         avatar: p.avatar || undefined,
       }));
 
-      const gameState = initializeServerGame(game.id, playerInfos, rules);
+      const hostAssets = await storage.getUserDeckAssets(req.session.userId!);
+      
+      const playerUpgrades = new Map<string, { upgradedName: string; description: string; effect: Record<string, unknown>; emoji: string }>();
+      hostAssets.upgrades.forEach((upgrade, baseCardName) => {
+        playerUpgrades.set(baseCardName, {
+          upgradedName: upgrade.upgradedName,
+          description: upgrade.description || '',
+          effect: upgrade.effect as Record<string, unknown>,
+          emoji: upgrade.emoji || '⬆️',
+        });
+      });
+
+      const gameState = initializeServerGame(game.id, playerInfos, rules, playerUpgrades);
       activeGames.set(game.id, gameState);
 
       await storage.updateGame(game.id, { 

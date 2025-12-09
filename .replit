@@ -54,6 +54,10 @@ externalPort = 5000
 localPort = 45725
 externalPort = 6800
 
+[[ports]]
+localPort = 46163
+externalPort = 8000
+
 [agent]
 expertMode = true
 integrations = ["javascript_gemini_ai_integrations:1.0.0"]

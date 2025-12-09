@@ -27,6 +27,8 @@ export interface Card {
   color: string;
   isCustom?: boolean;
   effectDsl?: EffectDslAction[];
+  isUpgraded?: boolean;
+  baseCardName?: string;
 }
 
 export interface EffectDslAction {
@@ -137,16 +139,25 @@ export const DEFAULT_RULES: RulesConfig = {
   cardCounts: { ...BASE_CARD_COUNTS },
 };
 
-function createCards(def: typeof CARD_DEFINITIONS[0], count: number): Card[] {
+interface CardUpgradeInfo {
+  upgradedName: string;
+  description: string;
+  effect: CardEffect;
+  emoji: string;
+}
+
+function createCards(def: typeof CARD_DEFINITIONS[0], count: number, upgrade?: CardUpgradeInfo): Card[] {
   return Array.from({ length: count }, (_, i) => ({
-    id: `${def.name.toLowerCase().replace(/\s+/g, '-')}-${uuidv4().slice(0, 8)}`,
-    name: def.name,
+    id: `${(upgrade?.upgradedName || def.name).toLowerCase().replace(/\s+/g, '-')}-${uuidv4().slice(0, 8)}`,
+    name: upgrade?.upgradedName || def.name,
     type: def.type,
-    description: def.description,
-    actionCost: 1,
-    effect: def.effect,
-    emoji: def.emoji,
+    description: upgrade?.description || def.description,
+    actionCost: def.type === 'wildcard' ? 2 : 1,
+    effect: upgrade?.effect || def.effect,
+    emoji: upgrade?.emoji || def.emoji,
     color: def.color,
+    isUpgraded: !!upgrade,
+    baseCardName: upgrade ? def.name : undefined,
   }));
 }
 
@@ -159,11 +170,21 @@ function shuffleDeck(deck: Card[]): Card[] {
   return shuffled;
 }
 
-export function createDeck(cardCounts?: RulesConfig['cardCounts'], customCards?: Card[]): Card[] {
+export interface DeckAssets {
+  upgrades?: Map<string, CardUpgradeInfo>;
+  customCards?: Card[];
+}
+
+export function createDeck(
+  cardCounts?: RulesConfig['cardCounts'], 
+  playerUpgrades?: Map<string, CardUpgradeInfo>,
+  customCards?: Card[]
+): Card[] {
   const counts = cardCounts || DEFAULT_RULES.cardCounts;
   const allCards: Card[] = CARD_DEFINITIONS.flatMap(def => {
     const count = counts[def.name] ?? BASE_CARD_COUNTS[def.name] ?? 0;
-    return createCards(def, count);
+    const upgrade = playerUpgrades?.get(def.name);
+    return createCards(def, count, upgrade);
   });
   
   if (customCards && customCards.length > 0) {
@@ -202,9 +223,10 @@ const AVATARS = ['🤖', '🔥', '🥫', '🥄', '💰'];
 export function initializeServerGame(
   gameId: string,
   playerInfos: Array<{ name: string; userId?: string; isCpu?: boolean; avatar?: string }>,
-  rules: RulesConfig = DEFAULT_RULES
+  rules: RulesConfig = DEFAULT_RULES,
+  playerUpgrades?: Map<string, CardUpgradeInfo>
 ): ServerGameState {
-  const deck = createDeck(rules.cardCounts, rules.customCards);
+  const deck = createDeck(rules.cardCounts, playerUpgrades, rules.customCards);
   
   const players: Player[] = playerInfos.map((info, index) => {
     const { drawn, remaining: newDeck } = drawCards(deck, rules.startingHandSize);

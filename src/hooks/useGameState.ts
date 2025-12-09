@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { GameState, Player, Card, FloatingText, GameLog, RulesConfig, DEFAULT_RULES, SuddenDeathState } from '../types/game';
-import { createDeck, canGhostPlay, shuffleDeck, createSuddenDeathCards, SuddenDeathCard } from '../data/cards';
+import { createDeck, canGhostPlay, shuffleDeck, createSuddenDeathCards, SuddenDeathCard, CardUpgradeInfo } from '../data/cards';
 
 const PLAYER_AVATARS = ['🧑', '🤖', '👽', '🦊', '🐼'];
 
@@ -60,10 +60,42 @@ export const useGameState = () => {
     setTimeout(() => setScreenEffect(null), 3000);
   }, []);
 
-  const initializeGame = useCallback((playerCount: number, rules: RulesConfig = currentRules) => {
+  const initializeGame = useCallback(async (
+    playerCount: number, 
+    rules: RulesConfig = currentRules,
+    deckAssets?: { upgrades: Map<string, CardUpgradeInfo>; customCards: Card[] }
+  ) => {
     setCurrentRules(rules);
     
-    let deck = createDeck(rules.cardCounts);
+    let playerUpgrades = deckAssets?.upgrades;
+    let customCards = deckAssets?.customCards;
+    
+    if (!deckAssets) {
+      try {
+        const res = await fetch('/api/player/deck-assets');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.upgrades && data.upgrades.length > 0) {
+            playerUpgrades = new Map<string, CardUpgradeInfo>();
+            for (const u of data.upgrades) {
+              playerUpgrades.set(u.baseCardName, {
+                upgradedName: u.upgradedName,
+                description: u.description,
+                effect: u.effect,
+                emoji: u.emoji,
+              });
+            }
+          }
+          if (data.customCards && data.customCards.length > 0) {
+            customCards = data.customCards;
+          }
+        }
+      } catch (error) {
+        console.log('Could not fetch deck assets, using base cards');
+      }
+    }
+    
+    let deck = createDeck(rules.cardCounts, playerUpgrades, customCards);
     const players: Player[] = [];
     
     players.push(createPlayer('player-0', 'You', true, 0, rules.startingBeans));
