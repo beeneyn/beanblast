@@ -1,6 +1,8 @@
 import { useState, useCallback } from 'react';
-import { GameState, Player, Card, FloatingText, GameLog, RulesConfig, DEFAULT_RULES } from '../types/game';
-import { createDeck, canGhostPlay, shuffleDeck } from '../data/cards';
+import { GameState, Player, Card, FloatingText, GameLog, RulesConfig, DEFAULT_RULES, SuddenDeathState } from '../types/game';
+import { createDeck, canGhostPlay, shuffleDeck, createSuddenDeathCards, SuddenDeathCard } from '../data/cards';
+
+const SUDDEN_DEATH_TURN = 100;
 
 const PLAYER_AVATARS = ['🧑', '🤖', '👽', '🦊', '🐼'];
 
@@ -34,6 +36,9 @@ export const useGameState = () => {
     defenseCards: Card[];
   } | null>(null);
   const [currentRules, setCurrentRules] = useState<RulesConfig>(DEFAULT_RULES);
+  const [suddenDeathHands, setSuddenDeathHands] = useState<{ [playerId: string]: SuddenDeathCard[] }>({});
+  const [selectedSuddenDeathCard, setSelectedSuddenDeathCard] = useState<SuddenDeathCard | null>(null);
+  const [suddenDeathPlays, setSuddenDeathPlays] = useState<{ [playerId: string]: SuddenDeathCard }>({});
 
   const addFloatingText = useCallback((text: string, playerId: string, color: string) => {
     const id = `float-${Date.now()}-${Math.random()}`;
@@ -771,12 +776,59 @@ export const useGameState = () => {
     return discardedCard;
   }, [gameState, addLog]);
 
+  const triggerSuddenDeath = useCallback(() => {
+    if (!gameState) return;
+    
+    addLog('⚠️ SUDDEN DEATH! Turn 100 reached!');
+    addLog('All players reduced to 1 bean. Pot and Can emptied.');
+    addLog('Everyone gets numbered cards 1-10. Highest number wins!');
+    
+    const alivePlayers = gameState.players.filter(p => p.status !== 'eliminated');
+    
+    const newHands: { [playerId: string]: SuddenDeathCard[] } = {};
+    alivePlayers.forEach(player => {
+      newHands[player.id] = createSuddenDeathCards(player.id);
+    });
+    setSuddenDeathHands(newHands);
+    setSuddenDeathPlays({});
+    setSelectedSuddenDeathCard(null);
+    
+    const updatedPlayers = gameState.players.map(p => ({
+      ...p,
+      beans: p.status === 'eliminated' ? 0 : 1,
+      hand: [],
+    }));
+    
+    setGameState({
+      ...gameState,
+      players: updatedPlayers,
+      pot: 0,
+      can: 0,
+      phase: 'suddenDeath' as any,
+      deck: [],
+      discardPile: [],
+      suddenDeath: {
+        active: true,
+        cards: {},
+        revealed: false,
+        winner: null,
+      },
+    });
+  }, [gameState, addLog]);
+
   const endTurn = useCallback(() => {
-    if (!gameState || gameState.phase === 'gameOver') return;
+    if (!gameState || gameState.phase === 'gameOver' || gameState.phase === 'suddenDeath') return;
     if (defensePrompt) return;
 
     const currentPlayer = gameState.players[gameState.currentPlayerIndex];
     addLog(`${currentPlayer.name} ended their turn.`);
+
+    const nextTurn = gameState.turnNumber + 1;
+    
+    if (nextTurn >= SUDDEN_DEATH_TURN) {
+      triggerSuddenDeath();
+      return;
+    }
 
     let nextIndex = (gameState.currentPlayerIndex + 1) % gameState.players.length;
     
@@ -790,9 +842,116 @@ export const useGameState = () => {
       currentPlayerIndex: nextIndex,
       phase: 'draw',
       actionsRemaining: currentRules.actionsPerTurn,
-      turnNumber: gameState.turnNumber + 1,
+      turnNumber: nextTurn,
     });
-  }, [gameState, addLog, defensePrompt, currentRules]);
+  }, [gameState, addLog, defensePrompt, currentRules, triggerSuddenDeath]);
+
+  const selectSuddenDeathCard = useCallback((card: SuddenDeathCard) => {
+    setSelectedSuddenDeathCard(card);
+  }, []);
+
+  const playSuddenDeathCard = useCallback(() => {
+    if (!gameState || !selectedSuddenDeathCard) return;
+    
+    const humanPlayer = gameState.players.find(p => p.isHuman);
+    if (!humanPlayer) return;
+    
+    setSuddenDeathPlays(prev => ({
+      ...prev,
+      [humanPlayer.id]: selectedSuddenDeathCard,
+    }));
+    
+    setSuddenDeathHands(prev => ({
+      ...prev,
+      [humanPlayer.id]: prev[humanPlayer.id]?.filter(c => c.id !== selectedSuddenDeathCard.id) || [],
+    }));
+    
+    setSelectedSuddenDeathCard(null);
+    addLog(`You locked in your card.`);
+  }, [gameState, selectedSuddenDeathCard, addLog]);
+
+  const cpuPlaySuddenDeath = useCallback(() => {
+    if (!gameState || gameState.phase !== 'suddenDeath') return;
+    
+    const cpuPlayers = gameState.players.filter(p => !p.isHuman && p.status !== 'eliminated');
+    const newPlays: { [playerId: string]: SuddenDeathCard } = { ...suddenDeathPlays };
+    const newHands: { [playerId: string]: SuddenDeathCard[] } = { ...suddenDeathHands };
+    
+    cpuPlayers.forEach(cpu => {
+      if (!newPlays[cpu.id] && newHands[cpu.id]?.length > 0) {
+        const randomIndex = Math.floor(Math.random() * newHands[cpu.id].length);
+        const chosenCard = newHands[cpu.id][randomIndex];
+        newPlays[cpu.id] = chosenCard;
+        newHands[cpu.id] = newHands[cpu.id].filter(c => c.id !== chosenCard.id);
+        addLog(`${cpu.name} locked in their card.`);
+      }
+    });
+    
+    setSuddenDeathPlays(newPlays);
+    setSuddenDeathHands(newHands);
+  }, [gameState, suddenDeathPlays, suddenDeathHands, addLog]);
+
+  const revealSuddenDeathCards = useCallback(() => {
+    if (!gameState || gameState.phase !== 'suddenDeath') return;
+    
+    const alivePlayers = gameState.players.filter(p => p.status !== 'eliminated');
+    const allPlayed = alivePlayers.every(p => suddenDeathPlays[p.id]);
+    
+    if (!allPlayed) {
+      addLog('Waiting for all players to play their cards...');
+      return;
+    }
+    
+    addLog('🎴 Revealing all cards...');
+    
+    let highestValue = 0;
+    let winners: Player[] = [];
+    
+    alivePlayers.forEach(player => {
+      const card = suddenDeathPlays[player.id];
+      if (card) {
+        addLog(`${player.name} played: ${card.value}`);
+        if (card.value > highestValue) {
+          highestValue = card.value;
+          winners = [player];
+        } else if (card.value === highestValue) {
+          winners.push(player);
+        }
+      }
+    });
+    
+    if (winners.length === 1) {
+      const winner = winners[0];
+      addLog(`🏆 ${winner.name} WINS SUDDEN DEATH with ${highestValue}!`);
+      triggerConfetti();
+      
+      setGameState(prev => prev ? {
+        ...prev,
+        phase: 'gameOver',
+        winner: winner,
+        suddenDeath: {
+          ...prev.suddenDeath!,
+          revealed: true,
+          winner: winner,
+        },
+      } : null);
+    } else {
+      addLog(`⚔️ TIE! ${winners.map(w => w.name).join(' and ')} both played ${highestValue}!`);
+      addLog('Another round! Play your next card...');
+      
+      setSuddenDeathPlays({});
+      setSelectedSuddenDeathCard(null);
+      
+      setGameState(prev => prev ? {
+        ...prev,
+        suddenDeath: {
+          ...prev.suddenDeath!,
+          revealed: false,
+          cards: {},
+        },
+      } : null);
+    }
+  }, [gameState, suddenDeathPlays, addLog, triggerConfetti]);
 
   const cpuTurn = useCallback(() => {
     if (!gameState) return;
@@ -925,6 +1084,9 @@ export const useGameState = () => {
     targetSelection,
     defensePrompt,
     currentRules,
+    suddenDeathHands,
+    selectedSuddenDeathCard,
+    suddenDeathPlays,
     initializeGame,
     setOnlineGameState,
     drawCard,
@@ -938,5 +1100,9 @@ export const useGameState = () => {
     playDefenseCard,
     skipDefense,
     addLog,
+    selectSuddenDeathCard,
+    playSuddenDeathCard,
+    cpuPlaySuddenDeath,
+    revealSuddenDeathCards,
   };
 };

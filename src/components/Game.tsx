@@ -12,6 +12,7 @@ import { BeanExplosion } from './BeanExplosion';
 import { TargetSelector } from './TargetSelector';
 import { DefensePrompt } from './DefensePrompt';
 import { RulesPanel } from './RulesPanel';
+import SuddenDeath from './SuddenDeath';
 import { RulesConfig, DEFAULT_RULES, GAME_MODE_PRESETS, ChatMessage, Card as CardType } from '../types/game';
 import drawCardIcon from '/drawcard.svg';
 import playCardIcon from '/playcard.svg';
@@ -67,6 +68,9 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     targetSelection,
     defensePrompt,
     currentRules,
+    suddenDeathHands,
+    selectedSuddenDeathCard,
+    suddenDeathPlays,
     initializeGame,
     setOnlineGameState,
     drawCard,
@@ -80,6 +84,10 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     playDefenseCard,
     skipDefense,
     addLog,
+    selectSuddenDeathCard,
+    playSuddenDeathCard,
+    cpuPlaySuddenDeath,
+    revealSuddenDeathCards,
   } = useGameState();
 
   const { user, recordWin, recordGame } = useAuth();
@@ -389,6 +397,20 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
       return () => clearTimeout(timeout);
     }
   }, [gameState, cpuTurn, isOnline, requestCpuChat]);
+
+  useEffect(() => {
+    if (!gameState || gameState.phase !== 'suddenDeath' || isOnline) return;
+    
+    const humanPlayer = gameState.players.find(p => p.isHuman);
+    const humanHasPlayed = humanPlayer ? !!suddenDeathPlays[humanPlayer.id] : false;
+    
+    if (humanHasPlayed) {
+      const timeout = setTimeout(() => {
+        cpuPlaySuddenDeath();
+      }, 1000);
+      return () => clearTimeout(timeout);
+    }
+  }, [gameState, suddenDeathPlays, cpuPlaySuddenDeath, isOnline]);
 
   useEffect(() => {
     if (gameState?.phase === 'gameOver' && gameState.winner && user && !winRecorded) {
@@ -853,6 +875,18 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
       ...getScreenEffectStyle(),
     }}>
       <Confetti show={showConfetti} />
+
+      {gameState.phase === 'suddenDeath' && (
+        <SuddenDeath
+          players={gameState.players}
+          suddenDeathHands={suddenDeathHands}
+          selectedCard={selectedSuddenDeathCard}
+          suddenDeathPlays={suddenDeathPlays}
+          onSelectCard={selectSuddenDeathCard}
+          onPlayCard={playSuddenDeathCard}
+          onReveal={revealSuddenDeathCards}
+        />
+      )}
 
       {animatingCard && (
         <div style={{

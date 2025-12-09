@@ -152,7 +152,20 @@ export interface Player {
   avatar: string;
 }
 
-export type GamePhase = 'draw' | 'action' | 'end' | 'gameOver';
+export type GamePhase = 'draw' | 'action' | 'end' | 'gameOver' | 'suddenDeath';
+
+export interface SuddenDeathCard {
+  id: string;
+  value: number;
+  playerId: string | null;
+}
+
+export interface SuddenDeathState {
+  active: boolean;
+  cards: { [playerId: string]: SuddenDeathCard };
+  revealed: boolean;
+  winner: Player | null;
+}
 
 export interface GameState {
   players: Player[];
@@ -170,6 +183,7 @@ export interface GameState {
     target: Player;
     card: Card;
   } | null;
+  suddenDeath?: SuddenDeathState;
 }
 
 export interface FloatingText {

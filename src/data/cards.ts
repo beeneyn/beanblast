@@ -69,3 +69,30 @@ export const shuffleDeck = (deck: Card[]): Card[] => {
 export const canGhostPlay = (card: Card): boolean => {
   return card.effect.steal !== undefined || card.effect.takeJackpot === true;
 };
+
+export interface SuddenDeathCard {
+  id: string;
+  value: number;
+  playerId: string;
+}
+
+export const createSuddenDeathCards = (playerId: string): SuddenDeathCard[] => {
+  const cards: SuddenDeathCard[] = [];
+  for (let i = 1; i <= 10; i++) {
+    cards.push({
+      id: `sd-${playerId}-${i}`,
+      value: i,
+      playerId,
+    });
+  }
+  return shuffleSuddenDeathCards(cards);
+};
+
+export const shuffleSuddenDeathCards = (cards: SuddenDeathCard[]): SuddenDeathCard[] => {
+  const shuffled = [...cards];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+};
