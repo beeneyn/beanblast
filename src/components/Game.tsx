@@ -490,7 +490,9 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     triggerCardAnimation(card);
     
     if (isOnline) {
-      const needsTarget = card.effect?.damage || card.effect?.steal || card.effect?.discardRandom;
+      const needsTarget = card.effect?.damage || card.effect?.steal || card.effect?.discardRandom || 
+        card.effect?.instantGhost || card.effect?.randomAction || card.effect?.swapBeans ||
+        ((card as any).effectDsl && (card as any).effectDsl.some((e: any) => e.target === 'opponent'));
       if (needsTarget) {
         setPendingCardPlay({ cardId, card });
       } else {

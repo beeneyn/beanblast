@@ -1057,14 +1057,14 @@ export const useGameState = () => {
 
     setGameState({
       players,
-      currentPlayerIndex: serverState.currentPlayerIndex || 0,
-      pot: serverState.pot || 0,
-      can: serverState.can || 50,
+      currentPlayerIndex: serverState.currentPlayerIndex ?? 0,
+      pot: serverState.pot ?? 0,
+      can: serverState.can ?? 50,
       deck: [],
       discardPile: [],
       phase: serverState.phase || 'draw',
-      actionsRemaining: serverState.actionsRemaining || 2,
-      turnNumber: serverState.turnNumber || 1,
+      actionsRemaining: serverState.actionsRemaining ?? 2,
+      turnNumber: serverState.turnNumber ?? 1,
       winner: serverState.winner || null,
       pendingAttack: null,
     });
