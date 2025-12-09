@@ -519,6 +519,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put('/api/custom-cards/:id', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const cardId = req.params.id;
+      const { name, description, cardType, actionCost, blocklyXml, effectCode, effectDsl, useAdvancedCode, status } = req.body;
+      
+      const card = await storage.getCustomCard(cardId);
+      if (!card) {
+        return res.status(404).json({ error: "Card not found" });
+      }
+      
+      if (card.creatorId !== userId) {
+        return res.status(403).json({ error: "Not authorized" });
+      }
+      
+      if (card.status !== 'draft') {
+        return res.status(400).json({ error: "Can only edit draft cards" });
+      }
+      
+      if (!name || !cardType || !effectDsl || effectDsl.length === 0) {
+        return res.status(400).json({ error: "Name, type, and effects are required" });
+      }
+      
+      const validCardTypes = ['attack', 'defense', 'healing', 'steal', 'special', 'wildcard'];
+      if (!validCardTypes.includes(cardType)) {
+        return res.status(400).json({ error: "Invalid card type" });
+      }
+      
+      const validation = validateEffectDslServer(effectDsl);
+      if (!validation.valid) {
+        return res.status(400).json({ error: validation.errors.join(', ') });
+      }
+      
+      const sanitizedName = name.slice(0, 50).trim();
+      const sanitizedDescription = description?.slice(0, 200)?.trim() || '';
+      
+      const updatedCard = await storage.updateCustomCard(cardId, {
+        name: sanitizedName,
+        description: sanitizedDescription,
+        cardType,
+        actionCost: Math.min(Math.max(actionCost || 1, 1), 2),
+        blocklyXml,
+        effectCode,
+        effectDsl,
+        useAdvancedCode: useAdvancedCode || false,
+        status: status === 'pending' ? 'pending' : 'draft',
+      });
+      
+      res.json({ card: updatedCard });
+    } catch (error) {
+      console.error("Update card error:", error);
+      res.status(500).json({ error: "Failed to update card" });
+    }
+  });
+
   app.get('/api/custom-cards/pending', isAuthenticated, async (req, res) => {
     try {
       const userId = req.session.userId!;

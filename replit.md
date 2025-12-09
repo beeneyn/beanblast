@@ -163,6 +163,7 @@ shared/
     - Target options: self, opponent, random, all
     - Card categories: Attack, Healing, Defense, Steal, Special, Wildcard
     - Draft/submit workflow for player-created cards
+    - Edit draft cards: click Edit to load card back into editor for modifications
     - Server-side effect validation and sanitization
 
 15. **Admin Review System:**
@@ -174,6 +175,7 @@ shared/
 16. **Custom Card Marketplace:**
     - Browse and purchase approved custom cards
     - 5 rarity tiers with pricing: Common (100), Rare (250), Epic (500), Legendary (1000), Ultra (2000)
+    - List approved cards on marketplace: set custom price (50-10,000 coins)
     - Creators earn coins when cards are purchased
     - Cards owned by players can be used in games
     - Full integration with deck builder

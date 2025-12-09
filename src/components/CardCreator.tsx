@@ -34,6 +34,9 @@ export default function CardCreator({ onClose, onCardCreated }: CardCreatorProps
   const [saving, setSaving] = useState(false);
   const [myCards, setMyCards] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState<'create' | 'my-cards'>('create');
+  const [editingCard, setEditingCard] = useState<any>(null);
+  const [listingModal, setListingModal] = useState<{ card: any; price: number } | null>(null);
+  const [listingPrice, setListingPrice] = useState(100);
   
   const blocklyDiv = useRef<HTMLDivElement>(null);
   const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
@@ -216,6 +219,120 @@ export default function CardCreator({ onClose, onCardCreated }: CardCreatorProps
     }
   };
 
+  const handleEditCard = (card: any) => {
+    setCardName(card.name);
+    setCardDescription(card.description || '');
+    setCardType(card.cardType);
+    setActionCost(card.actionCost);
+    setEffectDsl(card.effectDsl || []);
+    setEditingCard(card);
+    
+    if (card.useAdvancedCode) {
+      setUseAdvancedCode(true);
+      setAdvancedCode(JSON.stringify(card.effectDsl, null, 2));
+    } else {
+      setUseAdvancedCode(false);
+      if (card.blocklyXml && workspaceRef.current) {
+        try {
+          workspaceRef.current.clear();
+          const xml = Blockly.utils.xml.textToDom(card.blocklyXml);
+          Blockly.Xml.domToWorkspace(xml, workspaceRef.current);
+        } catch (e) {
+          console.error('Failed to load Blockly XML:', e);
+        }
+      }
+    }
+    
+    setActiveTab('create');
+  };
+
+  const handleUpdateCard = async (submitForReview = false) => {
+    if (!editingCard) return;
+    if (!cardName.trim()) {
+      setValidationErrors(['Please enter a card name']);
+      return;
+    }
+    if (validationErrors.length > 0) return;
+
+    setSaving(true);
+    try {
+      const response = await fetch(`/api/custom-cards/${editingCard.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          name: cardName,
+          description: cardDescription || generateEffectDescription(effectDsl),
+          cardType,
+          actionCost,
+          blocklyXml: useAdvancedCode ? null : blocklyXml,
+          effectCode: useAdvancedCode ? advancedCode : null,
+          effectDsl,
+          useAdvancedCode,
+          status: submitForReview ? 'pending' : 'draft',
+        }),
+      });
+
+      if (response.ok) {
+        fetchMyCards();
+        onCardCreated?.();
+        alert(submitForReview ? 'Card submitted for review!' : 'Card updated!');
+        setCardName('');
+        setCardDescription('');
+        setEffectDsl([]);
+        setEditingCard(null);
+        if (workspaceRef.current) {
+          workspaceRef.current.clear();
+        }
+      } else {
+        const error = await response.json();
+        setValidationErrors([error.error || 'Failed to update card']);
+      }
+    } catch (e) {
+      setValidationErrors(['Network error updating card']);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleListOnMarketplace = async () => {
+    if (!listingModal) return;
+    
+    try {
+      const response = await fetch('/api/marketplace/list', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          cardId: listingModal.card.id,
+          price: listingPrice,
+        }),
+      });
+
+      if (response.ok) {
+        alert('Card listed on marketplace!');
+        setListingModal(null);
+        fetchMyCards();
+      } else {
+        const error = await response.json();
+        alert(error.error || 'Failed to list card');
+      }
+    } catch (e) {
+      alert('Network error listing card');
+    }
+  };
+
+  const cancelEdit = () => {
+    setEditingCard(null);
+    setCardName('');
+    setCardDescription('');
+    setEffectDsl([]);
+    setValidationErrors([]);
+    if (workspaceRef.current) {
+      workspaceRef.current.clear();
+    }
+  };
+
   const selectedType = CARD_TYPES.find(t => t.value === cardType);
 
   return (
@@ -249,7 +366,9 @@ export default function CardCreator({ onClose, onCardCreated }: CardCreatorProps
           justifyContent: 'space-between',
           alignItems: 'center',
         }}>
-          <h2 style={{ margin: 0, color: '#fff', fontSize: '24px' }}>Card Creator</h2>
+          <h2 style={{ margin: 0, color: '#fff', fontSize: '24px' }}>
+            {editingCard ? `Editing: ${editingCard.name}` : 'Card Creator'}
+          </h2>
           <div style={{ display: 'flex', gap: '10px' }}>
             <button
               onClick={() => setActiveTab('create')}
@@ -404,8 +523,23 @@ export default function CardCreator({ onClose, onCardCreated }: CardCreatorProps
               )}
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {editingCard && (
+                  <button
+                    onClick={cancelEdit}
+                    style={{
+                      padding: '12px',
+                      background: '#7f8c8d',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Cancel Edit
+                  </button>
+                )}
                 <button
-                  onClick={() => handleSave(false)}
+                  onClick={() => editingCard ? handleUpdateCard(false) : handleSave(false)}
                   disabled={saving || !cardName.trim()}
                   style={{
                     padding: '12px',
@@ -417,10 +551,10 @@ export default function CardCreator({ onClose, onCardCreated }: CardCreatorProps
                     opacity: saving || !cardName.trim() ? 0.5 : 1,
                   }}
                 >
-                  {saving ? 'Saving...' : 'Save Draft'}
+                  {saving ? 'Saving...' : editingCard ? 'Update Draft' : 'Save Draft'}
                 </button>
                 <button
-                  onClick={() => handleSave(true)}
+                  onClick={() => editingCard ? handleUpdateCard(true) : handleSave(true)}
                   disabled={saving || !cardName.trim() || validationErrors.length > 0}
                   style={{
                     padding: '12px',
@@ -533,26 +667,45 @@ export default function CardCreator({ onClose, onCardCreated }: CardCreatorProps
                           Review notes: {card.reviewNotes}
                         </div>
                       )}
-                      <div style={{ display: 'flex', gap: '10px' }}>
+                      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                         {card.status === 'draft' && (
-                          <button
-                            onClick={() => handleDeleteCard(card.id)}
-                            style={{
-                              padding: '8px 12px',
-                              background: '#c0392b',
-                              color: '#fff',
-                              border: 'none',
-                              borderRadius: '6px',
-                              cursor: 'pointer',
-                              fontSize: '12px',
-                            }}
-                          >
-                            Delete
-                          </button>
+                          <>
+                            <button
+                              onClick={() => handleEditCard(card)}
+                              style={{
+                                padding: '8px 12px',
+                                background: '#3498db',
+                                color: '#fff',
+                                border: 'none',
+                                borderRadius: '6px',
+                                cursor: 'pointer',
+                                fontSize: '12px',
+                              }}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              onClick={() => handleDeleteCard(card.id)}
+                              style={{
+                                padding: '8px 12px',
+                                background: '#c0392b',
+                                color: '#fff',
+                                border: 'none',
+                                borderRadius: '6px',
+                                cursor: 'pointer',
+                                fontSize: '12px',
+                              }}
+                            >
+                              Delete
+                            </button>
+                          </>
                         )}
-                        {card.status === 'approved' && !card.marketplaceListing && (
+                        {card.status === 'approved' && (
                           <button
-                            onClick={() => {/* TODO: List on marketplace */}}
+                            onClick={() => {
+                              setListingModal({ card, price: 100 });
+                              setListingPrice(100);
+                            }}
                             style={{
                               padding: '8px 12px',
                               background: '#2ecc71',
@@ -575,6 +728,90 @@ export default function CardCreator({ onClose, onCardCreated }: CardCreatorProps
           </div>
         )}
       </div>
+
+      {listingModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0,0,0,0.8)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 2000,
+        }}>
+          <div style={{
+            background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)',
+            borderRadius: '16px',
+            padding: '30px',
+            maxWidth: '400px',
+            width: '90%',
+            border: '2px solid #3a3a5a',
+          }}>
+            <h3 style={{ color: '#fff', marginTop: 0, marginBottom: '20px' }}>
+              List on Marketplace
+            </h3>
+            <div style={{ color: '#aaa', marginBottom: '20px' }}>
+              <strong style={{ color: '#fff' }}>{listingModal.card.name}</strong>
+            </div>
+            
+            <div style={{ marginBottom: '20px' }}>
+              <label style={{ color: '#aaa', display: 'block', marginBottom: '8px' }}>
+                Price (50 - 10,000 coins)
+              </label>
+              <input
+                type="number"
+                min="50"
+                max="10000"
+                value={listingPrice}
+                onChange={(e) => setListingPrice(Math.max(50, Math.min(10000, parseInt(e.target.value) || 50)))}
+                style={{
+                  width: '100%',
+                  padding: '12px',
+                  background: '#2a2a4a',
+                  border: '1px solid #3a3a5a',
+                  borderRadius: '8px',
+                  color: '#fff',
+                  fontSize: '16px',
+                }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button
+                onClick={() => setListingModal(null)}
+                style={{
+                  flex: 1,
+                  padding: '12px',
+                  background: '#7f8c8d',
+                  color: '#fff',
+                  border: 'none',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleListOnMarketplace}
+                style={{
+                  flex: 1,
+                  padding: '12px',
+                  background: '#2ecc71',
+                  color: '#fff',
+                  border: 'none',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                }}
+              >
+                List for {listingPrice} coins
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
