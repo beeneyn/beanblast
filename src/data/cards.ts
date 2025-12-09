@@ -39,7 +39,7 @@ const createCards = (def: CardDefinition, count: number): Card[] => {
     name: def.name,
     type: def.type,
     description: def.description,
-    actionCost: 1,
+    actionCost: def.type === 'wildcard' ? 2 : 1,
     effect: def.effect,
     emoji: def.emoji,
     color: def.color,
