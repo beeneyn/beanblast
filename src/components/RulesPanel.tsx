@@ -456,6 +456,32 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
                   Enable Ghost Mode
                 </label>
               </div>
+
+              <div>
+                <label
+                  style={{
+                    color: "#f5deb3",
+                    fontSize: "13px",
+                    display: "block",
+                    marginBottom: "4px",
+                  }}
+                >
+                  ⚔️ Sudden Death Turn (0 = disabled)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  max="500"
+                  value={rules.suddenDeathTurn ?? 100}
+                  onChange={(e) =>
+                    updateRule(
+                      "suddenDeathTurn",
+                      Math.max(0, Math.min(500, parseInt(e.target.value) || 0)),
+                    )
+                  }
+                  style={inputStyle}
+                />
+              </div>
             </div>
           </div>
 

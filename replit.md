@@ -179,7 +179,9 @@ shared/
     - Full integration with deck builder
 
 17. **Sudden Death Mode:**
-    - Triggered automatically after 100 turns
+    - Triggered automatically after configurable number of turns (default: 100)
+    - Customizable in Rules panel (set to 0 to disable)
+    - Background turns red when sudden death activates
     - All surviving players reduced to 1 bean
     - Pot and Can are emptied (removed from play)
     - All regular cards replaced with numbered cards (1-10)

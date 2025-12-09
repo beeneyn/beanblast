@@ -2,8 +2,6 @@ import { useState, useCallback } from 'react';
 import { GameState, Player, Card, FloatingText, GameLog, RulesConfig, DEFAULT_RULES, SuddenDeathState } from '../types/game';
 import { createDeck, canGhostPlay, shuffleDeck, createSuddenDeathCards, SuddenDeathCard } from '../data/cards';
 
-const SUDDEN_DEATH_TURN = 100;
-
 const PLAYER_AVATARS = ['🧑', '🤖', '👽', '🦊', '🐼'];
 
 const createPlayer = (id: string, name: string, isHuman: boolean, index: number, startingBeans: number): Player => ({
@@ -825,7 +823,7 @@ export const useGameState = () => {
 
     const nextTurn = gameState.turnNumber + 1;
     
-    if (nextTurn >= SUDDEN_DEATH_TURN) {
+    if (currentRules.suddenDeathTurn > 0 && nextTurn >= currentRules.suddenDeathTurn) {
       triggerSuddenDeath();
       return;
     }

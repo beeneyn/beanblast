@@ -863,15 +863,20 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     }
   };
 
+  const isSuddenDeath = gameState.phase === 'suddenDeath';
+
   return (
     <div style={{
       height: '100vh',
-      background: 'linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+      background: isSuddenDeath 
+        ? 'linear-gradient(180deg, #2e1a1a 0%, #3e1616 50%, #601010 100%)'
+        : 'linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
       fontFamily: '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif',
       display: 'flex',
       flexDirection: 'column',
       overflow: 'hidden',
       position: 'relative',
+      transition: 'background 1s ease',
       ...getScreenEffectStyle(),
     }}>
       <Confetti show={showConfetti} />
