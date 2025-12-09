@@ -29,6 +29,11 @@ const CARD_TYPE_COLORS: Record<string, string> = {
   'Musical Fruit': '#9b59b6',
   'Kick The Can': '#e67e22',
   'The Big Spoon': '#f1c40f',
+  'Pickpocket': '#f39c12',
+  'Bean Heist': '#e74c3c',
+  'Pot Raid': '#9b59b6',
+  'Time Out': '#e67e22',
+  'Market Crash': '#8e44ad',
 };
 
 const getEffectDescription = (effect: Record<string, unknown>): string => {
@@ -57,6 +62,7 @@ export default function Forge({ onClose }: ForgeProps) {
   const [purchasing, setPurchasing] = useState<string | null>(null);
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [filter, setFilter] = useState<'all' | 'owned' | 'available'>('all');
+  const [forgingUpgrade, setForgingUpgrade] = useState<CardUpgrade | null>(null);
 
   useEffect(() => {
     fetchUpgrades();
@@ -81,8 +87,12 @@ export default function Forge({ onClose }: ForgeProps) {
       return;
     }
 
+    const upgrade = upgrades.find(u => u.id === upgradeId);
+    if (!upgrade) return;
+
     setPurchasing(upgradeId);
     setMessage(null);
+    setForgingUpgrade(upgrade);
 
     try {
       const res = await fetch('/api/forge/purchase', {
@@ -91,6 +101,8 @@ export default function Forge({ onClose }: ForgeProps) {
         body: JSON.stringify({ upgradeId }),
       });
       const data = await res.json();
+
+      await new Promise(resolve => setTimeout(resolve, 2500));
 
       if (data.success) {
         setMessage({ text: 'Upgrade unlocked!', type: 'success' });
@@ -105,6 +117,7 @@ export default function Forge({ onClose }: ForgeProps) {
       setMessage({ text: 'Failed to purchase upgrade', type: 'error' });
     } finally {
       setPurchasing(null);
+      setForgingUpgrade(null);
     }
   };
 
@@ -363,6 +376,179 @@ export default function Forge({ onClose }: ForgeProps) {
           Forge upgrades to enhance your cards. Upgraded cards replace base versions in your deck during games.
         </div>
       </div>
+
+      {forgingUpgrade && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0,0,0,0.95)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 2000,
+        }}>
+          <style>
+            {`
+              @keyframes forgeGlow {
+                0%, 100% { box-shadow: 0 0 20px #f39c12, 0 0 40px #e67e22, 0 0 60px #d35400; }
+                50% { box-shadow: 0 0 40px #f39c12, 0 0 80px #e67e22, 0 0 120px #d35400; }
+              }
+              @keyframes forgeSpin {
+                0% { transform: rotate(0deg) scale(1); }
+                25% { transform: rotate(90deg) scale(1.1); }
+                50% { transform: rotate(180deg) scale(1.2); }
+                75% { transform: rotate(270deg) scale(1.1); }
+                100% { transform: rotate(360deg) scale(1); }
+              }
+              @keyframes forgeParticles {
+                0% { opacity: 0; transform: translateY(0) scale(0); }
+                50% { opacity: 1; transform: translateY(-50px) scale(1); }
+                100% { opacity: 0; transform: translateY(-100px) scale(0.5); }
+              }
+              @keyframes forgeFlash {
+                0%, 90% { opacity: 0; }
+                95% { opacity: 1; }
+                100% { opacity: 0; }
+              }
+              @keyframes forgeText {
+                0%, 100% { opacity: 0.5; transform: scale(0.95); }
+                50% { opacity: 1; transform: scale(1.05); }
+              }
+              @keyframes forgeEmoji {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.3); }
+                100% { transform: scale(1); }
+              }
+            `}
+          </style>
+          
+          <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '30px',
+          }}>
+            <div style={{
+              fontSize: '24px',
+              color: '#f39c12',
+              fontWeight: 'bold',
+              textTransform: 'uppercase',
+              letterSpacing: '4px',
+              animation: 'forgeText 1s ease-in-out infinite',
+              textShadow: '0 0 20px #f39c12',
+            }}>
+              Forging...
+            </div>
+
+            <div style={{ position: 'relative' }}>
+              {[...Array(8)].map((_, i) => (
+                <div
+                  key={i}
+                  style={{
+                    position: 'absolute',
+                    left: '50%',
+                    bottom: '100%',
+                    marginLeft: `${(i - 4) * 20}px`,
+                    fontSize: '24px',
+                    animation: `forgeParticles 1s ease-out infinite`,
+                    animationDelay: `${i * 0.1}s`,
+                  }}
+                >
+                  {['🔥', '✨', '⚡', '💫', '🌟', '⭐', '🔥', '✨'][i]}
+                </div>
+              ))}
+              
+              <div style={{
+                width: '180px',
+                height: '250px',
+                background: `linear-gradient(135deg, ${CARD_TYPE_COLORS[forgingUpgrade.baseCardName] || '#f39c12'}44 0%, ${CARD_TYPE_COLORS[forgingUpgrade.baseCardName] || '#f39c12'}22 100%)`,
+                borderRadius: '16px',
+                border: `3px solid ${CARD_TYPE_COLORS[forgingUpgrade.baseCardName] || '#f39c12'}`,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                animation: 'forgeGlow 1s ease-in-out infinite, forgeSpin 2.5s ease-in-out',
+                position: 'relative',
+                overflow: 'hidden',
+              }}>
+                <div style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  background: 'radial-gradient(circle at center, #fff 0%, transparent 70%)',
+                  animation: 'forgeFlash 2.5s ease-in-out',
+                  pointerEvents: 'none',
+                }} />
+                
+                <div style={{
+                  fontSize: '64px',
+                  animation: 'forgeEmoji 0.5s ease-in-out infinite',
+                  textShadow: '0 0 30px rgba(255,255,255,0.8)',
+                }}>
+                  {forgingUpgrade.emoji}
+                </div>
+                
+                <div style={{
+                  marginTop: '15px',
+                  color: '#fff',
+                  fontWeight: 'bold',
+                  fontSize: '18px',
+                  textAlign: 'center',
+                  textShadow: '0 0 10px rgba(0,0,0,0.8)',
+                  padding: '0 10px',
+                }}>
+                  {forgingUpgrade.upgradedName}
+                </div>
+                
+                <div style={{
+                  marginTop: '8px',
+                  color: '#f39c12',
+                  fontSize: '14px',
+                  fontWeight: 'bold',
+                }}>
+                  Level {forgingUpgrade.upgradeLevel}
+                </div>
+              </div>
+            </div>
+
+            <div style={{
+              display: 'flex',
+              gap: '10px',
+              alignItems: 'center',
+            }}>
+              <div style={{
+                width: '12px',
+                height: '12px',
+                borderRadius: '50%',
+                background: '#f39c12',
+                animation: 'forgeText 0.3s ease-in-out infinite',
+              }} />
+              <div style={{
+                width: '12px',
+                height: '12px',
+                borderRadius: '50%',
+                background: '#f39c12',
+                animation: 'forgeText 0.3s ease-in-out infinite',
+                animationDelay: '0.1s',
+              }} />
+              <div style={{
+                width: '12px',
+                height: '12px',
+                borderRadius: '50%',
+                background: '#f39c12',
+                animation: 'forgeText 0.3s ease-in-out infinite',
+                animationDelay: '0.2s',
+              }} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
