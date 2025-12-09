@@ -19,6 +19,7 @@ import {
 } from "./gameEngine";
 import { generateCpuChatMessage } from "./cpuAI";
 import { seedSkins } from "./seedSkins";
+import { seedUpgrades } from "./seedUpgrades";
 import { validateEffectDslServer } from "./effectValidation";
 
 const activeGames = new Map<string, ServerGameState>();
@@ -116,6 +117,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   setupAuth(app);
   
   seedSkins().catch(err => console.error('Failed to seed skins:', err));
+  seedUpgrades().catch(err => console.error('Failed to seed upgrades:', err));
 
   app.get('/api/health', (req, res) => {
     res.json({ status: 'OK' });
@@ -426,6 +428,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Equip skin error:", error);
       res.status(500).json({ message: "Failed to equip skin" });
+    }
+  });
+
+  app.get('/api/forge/upgrades', async (req, res) => {
+    try {
+      if (req.session?.userId) {
+        const upgrades = await storage.getUpgradesWithOwnership(req.session.userId);
+        const user = await storage.getUser(req.session.userId);
+        res.json({ upgrades, coins: user?.coins || 0 });
+      } else {
+        const upgrades = await storage.getAllCardUpgrades();
+        res.json({ upgrades: upgrades.map(u => ({ ...u, owned: false })), coins: 0 });
+      }
+    } catch (error) {
+      console.error("Get upgrades error:", error);
+      res.status(500).json({ error: "Failed to fetch upgrades" });
+    }
+  });
+
+  app.get('/api/forge/my-upgrades', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const userUpgrades = await storage.getUserCardUpgrades(userId);
+      res.json({ upgrades: userUpgrades });
+    } catch (error) {
+      console.error("Get my upgrades error:", error);
+      res.status(500).json({ error: "Failed to fetch your upgrades" });
+    }
+  });
+
+  app.post('/api/forge/purchase', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const { upgradeId } = req.body;
+      
+      if (!upgradeId) {
+        return res.status(400).json({ error: "Upgrade ID is required" });
+      }
+      
+      const result = await storage.purchaseCardUpgrade(userId, upgradeId);
+      
+      if (!result.success) {
+        return res.status(400).json({ error: result.error });
+      }
+      
+      const user = await storage.getUser(userId);
+      res.json({ success: true, message: "Upgrade purchased!", coins: user?.coins || 0 });
+    } catch (error) {
+      console.error("Purchase upgrade error:", error);
+      res.status(500).json({ error: "Failed to purchase upgrade" });
     }
   });
 

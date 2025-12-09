@@ -180,6 +180,51 @@ export interface EffectAction {
   };
 }
 
+export interface UpgradedEffect {
+  damage?: number;
+  heal?: number;
+  steal?: number;
+  draw?: number;
+  damageAll?: number;
+  burnDamage?: number;
+  burnTurns?: number;
+  extraActions?: number;
+  blockAttack?: boolean;
+  deflectAttack?: boolean;
+  addToPot?: number;
+  takeJackpot?: boolean;
+  discardRandom?: number;
+  dumpCan?: boolean;
+}
+
+export const cardUpgrades = pgTable("card_upgrades", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  baseCardName: varchar("base_card_name").notNull(),
+  upgradedName: varchar("upgraded_name").notNull(),
+  upgradeLevel: integer("upgrade_level").default(1).notNull(),
+  description: text("description"),
+  price: integer("price").default(500).notNull(),
+  effect: jsonb("effect").$type<UpgradedEffect>().notNull(),
+  emoji: varchar("emoji"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const userCardUpgrades = pgTable("user_card_upgrades", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  upgradeId: varchar("upgrade_id").references(() => cardUpgrades.id).notNull(),
+  purchasedAt: timestamp("purchased_at").defaultNow(),
+});
+
+export const cardUpgradesRelations = relations(cardUpgrades, ({ many }) => ({
+  userUpgrades: many(userCardUpgrades),
+}));
+
+export const userCardUpgradesRelations = relations(userCardUpgrades, ({ one }) => ({
+  user: one(users, { fields: [userCardUpgrades.userId], references: [users.id] }),
+  upgrade: one(cardUpgrades, { fields: [userCardUpgrades.upgradeId], references: [cardUpgrades.id] }),
+}));
+
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type Game = typeof games.$inferSelect;
@@ -196,3 +241,7 @@ export type MarketplaceListing = typeof marketplaceListings.$inferSelect;
 export type InsertMarketplaceListing = typeof marketplaceListings.$inferInsert;
 export type UserCustomCard = typeof userCustomCards.$inferSelect;
 export type InsertUserCustomCard = typeof userCustomCards.$inferInsert;
+export type CardUpgrade = typeof cardUpgrades.$inferSelect;
+export type InsertCardUpgrade = typeof cardUpgrades.$inferInsert;
+export type UserCardUpgrade = typeof userCardUpgrades.$inferSelect;
+export type InsertUserCardUpgrade = typeof userCardUpgrades.$inferInsert;

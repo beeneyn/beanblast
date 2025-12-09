@@ -7,6 +7,8 @@ import {
   customCards,
   marketplaceListings,
   userCustomCards,
+  cardUpgrades,
+  userCardUpgrades,
   type User,
   type UpsertUser,
   type Game,
@@ -22,6 +24,9 @@ import {
   type MarketplaceListing,
   type InsertMarketplaceListing,
   type UserCustomCard,
+  type CardUpgrade,
+  type InsertCardUpgrade,
+  type UserCardUpgrade,
 } from "../shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sql } from "drizzle-orm";
@@ -439,6 +444,73 @@ export class DatabaseStorage implements IStorage {
     for (const card of purchased) cardMap.set(card.id, card);
     
     return Array.from(cardMap.values());
+  }
+
+  async getAllCardUpgrades(): Promise<CardUpgrade[]> {
+    return await db.select().from(cardUpgrades).orderBy(cardUpgrades.baseCardName, cardUpgrades.upgradeLevel);
+  }
+
+  async getCardUpgrade(id: string): Promise<CardUpgrade | undefined> {
+    const [upgrade] = await db.select().from(cardUpgrades).where(eq(cardUpgrades.id, id));
+    return upgrade;
+  }
+
+  async createCardUpgrade(upgrade: InsertCardUpgrade): Promise<CardUpgrade> {
+    const [created] = await db.insert(cardUpgrades).values(upgrade).returning();
+    return created;
+  }
+
+  async getUserCardUpgrades(userId: string): Promise<(UserCardUpgrade & { upgrade: CardUpgrade })[]> {
+    const results = await db
+      .select({ userUpgrade: userCardUpgrades, upgrade: cardUpgrades })
+      .from(userCardUpgrades)
+      .innerJoin(cardUpgrades, eq(userCardUpgrades.upgradeId, cardUpgrades.id))
+      .where(eq(userCardUpgrades.userId, userId));
+    
+    return results.map(r => ({ ...r.userUpgrade, upgrade: r.upgrade }));
+  }
+
+  async hasUserPurchasedUpgrade(userId: string, upgradeId: string): Promise<boolean> {
+    const [existing] = await db.select().from(userCardUpgrades)
+      .where(and(eq(userCardUpgrades.userId, userId), eq(userCardUpgrades.upgradeId, upgradeId)));
+    return !!existing;
+  }
+
+  async purchaseCardUpgrade(userId: string, upgradeId: string): Promise<{ success: boolean; error?: string }> {
+    const upgrade = await this.getCardUpgrade(upgradeId);
+    if (!upgrade) return { success: false, error: 'Upgrade not found' };
+
+    const user = await this.getUser(userId);
+    if (!user) return { success: false, error: 'User not found' };
+
+    if ((user.coins || 0) < upgrade.price) {
+      return { success: false, error: 'Not enough coins' };
+    }
+
+    const alreadyOwned = await this.hasUserPurchasedUpgrade(userId, upgradeId);
+    if (alreadyOwned) {
+      return { success: false, error: 'You already own this upgrade' };
+    }
+
+    await db.insert(userCardUpgrades).values({
+      userId,
+      upgradeId,
+    });
+
+    await db.update(users).set({ coins: sql`COALESCE(${users.coins}, 0) - ${upgrade.price}` }).where(eq(users.id, userId));
+
+    return { success: true };
+  }
+
+  async getUpgradesWithOwnership(userId: string): Promise<(CardUpgrade & { owned: boolean })[]> {
+    const allUpgrades = await this.getAllCardUpgrades();
+    const userUpgrades = await this.getUserCardUpgrades(userId);
+    const ownedIds = new Set(userUpgrades.map(u => u.upgradeId));
+    
+    return allUpgrades.map(upgrade => ({
+      ...upgrade,
+      owned: ownedIds.has(upgrade.id),
+    }));
   }
 }
 

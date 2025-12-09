@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { playMusic, playSound, isMusicPlaying } from '../hooks/useSound';
 import { Shop } from './Shop';
+import Forge from './Forge';
 import CardCreator from './CardCreator';
 import AdminReview from './AdminReview';
 
@@ -18,6 +19,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
   const [joinCode, setJoinCode] = useState('');
   const [error, setError] = useState('');
   const [showShop, setShowShop] = useState(false);
+  const [showForge, setShowForge] = useState(false);
   const [showCardCreator, setShowCardCreator] = useState(false);
   const [showAdminReview, setShowAdminReview] = useState(false);
   const musicStartedRef = useRef(false);
@@ -424,42 +426,81 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
 
         <div style={{
           display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
+          gridTemplateColumns: '1fr 1fr 1fr',
           gap: '12px',
         }}>
           <button
             onClick={() => { playSound('buttonClick'); setShowShop(true); }}
             style={{
-              padding: '20px 24px',
+              padding: '16px 12px',
               borderRadius: '20px',
               border: '1px solid rgba(251, 191, 36, 0.3)',
               background: 'rgba(251, 191, 36, 0.1)',
               color: '#fbbf24',
-              fontSize: '16px',
+              fontSize: '14px',
               fontWeight: '600',
               cursor: 'pointer',
               display: 'flex',
+              flexDirection: 'column',
               alignItems: 'center',
-              gap: '12px',
+              gap: '8px',
               transition: 'all 0.3s ease',
             }}
           >
             <div style={{
-              width: '48px',
-              height: '48px',
-              borderRadius: '14px',
+              width: '44px',
+              height: '44px',
+              borderRadius: '12px',
               background: 'rgba(251, 191, 36, 0.15)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '24px',
+              fontSize: '22px',
             }}>
               🛒
             </div>
-            <div style={{ textAlign: 'left' }}>
+            <div style={{ textAlign: 'center' }}>
               <div>Shop</div>
-              <div style={{ fontSize: '11px', opacity: 0.6, fontWeight: '400', marginTop: '2px' }}>
+              <div style={{ fontSize: '10px', opacity: 0.6, fontWeight: '400', marginTop: '2px' }}>
                 Card skins
+              </div>
+            </div>
+          </button>
+
+          <button
+            onClick={() => { playSound('buttonClick'); setShowForge(true); }}
+            style={{
+              padding: '16px 12px',
+              borderRadius: '20px',
+              border: '1px solid rgba(243, 156, 18, 0.3)',
+              background: 'rgba(243, 156, 18, 0.1)',
+              color: '#f39c12',
+              fontSize: '14px',
+              fontWeight: '600',
+              cursor: 'pointer',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '8px',
+              transition: 'all 0.3s ease',
+            }}
+          >
+            <div style={{
+              width: '44px',
+              height: '44px',
+              borderRadius: '12px',
+              background: 'rgba(243, 156, 18, 0.15)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '22px',
+            }}>
+              🔥
+            </div>
+            <div style={{ textAlign: 'center' }}>
+              <div>Forge</div>
+              <div style={{ fontSize: '10px', opacity: 0.6, fontWeight: '400', marginTop: '2px' }}>
+                Upgrade cards
               </div>
             </div>
           </button>
@@ -467,35 +508,36 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
           <button
             onClick={onHowToPlay}
             style={{
-              padding: '20px 24px',
+              padding: '16px 12px',
               borderRadius: '20px',
               border: '1px solid rgba(52, 152, 219, 0.3)',
               background: 'rgba(52, 152, 219, 0.1)',
               color: '#3498db',
-              fontSize: '16px',
+              fontSize: '14px',
               fontWeight: '600',
               cursor: 'pointer',
               display: 'flex',
+              flexDirection: 'column',
               alignItems: 'center',
-              gap: '12px',
+              gap: '8px',
               transition: 'all 0.3s ease',
             }}
           >
             <div style={{
-              width: '48px',
-              height: '48px',
-              borderRadius: '14px',
+              width: '44px',
+              height: '44px',
+              borderRadius: '12px',
               background: 'rgba(52, 152, 219, 0.15)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '24px',
+              fontSize: '22px',
             }}>
               📖
             </div>
-            <div style={{ textAlign: 'left' }}>
+            <div style={{ textAlign: 'center' }}>
               <div>How to Play</div>
-              <div style={{ fontSize: '11px', opacity: 0.6, fontWeight: '400', marginTop: '2px' }}>
+              <div style={{ fontSize: '10px', opacity: 0.6, fontWeight: '400', marginTop: '2px' }}>
                 Rules & tips
               </div>
             </div>
@@ -569,6 +611,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
       </div>
 
       {showShop && <Shop onClose={() => setShowShop(false)} />}
+      {showForge && <Forge onClose={() => setShowForge(false)} />}
       {showCardCreator && <CardCreator onClose={() => setShowCardCreator(false)} />}
       {showAdminReview && <AdminReview onClose={() => setShowAdminReview(false)} />}
 
