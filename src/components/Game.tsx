@@ -385,7 +385,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
     
     const currentPlayer = gameState.players[gameState.currentPlayerIndex];
     
-    if (!currentPlayer.isHuman && gameState.phase !== 'gameOver') {
+    if (!currentPlayer.isHuman && gameState.phase !== 'gameOver' && gameState.phase !== 'suddenDeath') {
       if (!isOnline && prevTurnRef.current !== gameState.turnNumber) {
         prevTurnRef.current = gameState.turnNumber;
         setTimeout(() => {
@@ -879,6 +879,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
       {gameState.phase === 'suddenDeath' && (
         <SuddenDeath
           players={gameState.players}
+          localPlayerId={isOnline ? currentUserId : undefined}
           suddenDeathHands={suddenDeathHands}
           selectedCard={selectedSuddenDeathCard}
           suddenDeathPlays={suddenDeathPlays}

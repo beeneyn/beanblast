@@ -178,6 +178,16 @@ shared/
     - Cards owned by players can be used in games
     - Full integration with deck builder
 
+17. **Sudden Death Mode:**
+    - Triggered automatically after 100 turns
+    - All surviving players reduced to 1 bean
+    - Pot and Can are emptied (removed from play)
+    - All regular cards replaced with numbered cards (1-10)
+    - Simultaneous card selection - everyone picks secretly
+    - Cards revealed at same time - highest number wins
+    - Ties result in another round with remaining cards
+    - CPU players automatically select random cards
+
 ### API Endpoints
 - POST /api/auth/signup - Create new account
 - POST /api/auth/login - Login with email/password
@@ -205,6 +215,7 @@ shared/
 - user_skins: User's purchased and equipped skins
 
 ## Recent Changes
+- December 9, 2025: Added Sudden Death mode - after 100 turns, all players get numbered cards 1-10, highest wins
 - December 8, 2025: Added Time Out card (skip opponent's next turn) and Mirror Bean card (deflect attack back to attacker)
 - December 8, 2025: Integrated custom cards into deck builder - players can toggle their cards on/off for gameplay
 - December 8, 2025: Added effect DSL executor in game engine for processing custom card actions during games

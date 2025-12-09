@@ -3,6 +3,7 @@ import { SuddenDeathCard } from '../data/cards';
 
 interface SuddenDeathProps {
   players: Player[];
+  localPlayerId?: string;
   suddenDeathHands: { [playerId: string]: SuddenDeathCard[] };
   selectedCard: SuddenDeathCard | null;
   suddenDeathPlays: { [playerId: string]: SuddenDeathCard };
@@ -13,6 +14,7 @@ interface SuddenDeathProps {
 
 export default function SuddenDeath({
   players,
+  localPlayerId,
   suddenDeathHands,
   selectedCard,
   suddenDeathPlays,
@@ -20,9 +22,11 @@ export default function SuddenDeath({
   onPlayCard,
   onReveal,
 }: SuddenDeathProps) {
-  const humanPlayer = players.find(p => p.isHuman);
-  const humanHand = humanPlayer ? suddenDeathHands[humanPlayer.id] || [] : [];
-  const humanHasPlayed = humanPlayer ? !!suddenDeathPlays[humanPlayer.id] : false;
+  const localPlayer = localPlayerId 
+    ? players.find(p => p.id === localPlayerId) 
+    : players.find(p => p.isHuman);
+  const localHand = localPlayer ? suddenDeathHands[localPlayer.id] || [] : [];
+  const localHasPlayed = localPlayer ? !!suddenDeathPlays[localPlayer.id] : false;
   
   const alivePlayers = players.filter(p => p.status !== 'eliminated');
   const allPlayed = alivePlayers.every(p => suddenDeathPlays[p.id]);
@@ -100,7 +104,7 @@ export default function SuddenDeath({
         ))}
       </div>
 
-      {!humanHasPlayed && humanHand.length > 0 && (
+      {!localHasPlayed && localHand.length > 0 && (
         <>
           <div style={{
             color: '#fff',
@@ -117,7 +121,7 @@ export default function SuddenDeath({
             marginBottom: '20px',
             maxWidth: '600px',
           }}>
-            {humanHand.map(card => (
+            {localHand.map(card => (
               <button
                 key={card.id}
                 onClick={() => onSelectCard(card)}
@@ -166,7 +170,7 @@ export default function SuddenDeath({
         </>
       )}
 
-      {humanHasPlayed && !allPlayed && (
+      {localHasPlayed && !allPlayed && (
         <div style={{
           color: '#88ff88',
           fontSize: '1.2rem',
