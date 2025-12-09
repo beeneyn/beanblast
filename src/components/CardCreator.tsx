@@ -20,6 +20,120 @@ const CARD_TYPES = [
   { value: 'wildcard', label: 'Wildcard', color: '#e91e63' },
 ];
 
+const TYPE_COLORS: Record<string, { bg: string; border: string; glow: string; accent: string }> = {
+  attack: { bg: '#e74c3c', border: '#ff6b6b', glow: 'rgba(231, 76, 60, 0.5)', accent: '#c0392b' },
+  steal: { bg: '#f39c12', border: '#ffd93d', glow: 'rgba(243, 156, 18, 0.5)', accent: '#d68910' },
+  healing: { bg: '#27ae60', border: '#6bcf7f', glow: 'rgba(39, 174, 96, 0.5)', accent: '#1e8449' },
+  defense: { bg: '#3498db', border: '#74b9ff', glow: 'rgba(52, 152, 219, 0.5)', accent: '#2980b9' },
+  special: { bg: '#9b59b6', border: '#c39bd3', glow: 'rgba(155, 89, 182, 0.5)', accent: '#8e44ad' },
+  wildcard: { bg: '#ff6b6b', border: '#fff', glow: 'rgba(255, 255, 255, 0.6)', accent: '#e74c3c' },
+};
+
+const TYPE_ICONS: Record<string, string> = {
+  attack: '⚔️',
+  steal: '🫳',
+  healing: '💚',
+  defense: '🛡️',
+  special: '✨',
+  wildcard: '🎲',
+};
+
+function CardPreview({ name, type, actionCost, description }: { name: string; type: string; actionCost: number; description: string }) {
+  const colors = TYPE_COLORS[type] || TYPE_COLORS.attack;
+  const icon = TYPE_ICONS[type] || '🎴';
+  const isWildcard = type === 'wildcard';
+  
+  return (
+    <div style={{
+      width: '140px',
+      height: '200px',
+      borderRadius: '12px',
+      padding: '10px',
+      display: 'flex',
+      flexDirection: 'column',
+      position: 'relative',
+      background: isWildcard
+        ? 'linear-gradient(135deg, #ff6b6b, #ffd93d, #6bcf7f, #74b9ff, #c39bd3, #ff6b6b)'
+        : `linear-gradient(135deg, ${colors.bg} 0%, ${colors.accent} 100%)`,
+      backgroundSize: isWildcard ? '300% 300%' : undefined,
+      animation: isWildcard ? 'rainbowShift 3s ease infinite' : undefined,
+      border: `3px solid ${colors.border}`,
+      boxShadow: `0 4px 15px ${colors.glow}, inset 0 1px 0 rgba(255,255,255,0.2)`,
+      margin: '0 auto',
+    }}>
+      <div style={{
+        position: 'absolute',
+        top: '6px',
+        right: '8px',
+        background: 'rgba(0,0,0,0.4)',
+        borderRadius: '6px',
+        padding: '2px 6px',
+        fontSize: '10px',
+        color: '#fff',
+        fontWeight: 'bold',
+      }}>
+        {actionCost}⚡
+      </div>
+      
+      <div style={{
+        fontSize: '28px',
+        textAlign: 'center',
+        marginBottom: '6px',
+        textShadow: '0 2px 4px rgba(0,0,0,0.3)',
+      }}>
+        {icon}
+      </div>
+      
+      <div style={{
+        fontSize: '11px',
+        fontWeight: 'bold',
+        textAlign: 'center',
+        color: '#fff',
+        textShadow: '0 1px 2px rgba(0,0,0,0.5)',
+        marginBottom: '4px',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+      }}>
+        {name}
+      </div>
+      
+      <div style={{
+        fontSize: '9px',
+        color: 'rgba(255,255,255,0.9)',
+        textAlign: 'center',
+        padding: '2px 4px',
+        background: 'rgba(0,0,0,0.2)',
+        borderRadius: '4px',
+        marginBottom: '6px',
+      }}>
+        {type.charAt(0).toUpperCase() + type.slice(1)}
+      </div>
+      
+      <div style={{
+        flex: 1,
+        background: 'rgba(0,0,0,0.25)',
+        borderRadius: '6px',
+        padding: '6px',
+        overflow: 'hidden',
+      }}>
+        <div style={{
+          fontSize: '8px',
+          color: 'rgba(255,255,255,0.9)',
+          lineHeight: '1.3',
+          textAlign: 'center',
+          overflow: 'hidden',
+          display: '-webkit-box',
+          WebkitLineClamp: 5,
+          WebkitBoxOrient: 'vertical',
+        }}>
+          {description || 'No effects configured'}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function CardCreator({ onClose, onCardCreated }: CardCreatorProps) {
   const { user } = useAuth();
   const [cardName, setCardName] = useState('');
@@ -506,6 +620,16 @@ export default function CardCreator({ onClose, onCardCreated }: CardCreatorProps
                 <div style={{ color: '#fff', fontSize: '13px' }}>
                   {effectDsl.length > 0 ? generateEffectDescription(effectDsl) : 'No effects configured'}
                 </div>
+              </div>
+
+              <div style={{ marginBottom: '20px' }}>
+                <div style={{ color: '#aaa', marginBottom: '10px', fontSize: '14px' }}>Card Preview:</div>
+                <CardPreview
+                  name={cardName || 'Card Name'}
+                  type={cardType}
+                  actionCost={actionCost}
+                  description={cardDescription || generateEffectDescription(effectDsl)}
+                />
               </div>
 
               {validationErrors.length > 0 && (
