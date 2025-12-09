@@ -10,6 +10,7 @@ export interface CardEffect {
   addToPot?: number;
   halfBeansToPot?: boolean;
   takeJackpot?: boolean;
+  maxTake?: number;
   blockAttack?: boolean;
   deflectAttack?: boolean;
   skipOpponentTurn?: boolean;
@@ -97,7 +98,9 @@ const CARD_DEFINITIONS = [
   { name: 'Coffee Bean', type: 'healing', description: 'Gain +2 Actions this turn.', effect: { extraActions: 2 }, emoji: '☕', color: '#8b4513' },
   { name: 'Time Out', type: 'special', description: "Skip an opponent's next turn!", effect: { skipOpponentTurn: true }, emoji: '⏭️', color: '#e67e22' },
   { name: 'Tin Can', type: 'defense', description: 'Negate an incoming attack.', effect: { blockAttack: true }, emoji: '🛡️', color: '#3498db' },
-  { name: 'Mirror Bean', type: 'defense', description: 'Deflect! Block the attack and deal it back to the attacker.', effect: { deflectAttack: true }, emoji: '🪞', color: '#3498db' },
+  { name: 'Pickpocket', type: 'steal', description: 'Steal 2 beans from an opponent. Ghosts can play this!', effect: { steal: 2 }, emoji: '🕵️', color: '#f39c12' },
+  { name: 'Bean Heist', type: 'steal', description: 'Steal 3 beans from an opponent! Ghosts can play this!', effect: { steal: 3 }, emoji: '🦹', color: '#e74c3c' },
+  { name: 'Pot Raid', type: 'steal', description: 'Take 2 beans from The Pot. Ghosts can play this!', effect: { takeJackpot: true, maxTake: 2 }, emoji: '🏴‍☠️', color: '#9b59b6' },
   { name: 'Kick The Can', type: 'special', description: 'Add 3 Beans from The Can to The Pot.', effect: { addToPot: 3 }, emoji: '🦵', color: '#e67e22' },
   { name: 'Market Crash', type: 'special', description: 'Every player loses half their beans to The Pot.', effect: { halfBeansToPot: true }, emoji: '📉', color: '#8e44ad' },
   { name: 'The Big Spoon', type: 'special', description: 'JACKPOT! Take all beans from The Pot. Ghosts can play this!', effect: { takeJackpot: true }, emoji: '🥄', color: '#f1c40f' },
@@ -113,7 +116,9 @@ const BASE_CARD_COUNTS: { [cardName: string]: number } = {
   'Coffee Bean': 3,
   'Time Out': 2,
   'Tin Can': 6,
-  'Mirror Bean': 2,
+  'Pickpocket': 3,
+  'Bean Heist': 2,
+  'Pot Raid': 2,
   'Kick The Can': 3,
   'Market Crash': 2,
   'The Big Spoon': 2,
@@ -699,10 +704,11 @@ function resolveCardEffect(
   }
   
   if (card.effect.takeJackpot) {
-    const jackpot = state.pot;
+    const maxTake = card.effect.maxTake;
+    const jackpot = maxTake ? Math.min(state.pot, maxTake) : state.pot;
     attacker.beans += jackpot;
-    state.pot = 0;
-    log += ` JACKPOT! Took ${jackpot} beans!`;
+    state.pot -= jackpot;
+    log += maxTake ? ` Raided ${jackpot} beans from the Pot!` : ` JACKPOT! Took ${jackpot} beans!`;
   }
   
   if (card.effect.skipOpponentTurn && target) {

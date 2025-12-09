@@ -113,6 +113,16 @@ const CARD_UPGRADES = [
     emoji: '🛡️',
   },
   {
+    id: 'upgrade-tin-can-2',
+    baseCardName: 'Tin Can',
+    upgradedName: 'Mirror Can',
+    upgradeLevel: 2,
+    description: 'Deflect! Block the attack and deal it back to the attacker.',
+    price: 750,
+    effect: { deflectAttack: true },
+    emoji: '🪞',
+  },
+  {
     id: 'upgrade-bean-bomb-1',
     baseCardName: 'Bean Bomb',
     upgradedName: 'Bean Bomb+',
