@@ -28,6 +28,16 @@ export default function SuddenDeath({
   const localHand = localPlayer ? suddenDeathHands[localPlayer.id] || [] : [];
   const localHasPlayed = localPlayer ? !!suddenDeathPlays[localPlayer.id] : false;
   
+  // Get cards already played by other players (to disable them)
+  const usedValues = new Set(
+    Object.entries(suddenDeathPlays)
+      .filter(([playerId]) => playerId !== localPlayer?.id)
+      .map(([, card]) => card.value)
+  );
+  
+  // Filter available cards (exclude cards with values already played by others)
+  const availableCards = localHand.filter(card => !usedValues.has(card.value));
+  
   const alivePlayers = players.filter(p => p.status !== 'eliminated');
   const allPlayed = alivePlayers.every(p => suddenDeathPlays[p.id]);
   
@@ -65,13 +75,20 @@ export default function SuddenDeath({
           fontSize: '1.2rem',
           marginBottom: '5px',
         }}>
-          Turn 100 reached! Everyone has 1 bean remaining.
+          Everyone has 1 bean remaining!
         </p>
         <p style={{
           color: '#ccaaaa',
           fontSize: '1rem',
         }}>
-          Select a numbered card. Highest number wins!
+          Pick a number - a random winning number will be drawn!
+        </p>
+        <p style={{
+          color: '#aa8888',
+          fontSize: '0.9rem',
+          marginTop: '5px',
+        }}>
+          Each number can only be picked by one player.
         </p>
       </div>
 
@@ -104,7 +121,7 @@ export default function SuddenDeath({
         ))}
       </div>
 
-      {!localHasPlayed && localHand.length > 0 && (
+      {!localHasPlayed && availableCards.length > 0 && (
         <>
           <div style={{
             color: '#fff',
@@ -121,7 +138,7 @@ export default function SuddenDeath({
             marginBottom: '20px',
             maxWidth: '600px',
           }}>
-            {localHand.map(card => (
+            {availableCards.map(card => (
               <button
                 key={card.id}
                 onClick={() => onSelectCard(card)}

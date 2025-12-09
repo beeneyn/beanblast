@@ -875,13 +875,22 @@ export const useGameState = () => {
     const newPlays: { [playerId: string]: SuddenDeathCard } = { ...suddenDeathPlays };
     const newHands: { [playerId: string]: SuddenDeathCard[] } = { ...suddenDeathHands };
     
+    // Get values already used by other players
+    const usedValues = new Set(Object.values(newPlays).map(card => card.value));
+    
     cpuPlayers.forEach(cpu => {
       if (!newPlays[cpu.id] && newHands[cpu.id]?.length > 0) {
-        const randomIndex = Math.floor(Math.random() * newHands[cpu.id].length);
-        const chosenCard = newHands[cpu.id][randomIndex];
-        newPlays[cpu.id] = chosenCard;
-        newHands[cpu.id] = newHands[cpu.id].filter(c => c.id !== chosenCard.id);
-        addLog(`${cpu.name} locked in their card.`);
+        // Filter out cards with values already used by others
+        const availableCards = newHands[cpu.id].filter(c => !usedValues.has(c.value));
+        
+        if (availableCards.length > 0) {
+          const randomIndex = Math.floor(Math.random() * availableCards.length);
+          const chosenCard = availableCards[randomIndex];
+          newPlays[cpu.id] = chosenCard;
+          newHands[cpu.id] = newHands[cpu.id].filter(c => c.id !== chosenCard.id);
+          usedValues.add(chosenCard.value); // Mark this value as used for next CPU
+          addLog(`${cpu.name} locked in their card.`);
+        }
       }
     });
     
@@ -902,25 +911,24 @@ export const useGameState = () => {
     
     addLog('🎴 Revealing all cards...');
     
-    let highestValue = 0;
-    let winners: Player[] = [];
-    
+    // Show all played cards
     alivePlayers.forEach(player => {
       const card = suddenDeathPlays[player.id];
       if (card) {
         addLog(`${player.name} played: ${card.value}`);
-        if (card.value > highestValue) {
-          highestValue = card.value;
-          winners = [player];
-        } else if (card.value === highestValue) {
-          winners.push(player);
-        }
       }
     });
     
+    // Pick a random winning number (1-10)
+    const winningNumber = Math.floor(Math.random() * 10) + 1;
+    addLog(`🎲 The winning number is: ${winningNumber}!`);
+    
+    // Find all players who played the winning number
+    const winners = alivePlayers.filter(p => suddenDeathPlays[p.id]?.value === winningNumber);
+    
     if (winners.length === 1) {
       const winner = winners[0];
-      addLog(`🏆 ${winner.name} WINS SUDDEN DEATH with ${highestValue}!`);
+      addLog(`🏆 ${winner.name} WINS SUDDEN DEATH with ${winningNumber}!`);
       triggerConfetti();
       
       setGameState(prev => prev ? {
@@ -933,9 +941,26 @@ export const useGameState = () => {
           winner: winner,
         },
       } : null);
+    } else if (winners.length > 1) {
+      // Multiple players had the winning number - this shouldn't happen with unique cards
+      // but handle it just in case by picking randomly
+      const randomWinner = winners[Math.floor(Math.random() * winners.length)];
+      addLog(`🏆 ${randomWinner.name} WINS SUDDEN DEATH with ${winningNumber}!`);
+      triggerConfetti();
+      
+      setGameState(prev => prev ? {
+        ...prev,
+        phase: 'gameOver',
+        winner: randomWinner,
+        suddenDeath: {
+          ...prev.suddenDeath!,
+          revealed: true,
+          winner: randomWinner,
+        },
+      } : null);
     } else {
-      addLog(`⚔️ TIE! ${winners.map(w => w.name).join(' and ')} both played ${highestValue}!`);
-      addLog('Another round! Play your next card...');
+      // No one had the winning number - another round!
+      addLog(`❌ No one had ${winningNumber}! Another round begins...`);
       
       setSuddenDeathPlays({});
       setSelectedSuddenDeathCard(null);

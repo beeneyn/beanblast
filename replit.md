@@ -185,10 +185,11 @@ shared/
     - All surviving players reduced to 1 bean
     - Pot and Can are emptied (removed from play)
     - All regular cards replaced with numbered cards (1-10)
-    - Simultaneous card selection - everyone picks secretly
-    - Cards revealed at same time - highest number wins
-    - Ties result in another round with remaining cards
-    - CPU players automatically select random cards
+    - Each number can only be picked by one player (unique selections enforced)
+    - A random winning number (1-10) is drawn after all players lock in
+    - If someone has the winning number, they win instantly
+    - If no one has the winning number, another round begins
+    - CPU players automatically select random available cards
 
 ### API Endpoints
 - POST /api/auth/signup - Create new account
