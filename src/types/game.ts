@@ -20,6 +20,7 @@ export interface RulesConfig {
   suddenDeathTurn: number;
   enabledExpansions: string[];
   customCardIds: string[];
+  disableUpgradedCards: boolean;
   cardCounts: {
     [cardName: string]: number;
   };
@@ -62,6 +63,7 @@ export const DEFAULT_RULES: RulesConfig = {
   suddenDeathTurn: 100,
   enabledExpansions: [],
   customCardIds: [],
+  disableUpgradedCards: false,
   cardCounts: { ...BASE_CARD_COUNTS },
 };
 

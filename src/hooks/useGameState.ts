@@ -70,7 +70,7 @@ export const useGameState = () => {
     let playerUpgrades = deckAssets?.upgrades;
     let customCards = deckAssets?.customCards;
     
-    if (!deckAssets) {
+    if (!deckAssets && !rules.disableUpgradedCards) {
       try {
         const res = await fetch('/api/player/deck-assets');
         if (res.ok) {
@@ -93,6 +93,10 @@ export const useGameState = () => {
       } catch (error) {
         console.log('Could not fetch deck assets, using base cards');
       }
+    }
+    
+    if (rules.disableUpgradedCards) {
+      playerUpgrades = undefined;
     }
     
     let deck = createDeck(rules.cardCounts, playerUpgrades, customCards);

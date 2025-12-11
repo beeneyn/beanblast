@@ -457,6 +457,30 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
                 </label>
               </div>
 
+              <div
+                style={{ display: "flex", alignItems: "center", gap: "8px" }}
+              >
+                <input
+                  type="checkbox"
+                  id="disableUpgradedCards"
+                  checked={rules.disableUpgradedCards || false}
+                  onChange={(e) =>
+                    updateRule("disableUpgradedCards", e.target.checked)
+                  }
+                  style={{ width: "18px", height: "18px", cursor: "pointer" }}
+                />
+                <label
+                  htmlFor="disableUpgradedCards"
+                  style={{
+                    color: "#f5deb3",
+                    fontSize: "13px",
+                    cursor: "pointer",
+                  }}
+                >
+                  Disable Upgraded Cards (use base cards only)
+                </label>
+              </div>
+
               <div>
                 <label
                   style={{

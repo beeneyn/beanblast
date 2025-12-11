@@ -552,6 +552,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/leaderboard', async (req, res) => {
+    try {
+      const limit = Math.min(Math.max(parseInt(req.query.limit as string) || 50, 1), 100);
+      const leaderboard = await storage.getLeaderboard(limit);
+      
+      const getRankTier = (elo: number) => {
+        if (elo >= 2000) return { tier: 'Legend', emoji: '🏆', color: '#ffd700' };
+        if (elo >= 1800) return { tier: 'Diamond', emoji: '💎', color: '#b9f2ff' };
+        if (elo >= 1600) return { tier: 'Platinum', emoji: '🔷', color: '#e5e4e2' };
+        if (elo >= 1400) return { tier: 'Gold', emoji: '🥇', color: '#ffd700' };
+        if (elo >= 1200) return { tier: 'Silver', emoji: '🥈', color: '#c0c0c0' };
+        if (elo >= 1000) return { tier: 'Bronze', emoji: '🥉', color: '#cd7f32' };
+        if (elo >= 800) return { tier: 'Iron', emoji: '⚙️', color: '#6b6b6b' };
+        return { tier: 'Unranked', emoji: '📊', color: '#555' };
+      };
+      
+      const leaderboardWithRanks = leaderboard.map((player, index) => ({
+        ...player,
+        rank: index + 1,
+        ...getRankTier(player.elo),
+      }));
+      
+      res.json({ leaderboard: leaderboardWithRanks });
+    } catch (error) {
+      console.error("Get leaderboard error:", error);
+      res.status(500).json({ error: "Failed to fetch leaderboard" });
+    }
+  });
+
   app.post('/api/custom-cards', isAuthenticated, async (req, res) => {
     try {
       const userId = req.session.userId!;
@@ -1094,48 +1123,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         avatar: p.avatar || undefined,
       }));
 
-      const hostAssets = await storage.getUserDeckAssets(req.session.userId!);
-      
       const playerUpgrades = new Map<string, { upgradedName: string; description: string; effect: Record<string, unknown>; emoji: string }>();
-      hostAssets.upgrades.forEach((upgrade, baseCardName) => {
-        playerUpgrades.set(baseCardName, {
-          upgradedName: upgrade.upgradedName,
-          description: upgrade.description || '',
-          effect: upgrade.effect as Record<string, unknown>,
-          emoji: upgrade.emoji || '⬆️',
+      
+      if (!rules.disableUpgradedCards) {
+        const hostAssets = await storage.getUserDeckAssets(req.session.userId!);
+        hostAssets.upgrades.forEach((upgrade, baseCardName) => {
+          playerUpgrades.set(baseCardName, {
+            upgradedName: upgrade.upgradedName,
+            description: upgrade.description || '',
+            effect: upgrade.effect as Record<string, unknown>,
+            emoji: upgrade.emoji || '⬆️',
+          });
         });
-      });
-
-      if (hostAssets.customCards && hostAssets.customCards.length > 0) {
-        if (!rules.customCards) {
-          rules.customCards = [];
-        }
-        for (const dbCard of hostAssets.customCards) {
-          const alreadyIncluded = rules.customCards.some(c => c.id === dbCard.id);
-          if (!alreadyIncluded) {
-            rules.customCards.push({
-              id: dbCard.id,
-              name: dbCard.name,
-              type: dbCard.cardType,
-              description: dbCard.description || '',
-              actionCost: dbCard.actionCost,
-              effect: {},
-              emoji: dbCard.cardType === 'attack' ? '⚔️' :
-                     dbCard.cardType === 'healing' ? '💚' :
-                     dbCard.cardType === 'defense' ? '🛡️' :
-                     dbCard.cardType === 'steal' ? '🌯' :
-                     dbCard.cardType === 'special' ? '✨' : '🌈',
-              color: dbCard.cardType === 'attack' ? '#e74c3c' :
-                     dbCard.cardType === 'healing' ? '#27ae60' :
-                     dbCard.cardType === 'defense' ? '#3498db' :
-                     dbCard.cardType === 'steal' ? '#f39c12' :
-                     dbCard.cardType === 'special' ? '#9b59b6' : '#9b59b6',
-              isCustom: true,
-              effectDsl: dbCard.effectDsl as any[],
-            });
-          }
-        }
       }
+
+      rules.customCards = [];
+      rules.customCardIds = [];
 
       const gameState = initializeServerGame(game.id, playerInfos, rules, playerUpgrades);
       activeGames.set(game.id, gameState);

@@ -42,7 +42,7 @@ export interface IStorage {
   recordWin(id: string, coinsEarned: number, eloChange: number): Promise<User | undefined>;
   recordGamePlayed(id: string, eloChange: number): Promise<User | undefined>;
   updateElo(id: string, newElo: number): Promise<User | undefined>;
-  getLeaderboard(limit?: number): Promise<User[]>;
+  getLeaderboard(limit?: number): Promise<{ id: string; username: string; elo: number; peakElo: number; wins: number; gamesPlayed: number }[]>;
   
   createGame(game: InsertGame): Promise<Game>;
   getGame(id: string): Promise<Game | undefined>;
@@ -157,14 +157,6 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return user;
-  }
-
-  async getLeaderboard(limit: number = 100): Promise<User[]> {
-    return await db
-      .select()
-      .from(users)
-      .orderBy(desc(users.elo))
-      .limit(limit);
   }
 
   async createGame(gameData: InsertGame): Promise<Game> {
@@ -533,6 +525,30 @@ export class DatabaseStorage implements IStorage {
       upgrades: upgradesByBaseCard,
       customCards: deckBuildingCards,
     };
+  }
+
+  async getLeaderboard(limit: number = 50): Promise<{ id: string; username: string; elo: number; peakElo: number; wins: number; gamesPlayed: number }[]> {
+    const results = await db
+      .select({
+        id: users.id,
+        username: users.username,
+        elo: users.elo,
+        peakElo: users.peakElo,
+        gamesWon: users.gamesWon,
+        gamesPlayed: users.gamesPlayed,
+      })
+      .from(users)
+      .orderBy(desc(users.elo))
+      .limit(limit);
+    
+    return results.map(r => ({
+      id: r.id,
+      username: r.username,
+      elo: r.elo ?? 1000,
+      peakElo: r.peakElo ?? 1000,
+      wins: r.gamesWon ?? 0,
+      gamesPlayed: r.gamesPlayed ?? 0,
+    }));
   }
 }
 

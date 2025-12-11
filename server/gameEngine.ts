@@ -66,6 +66,7 @@ export interface RulesConfig {
   enabledExpansions: string[];
   customCardIds: string[];
   customCards?: Card[];
+  disableUpgradedCards?: boolean;
   cardCounts: { [cardName: string]: number };
 }
 

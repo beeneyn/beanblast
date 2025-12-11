@@ -5,6 +5,7 @@ import { Shop } from './Shop';
 import Forge from './Forge';
 import CardCreator from './CardCreator';
 import AdminReview from './AdminReview';
+import { Leaderboard } from './Leaderboard';
 
 interface MainMenuProps {
   onPlayOffline: () => void;
@@ -22,6 +23,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
   const [showForge, setShowForge] = useState(false);
   const [showCardCreator, setShowCardCreator] = useState(false);
   const [showAdminReview, setShowAdminReview] = useState(false);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
   const musicStartedRef = useRef(false);
 
   useEffect(() => {
@@ -588,6 +590,43 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
               </div>
             </button>
 
+            <button
+              onClick={() => { playSound('buttonClick'); setShowLeaderboard(true); }}
+              style={{
+                padding: '20px 24px',
+                borderRadius: '20px',
+                border: '1px solid rgba(241, 196, 15, 0.3)',
+                background: 'rgba(241, 196, 15, 0.1)',
+                color: '#f1c40f',
+                fontSize: '16px',
+                fontWeight: '600',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                transition: 'all 0.3s ease',
+              }}
+            >
+              <div style={{
+                width: '48px',
+                height: '48px',
+                borderRadius: '14px',
+                background: 'rgba(241, 196, 15, 0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '24px',
+              }}>
+                🏆
+              </div>
+              <div style={{ textAlign: 'left' }}>
+                <div>Leaderboard</div>
+                <div style={{ fontSize: '11px', opacity: 0.6, fontWeight: '400', marginTop: '2px' }}>
+                  ELO rankings
+                </div>
+              </div>
+            </button>
+
           </div>
         )}
 
@@ -614,6 +653,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
       {showForge && <Forge onClose={() => setShowForge(false)} />}
       {showCardCreator && <CardCreator onClose={() => setShowCardCreator(false)} />}
       {showAdminReview && <AdminReview onClose={() => setShowAdminReview(false)} />}
+      {showLeaderboard && <Leaderboard onClose={() => setShowLeaderboard(false)} currentUserId={user?.id} />}
 
       <div style={{
         marginTop: '48px',
