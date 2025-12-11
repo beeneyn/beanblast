@@ -121,6 +121,7 @@ const CARD_DEFINITIONS = [
   { name: 'The Big Spoon', type: 'special', description: 'JACKPOT! Take all beans from The Pot. Ghosts can play this!', effect: { takeJackpot: true }, emoji: '🥄', color: '#f1c40f' },
   { name: 'Mind Scramble', type: 'special', description: "Scramble their brain! Jumble all letters on opponent's cards.", effect: { jumbleLetters: true }, emoji: '🌀', color: '#9b59b6' },
   { name: 'Blind Bean', type: 'special', description: "Blinding attack! Hide opponent's cards face-down.", effect: { hideCards: true }, emoji: '🙈', color: '#8e44ad' },
+  { name: 'Effect Card', type: 'wildcard', description: "CHAOS! Scramble AND hide opponent's cards for 3 turns!", effect: { jumbleLetters: true, hideCards: true }, emoji: '🎭', color: 'rainbow' },
 ];
 
 const BASE_CARD_COUNTS: { [cardName: string]: number } = {
@@ -141,6 +142,7 @@ const BASE_CARD_COUNTS: { [cardName: string]: number } = {
   'The Big Spoon': 2,
   'Mind Scramble': 2,
   'Blind Bean': 2,
+  'Effect Card': 2,
 };
 
 export const DEFAULT_RULES: RulesConfig = {
@@ -759,6 +761,7 @@ function resolveCardEffect(
   }
   
   const effectDuration = state.rules?.effectDuration ?? 3;
+  const hasBothEffects = card.effect.jumbleLetters && card.effect.hideCards && target;
   
   if (card.effect.jumbleLetters && target) {
     if (!target.activeEffects) target.activeEffects = [];
@@ -768,7 +771,9 @@ function resolveCardEffect(
       turnsRemaining: effectDuration,
       sourcePlayerId: attacker.id
     });
-    log += ` ${target.name}'s cards are scrambled for ${effectDuration} turns!`;
+    if (!hasBothEffects) {
+      log += ` ${target.name}'s cards are scrambled for ${effectDuration} turns!`;
+    }
   }
   
   if (card.effect.hideCards && target) {
@@ -779,7 +784,13 @@ function resolveCardEffect(
       turnsRemaining: effectDuration,
       sourcePlayerId: attacker.id
     });
-    log += ` ${target.name}'s cards are hidden for ${effectDuration} turns!`;
+    if (!hasBothEffects) {
+      log += ` ${target.name}'s cards are hidden for ${effectDuration} turns!`;
+    }
+  }
+  
+  if (hasBothEffects) {
+    log += ` CHAOS unleashed on ${target.name}! Cards scrambled AND hidden for ${effectDuration} turns!`;
   }
   
   const winner = checkWinner(state);

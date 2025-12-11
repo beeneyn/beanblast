@@ -31,7 +31,7 @@ const CARD_DEFINITIONS: CardDefinition[] = [
   { name: 'Wild Bean', type: 'wildcard', description: 'Random chaos! Performs a random card effect.', effect: { randomAction: true }, emoji: '🌈', color: 'rainbow' },
   { name: 'Soul Reaper', type: 'wildcard', description: 'Instantly turn an opponent into a Ghost!', effect: { instantGhost: true }, emoji: '💀', color: 'rainbow' },
   { name: 'Can Crusher', type: 'wildcard', description: 'Dump the Can! Take ALL beans from The Can for yourself.', effect: { dumpCan: true }, emoji: '💪', color: 'rainbow' },
-  { name: 'Effect Card', type: 'wildcard', description: 'CHAOS! Trigger a random screen effect on everyone!', effect: { screenEffect: true }, emoji: '🎭', color: 'rainbow' },
+  { name: 'Effect Card', type: 'wildcard', description: 'CHAOS! Scramble AND hide opponent\'s cards for 3 turns!', effect: { jumbleLetters: true, hideCards: true }, emoji: '🎭', color: 'rainbow' },
   { name: 'Equally Balanced', type: 'special', description: 'Perfect balance! All beans redistributed equally to players, pot, and can.', effect: { equallyBalanced: true }, emoji: '⚖️', color: '#9b59b6' },
   { name: 'Mind Scramble', type: 'special', description: 'Scramble their brain! Jumble all letters on opponent\'s cards for 3 turns.', effect: { jumbleLetters: true }, emoji: '🌀', color: '#9b59b6' },
   { name: 'Blind Bean', type: 'special', description: 'Blinding attack! Hide opponent\'s cards face-down for 3 turns.', effect: { hideCards: true }, emoji: '🙈', color: '#8e44ad' },

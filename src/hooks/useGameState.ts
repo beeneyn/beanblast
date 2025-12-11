@@ -666,6 +666,7 @@ export const useGameState = () => {
     }
 
     const effectDuration = currentRules.effectDuration ?? 3;
+    const hasBothEffects = card.effect.jumbleLetters && card.effect.hideCards && target;
     
     if (card.effect.jumbleLetters && target) {
       const existingEffects = newPlayers[targetIndex].activeEffects?.filter(e => e.type !== 'jumbleLetters') || [];
@@ -676,8 +677,10 @@ export const useGameState = () => {
           { type: 'jumbleLetters', turnsRemaining: effectDuration, sourcePlayerId: currentPlayer.id }
         ],
       };
-      addFloatingText('🌀 SCRAMBLED!', target.id, '#9b59b6');
-      addLog(`${currentPlayer.name} scrambled ${target.name}'s cards for ${effectDuration} turns!`);
+      if (!hasBothEffects) {
+        addFloatingText('🌀 SCRAMBLED!', target.id, '#9b59b6');
+        addLog(`${currentPlayer.name} scrambled ${target.name}'s cards for ${effectDuration} turns!`);
+      }
     }
 
     if (card.effect.hideCards && target) {
@@ -689,8 +692,16 @@ export const useGameState = () => {
           { type: 'hideCards', turnsRemaining: effectDuration, sourcePlayerId: currentPlayer.id }
         ],
       };
-      addFloatingText('🙈 BLINDED!', target.id, '#8e44ad');
-      addLog(`${currentPlayer.name} blinded ${target.name}'s cards for ${effectDuration} turns!`);
+      if (!hasBothEffects) {
+        addFloatingText('🙈 BLINDED!', target.id, '#8e44ad');
+        addLog(`${currentPlayer.name} blinded ${target.name}'s cards for ${effectDuration} turns!`);
+      }
+    }
+
+    if (hasBothEffects) {
+      addFloatingText('🎭 CHAOS!', target.id, 'rainbow');
+      addLog(`${currentPlayer.name} unleashed CHAOS on ${target.name}! Cards scrambled AND hidden for ${effectDuration} turns!`);
+      triggerConfetti();
     }
 
     if (card.effect.randomAction) {
