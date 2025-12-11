@@ -1106,6 +1106,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       });
 
+      if (hostAssets.customCards && hostAssets.customCards.length > 0) {
+        if (!rules.customCards) {
+          rules.customCards = [];
+        }
+        for (const dbCard of hostAssets.customCards) {
+          const alreadyIncluded = rules.customCards.some(c => c.id === dbCard.id);
+          if (!alreadyIncluded) {
+            rules.customCards.push({
+              id: dbCard.id,
+              name: dbCard.name,
+              type: dbCard.cardType,
+              description: dbCard.description || '',
+              actionCost: dbCard.actionCost,
+              effect: {},
+              emoji: dbCard.cardType === 'attack' ? '⚔️' :
+                     dbCard.cardType === 'healing' ? '💚' :
+                     dbCard.cardType === 'defense' ? '🛡️' :
+                     dbCard.cardType === 'steal' ? '🌯' :
+                     dbCard.cardType === 'special' ? '✨' : '🌈',
+              color: dbCard.cardType === 'attack' ? '#e74c3c' :
+                     dbCard.cardType === 'healing' ? '#27ae60' :
+                     dbCard.cardType === 'defense' ? '#3498db' :
+                     dbCard.cardType === 'steal' ? '#f39c12' :
+                     dbCard.cardType === 'special' ? '#9b59b6' : '#9b59b6',
+              isCustom: true,
+              effectDsl: dbCard.effectDsl as any[],
+            });
+          }
+        }
+      }
+
       const gameState = initializeServerGame(game.id, playerInfos, rules, playerUpgrades);
       activeGames.set(game.id, gameState);
 
