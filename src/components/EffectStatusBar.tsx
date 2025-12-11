@@ -18,9 +18,10 @@ export const EffectStatusBar = ({ activeEffects }: EffectStatusBarProps) => {
     <div style={{
       position: 'fixed',
       bottom: '20px',
-      left: '20px',
+      right: '20px',
       display: 'flex',
       flexDirection: 'column',
+      alignItems: 'flex-end',
       gap: '8px',
       zIndex: 100,
     }}>
