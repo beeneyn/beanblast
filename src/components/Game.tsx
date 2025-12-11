@@ -861,6 +861,14 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         return { filter: 'hue-rotate(180deg)', transition: 'filter 0.3s' };
       case 'grayscale':
         return { filter: 'grayscale(1)', transition: 'filter 0.3s' };
+      case 'sepia':
+        return { filter: 'sepia(1)', transition: 'filter 0.3s' };
+      case 'contrast':
+        return { filter: 'contrast(2)', transition: 'filter 0.3s' };
+      case 'saturate':
+        return { filter: 'saturate(3)', transition: 'filter 0.3s' };
+      case 'pixelate':
+        return { filter: 'blur(1px) contrast(1.5)', imageRendering: 'pixelated' as any, transition: 'filter 0.3s' };
       default:
         return {};
     }

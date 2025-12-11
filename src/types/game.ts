@@ -158,6 +158,7 @@ export interface CardEffect {
   equallyBalanced?: boolean;
   jumbleLetters?: boolean;
   hideCards?: boolean;
+  randomVisualEffect?: boolean;
 }
 
 export type PlayerStatus = 'alive' | 'ghost' | 'eliminated';

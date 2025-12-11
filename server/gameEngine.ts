@@ -16,6 +16,7 @@ export interface CardEffect {
   skipOpponentTurn?: boolean;
   jumbleLetters?: boolean;
   hideCards?: boolean;
+  randomVisualEffect?: boolean;
 }
 
 export type VisualEffectType = 'jumbleLetters' | 'hideCards';
@@ -119,9 +120,7 @@ const CARD_DEFINITIONS = [
   { name: 'Kick The Can', type: 'special', description: 'Add 3 Beans from The Can to The Pot.', effect: { addToPot: 3 }, emoji: '🦵', color: '#e67e22' },
   { name: 'Market Crash', type: 'special', description: 'Every player loses half their beans to The Pot.', effect: { halfBeansToPot: true }, emoji: '📉', color: '#8e44ad' },
   { name: 'The Big Spoon', type: 'special', description: 'JACKPOT! Take all beans from The Pot. Ghosts can play this!', effect: { takeJackpot: true }, emoji: '🥄', color: '#f1c40f' },
-  { name: 'Mind Scramble', type: 'special', description: "Scramble their brain! Jumble all letters on opponent's cards.", effect: { jumbleLetters: true }, emoji: '🌀', color: '#9b59b6' },
-  { name: 'Blind Bean', type: 'special', description: "Blinding attack! Hide opponent's cards face-down.", effect: { hideCards: true }, emoji: '🙈', color: '#8e44ad' },
-  { name: 'Effect Card', type: 'wildcard', description: "CHAOS! Scramble AND hide opponent's cards for 3 turns!", effect: { jumbleLetters: true, hideCards: true }, emoji: '🎭', color: 'rainbow' },
+  { name: 'Effect Card', type: 'wildcard', description: "CHAOS! Random visual effect - screen distortion OR scramble/hide opponent's cards!", effect: { randomVisualEffect: true }, emoji: '🎭', color: 'rainbow' },
 ];
 
 const BASE_CARD_COUNTS: { [cardName: string]: number } = {
@@ -140,8 +139,6 @@ const BASE_CARD_COUNTS: { [cardName: string]: number } = {
   'Kick The Can': 3,
   'Market Crash': 2,
   'The Big Spoon': 2,
-  'Mind Scramble': 2,
-  'Blind Bean': 2,
   'Effect Card': 2,
 };
 
@@ -791,6 +788,54 @@ function resolveCardEffect(
   
   if (hasBothEffects) {
     log += ` CHAOS unleashed on ${target.name}! Cards scrambled AND hidden for ${effectDuration} turns!`;
+  }
+  
+  if (card.effect.randomVisualEffect) {
+    const allEffects = [
+      { type: 'screen', name: 'invert', description: 'Inverted colors!' },
+      { type: 'screen', name: 'flip', description: 'Flipped screen!' },
+      { type: 'screen', name: 'shake', description: 'Earthquake!' },
+      { type: 'screen', name: 'blur', description: 'Blurry vision!' },
+      { type: 'screen', name: 'hueRotate', description: 'Psychedelic colors!' },
+      { type: 'screen', name: 'grayscale', description: 'Black & white!' },
+      { type: 'screen', name: 'sepia', description: 'Vintage vibes!' },
+      { type: 'screen', name: 'contrast', description: 'High contrast!' },
+      { type: 'screen', name: 'saturate', description: 'Super saturated!' },
+      { type: 'targeted', name: 'jumbleLetters', description: 'Scrambled cards!' },
+      { type: 'targeted', name: 'hideCards', description: 'Hidden cards!' },
+      { type: 'targeted', name: 'both', description: 'TOTAL CHAOS!' },
+    ];
+    
+    const opponents = state.players.filter(p => p.id !== attacker.id && p.status !== 'eliminated');
+    const randomEffect = allEffects[Math.floor(Math.random() * allEffects.length)];
+    
+    if (randomEffect.type === 'screen') {
+      log += ` 🎭 ${randomEffect.description}`;
+    } else if (opponents.length > 0) {
+      const randomTarget = opponents[Math.floor(Math.random() * opponents.length)];
+      
+      if (randomEffect.name === 'jumbleLetters' || randomEffect.name === 'both') {
+        if (!randomTarget.activeEffects) randomTarget.activeEffects = [];
+        randomTarget.activeEffects = randomTarget.activeEffects.filter(e => e.type !== 'jumbleLetters');
+        randomTarget.activeEffects.push({
+          type: 'jumbleLetters',
+          turnsRemaining: effectDuration,
+          sourcePlayerId: attacker.id
+        });
+      }
+      if (randomEffect.name === 'hideCards' || randomEffect.name === 'both') {
+        if (!randomTarget.activeEffects) randomTarget.activeEffects = [];
+        randomTarget.activeEffects = randomTarget.activeEffects.filter(e => e.type !== 'hideCards');
+        randomTarget.activeEffects.push({
+          type: 'hideCards',
+          turnsRemaining: effectDuration,
+          sourcePlayerId: attacker.id
+        });
+      }
+      log += ` 🎭 ${randomEffect.description} on ${randomTarget.name} for ${effectDuration} turns!`;
+    } else {
+      log += ` 🎭 Screen goes wild!`;
+    }
   }
   
   const winner = checkWinner(state);

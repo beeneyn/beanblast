@@ -704,6 +704,63 @@ export const useGameState = () => {
       triggerConfetti();
     }
 
+    if (card.effect.randomVisualEffect) {
+      const screenEffects = ['invert', 'flip', 'shake', 'blur', 'hueRotate', 'grayscale', 'sepia', 'contrast', 'saturate', 'pixelate'];
+      const allEffects = [
+        { type: 'screen', name: 'invert', description: 'Inverted colors!' },
+        { type: 'screen', name: 'flip', description: 'Flipped screen!' },
+        { type: 'screen', name: 'shake', description: 'Earthquake!' },
+        { type: 'screen', name: 'blur', description: 'Blurry vision!' },
+        { type: 'screen', name: 'hueRotate', description: 'Psychedelic colors!' },
+        { type: 'screen', name: 'grayscale', description: 'Black & white!' },
+        { type: 'screen', name: 'sepia', description: 'Vintage vibes!' },
+        { type: 'screen', name: 'contrast', description: 'High contrast!' },
+        { type: 'screen', name: 'saturate', description: 'Super saturated!' },
+        { type: 'targeted', name: 'jumbleLetters', description: 'Scrambled cards!' },
+        { type: 'targeted', name: 'hideCards', description: 'Hidden cards!' },
+        { type: 'targeted', name: 'both', description: 'TOTAL CHAOS!' },
+      ];
+      
+      const opponents = gameState.players.filter(p => p.id !== currentPlayer.id && p.status !== 'eliminated');
+      const randomEffect = allEffects[Math.floor(Math.random() * allEffects.length)];
+      
+      if (randomEffect.type === 'screen') {
+        triggerScreenEffect(randomEffect.name);
+        addLog(`${currentPlayer.name} played Effect Card! 🎭 ${randomEffect.description}`);
+      } else if (opponents.length > 0) {
+        const randomTarget = opponents[Math.floor(Math.random() * opponents.length)];
+        const randomTargetIndex = newPlayers.findIndex(p => p.id === randomTarget.id);
+        
+        if (randomEffect.name === 'jumbleLetters' || randomEffect.name === 'both') {
+          const existingEffects = newPlayers[randomTargetIndex].activeEffects?.filter(e => e.type !== 'jumbleLetters') || [];
+          newPlayers[randomTargetIndex] = {
+            ...newPlayers[randomTargetIndex],
+            activeEffects: [
+              ...existingEffects,
+              { type: 'jumbleLetters', turnsRemaining: effectDuration, sourcePlayerId: currentPlayer.id }
+            ],
+          };
+        }
+        if (randomEffect.name === 'hideCards' || randomEffect.name === 'both') {
+          const existingEffects = newPlayers[randomTargetIndex].activeEffects?.filter(e => e.type !== 'hideCards') || [];
+          newPlayers[randomTargetIndex] = {
+            ...newPlayers[randomTargetIndex],
+            activeEffects: [
+              ...existingEffects,
+              { type: 'hideCards', turnsRemaining: effectDuration, sourcePlayerId: currentPlayer.id }
+            ],
+          };
+        }
+        addFloatingText('🎭 CHAOS!', randomTarget.id, 'rainbow');
+        addLog(`${currentPlayer.name} played Effect Card on ${randomTarget.name}! 🎭 ${randomEffect.description}`);
+      } else {
+        const fallbackEffect = screenEffects[Math.floor(Math.random() * screenEffects.length)];
+        triggerScreenEffect(fallbackEffect);
+        addLog(`${currentPlayer.name} played Effect Card! 🎭 Screen goes wild!`);
+      }
+      triggerConfetti();
+    }
+
     if (card.effect.randomAction) {
       const randomEffects = [
         { effect: 'damage', action: () => {
