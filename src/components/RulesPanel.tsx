@@ -105,10 +105,10 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
 
   const cardGroups = {
     Attack: ["Flick!", "Roast", "Musical Fruit", "Bean Bomb"],
-    Steal: ["Bean Burrito"],
+    Steal: ["Bean Burrito", "Pickpocket", "Bean Heist", "Pot Raid"],
     Healing: ["Fresh Can", "Magic Stalk", "Coffee Bean", "Lucky Bean"],
     Defense: ["Tin Can"],
-    Special: ["Kick The Can", "Market Crash", "The Big Spoon", "Bean Swap", "Equally Balanced"],
+    Special: ["Kick The Can", "Market Crash", "The Big Spoon", "Bean Swap", "Equally Balanced", "Time Out", "Mind Scramble", "Blind Bean"],
     Wildcard: ["Wild Bean", "Soul Reaper", "Can Crusher", "Effect Card"],
   };
 
@@ -118,16 +118,22 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
     "Musical Fruit": "🎵",
     "Bean Bomb": "💣",
     "Bean Burrito": "🌯",
+    "Pickpocket": "🕵️",
+    "Bean Heist": "🦹",
+    "Pot Raid": "🏴‍☠️",
     "Fresh Can": "🥫",
     "Magic Stalk": "🌱",
     "Coffee Bean": "☕",
     "Lucky Bean": "🍀",
     "Tin Can": "🛡️",
+    "Time Out": "⏭️",
     "Kick The Can": "🦵",
     "Market Crash": "📉",
     "The Big Spoon": "🥄",
     "Bean Swap": "🔄",
     "Equally Balanced": "⚖️",
+    "Mind Scramble": "🌀",
+    "Blind Bean": "🙈",
     "Wild Bean": "🌈",
     "Soul Reaper": "💀",
     "Can Crusher": "💪",
@@ -501,6 +507,32 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
                     updateRule(
                       "suddenDeathTurn",
                       Math.max(0, Math.min(500, parseInt(e.target.value) || 0)),
+                    )
+                  }
+                  style={inputStyle}
+                />
+              </div>
+
+              <div>
+                <label
+                  style={{
+                    color: "#f5deb3",
+                    fontSize: "13px",
+                    display: "block",
+                    marginBottom: "4px",
+                  }}
+                >
+                  🌀 Effect Card Duration (turns)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="10"
+                  value={rules.effectDuration ?? 3}
+                  onChange={(e) =>
+                    updateRule(
+                      "effectDuration",
+                      Math.max(1, Math.min(10, parseInt(e.target.value) || 3)),
                     )
                   }
                   style={inputStyle}

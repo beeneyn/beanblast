@@ -184,7 +184,7 @@ export const useGameState = () => {
     
     const currentPlayer = gameState.players[gameState.currentPlayerIndex];
     
-    if (card.effect.damage || card.effect.steal || card.effect.discardRandom || card.effect.instantGhost || card.effect.randomAction || card.effect.swapBeans) {
+    if (card.effect.damage || card.effect.steal || card.effect.discardRandom || card.effect.instantGhost || card.effect.randomAction || card.effect.swapBeans || card.effect.jumbleLetters || card.effect.hideCards) {
       return gameState.players.filter(p => 
         p.id !== currentPlayer.id && 
         p.status !== 'eliminated' &&
@@ -665,6 +665,34 @@ export const useGameState = () => {
       triggerConfetti();
     }
 
+    const effectDuration = currentRules.effectDuration ?? 3;
+    
+    if (card.effect.jumbleLetters && target) {
+      const existingEffects = newPlayers[targetIndex].activeEffects?.filter(e => e.type !== 'jumbleLetters') || [];
+      newPlayers[targetIndex] = {
+        ...newPlayers[targetIndex],
+        activeEffects: [
+          ...existingEffects,
+          { type: 'jumbleLetters', turnsRemaining: effectDuration, sourcePlayerId: currentPlayer.id }
+        ],
+      };
+      addFloatingText('🌀 SCRAMBLED!', target.id, '#9b59b6');
+      addLog(`${currentPlayer.name} scrambled ${target.name}'s cards for ${effectDuration} turns!`);
+    }
+
+    if (card.effect.hideCards && target) {
+      const existingEffects = newPlayers[targetIndex].activeEffects?.filter(e => e.type !== 'hideCards') || [];
+      newPlayers[targetIndex] = {
+        ...newPlayers[targetIndex],
+        activeEffects: [
+          ...existingEffects,
+          { type: 'hideCards', turnsRemaining: effectDuration, sourcePlayerId: currentPlayer.id }
+        ],
+      };
+      addFloatingText('🙈 BLINDED!', target.id, '#8e44ad');
+      addLog(`${currentPlayer.name} blinded ${target.name}'s cards for ${effectDuration} turns!`);
+    }
+
     if (card.effect.randomAction) {
       const randomEffects = [
         { effect: 'damage', action: () => {
@@ -755,7 +783,7 @@ export const useGameState = () => {
     const currentPlayer = gameState.players[gameState.currentPlayerIndex];
     if (!canPlayCard(currentPlayer, card)) return;
 
-    const needsTarget = card.effect.damage || card.effect.steal || card.effect.discardRandom || card.effect.instantGhost || card.effect.randomAction || card.effect.swapBeans;
+    const needsTarget = card.effect.damage || card.effect.steal || card.effect.discardRandom || card.effect.instantGhost || card.effect.randomAction || card.effect.swapBeans || card.effect.jumbleLetters || card.effect.hideCards;
     
     if (needsTarget && !targetId) {
       const validTargets = getValidTargets(card);
@@ -871,8 +899,19 @@ export const useGameState = () => {
       if (nextIndex === gameState.currentPlayerIndex) break;
     }
 
+    const updatedPlayers = gameState.players.map((player, index) => {
+      if (index === gameState.currentPlayerIndex && player.activeEffects && player.activeEffects.length > 0) {
+        const updatedEffects = player.activeEffects
+          .map(e => ({ ...e, turnsRemaining: e.turnsRemaining - 1 }))
+          .filter(e => e.turnsRemaining > 0);
+        return { ...player, activeEffects: updatedEffects };
+      }
+      return player;
+    });
+
     setGameState({
       ...gameState,
+      players: updatedPlayers,
       currentPlayerIndex: nextIndex,
       phase: 'draw',
       actionsRemaining: currentRules.actionsPerTurn,
@@ -1089,6 +1128,7 @@ export const useGameState = () => {
       status: (p.status as 'alive' | 'ghost' | 'eliminated') || 'alive',
       isHuman: !p.isCpu,
       avatar: p.avatar || PLAYER_AVATARS[index % PLAYER_AVATARS.length],
+      activeEffects: p.activeEffects || [],
     }));
 
     setGameState({

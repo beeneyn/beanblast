@@ -1,4 +1,4 @@
-import { Card as CardType } from '../types/game';
+import { Card as CardType, VisualEffectType } from '../types/game';
 
 export interface CardSkinStyle {
   background?: string;
@@ -20,7 +20,19 @@ interface CardProps {
   index?: number;
   totalCards?: number;
   skinStyle?: CardSkinStyle | null;
+  activeEffects?: VisualEffectType[];
 }
+
+const jumbleText = (text: string): string => {
+  return text.split('').map(char => {
+    if (char === ' ') return ' ';
+    if (!/[a-zA-Z]/.test(char)) return char;
+    const chars = 'abcdefghijklmnopqrstuvwxyz';
+    const isUpper = char === char.toUpperCase();
+    const random = chars[Math.floor(Math.random() * chars.length)];
+    return isUpper ? random.toUpperCase() : random;
+  }).join('');
+};
 
 const getArcParams = (totalCards: number) => {
   if (totalCards <= 4) {
@@ -72,7 +84,14 @@ const getTypeName = (type: string): string => {
   return type.charAt(0).toUpperCase() + type.slice(1);
 };
 
-export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSelected = false, isDiscardTarget = false, rotation = 0, index = 0, totalCards = 1, skinStyle }: CardProps) => {
+export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSelected = false, isDiscardTarget = false, rotation = 0, index = 0, totalCards = 1, skinStyle, activeEffects = [] }: CardProps) => {
+  const hasJumble = activeEffects.includes('jumbleLetters');
+  const hasHide = activeEffects.includes('hideCards');
+  
+  const displayName = hasJumble ? jumbleText(card.name) : card.name;
+  const displayDescription = hasJumble ? jumbleText(card.description) : card.description;
+  
+  const effectivelyBack = isBack || hasHide;
   const typeColors: Record<string, { bg: string; border: string; glow: string; accent: string }> = {
     attack: { bg: '#e74c3c', border: '#ff6b6b', glow: 'rgba(231, 76, 60, 0.5)', accent: '#c0392b' },
     steal: { bg: '#f39c12', border: '#ffd93d', glow: 'rgba(243, 156, 18, 0.5)', accent: '#d68910' },
@@ -102,11 +121,11 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
   const selectedAngle = cardAngle * 0.3;
   const selectedY = y - 50;
 
-  if (isBack) {
+  if (effectivelyBack) {
     const defaultBackStyle = {
-      background: 'linear-gradient(145deg, #2c3e50, #1a252f)',
-      border: '3px solid #4a6278',
-      boxShadow: '0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)',
+      background: hasHide ? 'linear-gradient(145deg, #8e44ad, #9b59b6)' : 'linear-gradient(145deg, #2c3e50, #1a252f)',
+      border: hasHide ? '3px solid #c39bd3' : '3px solid #4a6278',
+      boxShadow: hasHide ? '0 4px 8px rgba(142, 68, 173, 0.5), inset 0 1px 0 rgba(255,255,255,0.2)' : '0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)',
     };
     
     const backStyle = skinStyle ? {
@@ -209,8 +228,9 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
             textShadow: '0 1px 3px rgba(0,0,0,0.4)',
             letterSpacing: '0.5px',
             marginBottom: `${4 * cardScale}px`,
+            color: hasJumble ? '#ff69b4' : 'white',
           }}>
-            {card.name}
+            {displayName}
           </div>
 
           <div style={{
@@ -241,8 +261,9 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
             marginBottom: `${4 * cardScale}px`,
             lineHeight: 1.2,
             textShadow: '0 1px 2px rgba(0,0,0,0.3)',
+            color: hasJumble ? '#ff69b4' : 'white',
           }}>
-            {card.description}
+            {displayDescription}
           </div>
 
           <div style={{ 

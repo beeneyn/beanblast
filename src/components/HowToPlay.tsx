@@ -413,7 +413,7 @@ const CardsTab = () => (
         <CardInfo 
           emoji="🎭" 
           name="Effect Card" 
-          description="CHAOS! Trigger a random screen effect on everyone"
+          description="CHAOS CHAOS! Trigger a random screen effect on everyone"
           color="rainbow"
           tip="Pure chaos! Inverts colors, flips screen, shakes, blurs - surprises everyone!"
           count={1}

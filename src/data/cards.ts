@@ -33,6 +33,8 @@ const CARD_DEFINITIONS: CardDefinition[] = [
   { name: 'Can Crusher', type: 'wildcard', description: 'Dump the Can! Take ALL beans from The Can for yourself.', effect: { dumpCan: true }, emoji: '💪', color: 'rainbow' },
   { name: 'Effect Card', type: 'wildcard', description: 'CHAOS! Trigger a random screen effect on everyone!', effect: { screenEffect: true }, emoji: '🎭', color: 'rainbow' },
   { name: 'Equally Balanced', type: 'special', description: 'Perfect balance! All beans redistributed equally to players, pot, and can.', effect: { equallyBalanced: true }, emoji: '⚖️', color: '#9b59b6' },
+  { name: 'Mind Scramble', type: 'special', description: 'Scramble their brain! Jumble all letters on opponent\'s cards for 3 turns.', effect: { jumbleLetters: true }, emoji: '🌀', color: '#9b59b6' },
+  { name: 'Blind Bean', type: 'special', description: 'Blinding attack! Hide opponent\'s cards face-down for 3 turns.', effect: { hideCards: true }, emoji: '🙈', color: '#8e44ad' },
 ];
 
 export interface CardUpgradeInfo {

@@ -21,9 +21,18 @@ export interface RulesConfig {
   enabledExpansions: string[];
   customCardIds: string[];
   disableUpgradedCards: boolean;
+  effectDuration: number;
   cardCounts: {
     [cardName: string]: number;
   };
+}
+
+export type VisualEffectType = 'jumbleLetters' | 'hideCards';
+
+export interface ActiveEffect {
+  type: VisualEffectType;
+  turnsRemaining: number;
+  sourcePlayerId: string;
 }
 
 export const BASE_CARD_COUNTS: { [cardName: string]: number } = {
@@ -50,6 +59,8 @@ export const BASE_CARD_COUNTS: { [cardName: string]: number } = {
   'Can Crusher': 1,
   'Effect Card': 1,
   'Equally Balanced': 2,
+  'Mind Scramble': 2,
+  'Blind Bean': 2,
 };
 
 export const DEFAULT_RULES: RulesConfig = {
@@ -64,6 +75,7 @@ export const DEFAULT_RULES: RulesConfig = {
   enabledExpansions: [],
   customCardIds: [],
   disableUpgradedCards: false,
+  effectDuration: 3,
   cardCounts: { ...BASE_CARD_COUNTS },
 };
 
@@ -144,6 +156,8 @@ export interface CardEffect {
   swapBeans?: boolean;
   screenEffect?: boolean;
   equallyBalanced?: boolean;
+  jumbleLetters?: boolean;
+  hideCards?: boolean;
 }
 
 export type PlayerStatus = 'alive' | 'ghost' | 'eliminated';
@@ -156,6 +170,7 @@ export interface Player {
   status: PlayerStatus;
   isHuman: boolean;
   avatar: string;
+  activeEffects?: ActiveEffect[];
 }
 
 export type GamePhase = 'draw' | 'action' | 'end' | 'gameOver' | 'suddenDeath';

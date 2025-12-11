@@ -14,6 +14,16 @@ export interface CardEffect {
   blockAttack?: boolean;
   deflectAttack?: boolean;
   skipOpponentTurn?: boolean;
+  jumbleLetters?: boolean;
+  hideCards?: boolean;
+}
+
+export type VisualEffectType = 'jumbleLetters' | 'hideCards';
+
+export interface ActiveEffect {
+  type: VisualEffectType;
+  turnsRemaining: number;
+  sourcePlayerId: string;
 }
 
 export interface Card {
@@ -53,6 +63,7 @@ export interface Player {
   userId?: string;
   avatar: string;
   isConnected: boolean;
+  activeEffects?: ActiveEffect[];
 }
 
 export interface RulesConfig {
@@ -67,6 +78,7 @@ export interface RulesConfig {
   customCardIds: string[];
   customCards?: Card[];
   disableUpgradedCards?: boolean;
+  effectDuration?: number;
   cardCounts: { [cardName: string]: number };
 }
 
@@ -107,6 +119,8 @@ const CARD_DEFINITIONS = [
   { name: 'Kick The Can', type: 'special', description: 'Add 3 Beans from The Can to The Pot.', effect: { addToPot: 3 }, emoji: '🦵', color: '#e67e22' },
   { name: 'Market Crash', type: 'special', description: 'Every player loses half their beans to The Pot.', effect: { halfBeansToPot: true }, emoji: '📉', color: '#8e44ad' },
   { name: 'The Big Spoon', type: 'special', description: 'JACKPOT! Take all beans from The Pot. Ghosts can play this!', effect: { takeJackpot: true }, emoji: '🥄', color: '#f1c40f' },
+  { name: 'Mind Scramble', type: 'special', description: "Scramble their brain! Jumble all letters on opponent's cards.", effect: { jumbleLetters: true }, emoji: '🌀', color: '#9b59b6' },
+  { name: 'Blind Bean', type: 'special', description: "Blinding attack! Hide opponent's cards face-down.", effect: { hideCards: true }, emoji: '🙈', color: '#8e44ad' },
 ];
 
 const BASE_CARD_COUNTS: { [cardName: string]: number } = {
@@ -125,6 +139,8 @@ const BASE_CARD_COUNTS: { [cardName: string]: number } = {
   'Kick The Can': 3,
   'Market Crash': 2,
   'The Big Spoon': 2,
+  'Mind Scramble': 2,
+  'Blind Bean': 2,
 };
 
 export const DEFAULT_RULES: RulesConfig = {
@@ -302,6 +318,7 @@ export function getPublicGameState(state: ServerGameState, forPlayerId?: string)
       isCpu: p.isCpu,
       avatar: p.avatar,
       isConnected: p.isConnected,
+      activeEffects: p.activeEffects || [],
     })),
     currentPlayerIndex: state.currentPlayerIndex,
     pot: state.pot,
@@ -326,7 +343,7 @@ export function canPlayerPlayCard(player: Player, card: Card, rules: RulesConfig
 }
 
 export function cardNeedsTarget(card: Card): boolean {
-  if (card.effect.damage || card.effect.steal || card.effect.discardRandom || card.effect.skipOpponentTurn) {
+  if (card.effect.damage || card.effect.steal || card.effect.discardRandom || card.effect.skipOpponentTurn || card.effect.jumbleLetters || card.effect.hideCards) {
     return true;
   }
   
@@ -741,6 +758,30 @@ function resolveCardEffect(
     log += ` ${target.name}'s next turn will be skipped!`;
   }
   
+  const effectDuration = state.rules?.effectDuration ?? 3;
+  
+  if (card.effect.jumbleLetters && target) {
+    if (!target.activeEffects) target.activeEffects = [];
+    target.activeEffects = target.activeEffects.filter(e => e.type !== 'jumbleLetters');
+    target.activeEffects.push({
+      type: 'jumbleLetters',
+      turnsRemaining: effectDuration,
+      sourcePlayerId: attacker.id
+    });
+    log += ` ${target.name}'s cards are scrambled for ${effectDuration} turns!`;
+  }
+  
+  if (card.effect.hideCards && target) {
+    if (!target.activeEffects) target.activeEffects = [];
+    target.activeEffects = target.activeEffects.filter(e => e.type !== 'hideCards');
+    target.activeEffects.push({
+      type: 'hideCards',
+      turnsRemaining: effectDuration,
+      sourcePlayerId: attacker.id
+    });
+    log += ` ${target.name}'s cards are hidden for ${effectDuration} turns!`;
+  }
+  
   const winner = checkWinner(state);
   if (winner) {
     state.winner = winner;
@@ -875,6 +916,12 @@ export function executeEndTurn(state: ServerGameState, playerId: string): Action
     }
     
     break;
+  }
+  
+  if (player.activeEffects && player.activeEffects.length > 0) {
+    player.activeEffects = player.activeEffects
+      .map(e => ({ ...e, turnsRemaining: e.turnsRemaining - 1 }))
+      .filter(e => e.turnsRemaining > 0);
   }
   
   state.currentPlayerIndex = nextIndex;

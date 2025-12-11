@@ -42,6 +42,7 @@ The game features a wooden tabletop aesthetic. Visual feedback includes floating
 *   **Admin Tools:** Admin review workflow for player-submitted custom cards.
 *   **Sound & Music:** Preloaded sound effects for game events and UI, background music for menu and gameplay with separate volume controls.
 *   **Sudden Death Mode:** Configurable mode that triggers after a set number of turns, altering gameplay to a numbered card selection mechanic.
+*   **Persistent Visual Effects:** Mind Scramble (jumbles card text) and Blind Bean (hides cards) apply activeEffects to targets lasting configurable turns. Effects are decremented when the affected player ends their turn, ensuring full duration experience. EffectStatusBar displays active effects on the local player.
 
 ### System Design Choices
 The application is full-stack, with a clear separation between frontend and backend. The server handles all game logic for authoritative gameplay. Authentication is custom for flexibility. Data persistence is managed via PostgreSQL and Drizzle ORM. The custom card system includes a robust DSL for defining card effects, validated and executed server-side.

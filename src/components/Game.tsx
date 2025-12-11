@@ -13,6 +13,7 @@ import { TargetSelector } from './TargetSelector';
 import { DefensePrompt } from './DefensePrompt';
 import { RulesPanel } from './RulesPanel';
 import SuddenDeath from './SuddenDeath';
+import { EffectStatusBar } from './EffectStatusBar';
 import { RulesConfig, DEFAULT_RULES, GAME_MODE_PRESETS, ChatMessage, Card as CardType } from '../types/game';
 import drawCardIcon from '/drawcard.svg';
 import playCardIcon from '/playcard.svg';
@@ -882,6 +883,10 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
       ...getScreenEffectStyle(),
     }}>
       <Confetti show={showConfetti} />
+      
+      {localPlayer.activeEffects && localPlayer.activeEffects.length > 0 && (
+        <EffectStatusBar activeEffects={localPlayer.activeEffects} />
+      )}
 
       {gameState.phase === 'suddenDeath' && (
         <SuddenDeath
@@ -1253,6 +1258,7 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
                     }}
                     isDiscardTarget={isSelectedForDiscard}
                     skinStyle={equippedSkin}
+                    activeEffects={localPlayer.activeEffects?.map(e => e.type)}
                   />
                 );
               })}
