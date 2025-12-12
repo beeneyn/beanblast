@@ -25,6 +25,125 @@ import { validateEffectDslServer } from "./effectValidation";
 const activeGames = new Map<string, ServerGameState>();
 const playerConnections = new Map<string, { ws: WebSocket; gameId: string; userId: string }>();
 
+interface MatchmakingEntry {
+  odId: string;
+  displayName: string;
+  avatar?: string;
+  elo: number;
+  joinedAt: number;
+  ws?: WebSocket;
+}
+
+interface MatchmakingLobby {
+  id: string;
+  players: MatchmakingEntry[];
+  maxPlayers: number;
+  createdAt: number;
+  timeoutId?: NodeJS.Timeout;
+  gameId?: string;
+}
+
+const matchmakingLobbies = new Map<string, MatchmakingLobby>();
+const playerToLobby = new Map<string, string>();
+const playerToGameReady = new Map<string, string>();
+const MATCHMAKING_TIMEOUT_MS = 5 * 60 * 1000;
+const MIN_PLAYERS = 2;
+const MAX_PLAYERS = 4;
+
+function broadcastToMatchmakingLobby(lobbyId: string, message: any) {
+  const lobby = matchmakingLobbies.get(lobbyId);
+  if (!lobby) return;
+  
+  lobby.players.forEach(player => {
+    if (player.ws && (player.ws as any).readyState === WebSocket.OPEN) {
+      player.ws.send(JSON.stringify(message));
+    }
+  });
+}
+
+async function startMatchmakingGame(lobbyId: string) {
+  const lobby = matchmakingLobbies.get(lobbyId);
+  if (!lobby || lobby.players.length < 1) return;
+
+  if (lobby.timeoutId) {
+    clearTimeout(lobby.timeoutId);
+  }
+
+  const joinCode = generateJoinCode();
+  const gameRules: RulesConfig = DEFAULT_RULES;
+
+  const hostPlayer = lobby.players[0];
+  const game = await storage.createGame({
+    hostUserId: hostPlayer.odId,
+    maxPlayers: MAX_PLAYERS,
+    joinCode,
+    rulesJson: gameRules,
+    status: "waiting",
+    mode: "matchmaking",
+  });
+
+  for (let i = 0; i < lobby.players.length; i++) {
+    const player = lobby.players[i];
+    await storage.addGamePlayer({
+      gameId: game.id,
+      userId: player.odId,
+      seatIndex: i,
+      isCpu: false,
+      isHost: i === 0,
+      playerName: player.displayName,
+      avatar: player.avatar,
+    });
+  }
+
+  const cpuNeeded = Math.max(0, MIN_PLAYERS - lobby.players.length);
+  const cpuToFill = lobby.players.length >= MAX_PLAYERS ? 0 : MAX_PLAYERS - lobby.players.length;
+  const cpuCount = Math.max(cpuNeeded, cpuToFill);
+  const cpuNames = ['Bean Bot', 'Roast Master', 'Can Crusher', 'Spoon Slinger'];
+  const cpuAvatars = ['🤖', '🔥', '🥫', '🥄'];
+  for (let i = 0; i < cpuCount; i++) {
+    await storage.addGamePlayer({
+      gameId: game.id,
+      seatIndex: lobby.players.length + i,
+      isCpu: true,
+      isHost: false,
+      playerName: cpuNames[i % cpuNames.length],
+      avatar: cpuAvatars[i % cpuAvatars.length],
+    });
+  }
+
+  const players = await storage.getGamePlayers(game.id);
+  await storage.updateGame(game.id, { 
+    currentPlayers: players.length,
+    status: "active" 
+  });
+
+  const playerData = players.map((p, index) => ({
+    userId: p.userId || `cpu-${index}`,
+    name: p.playerName,
+    isCpu: p.isCpu,
+    avatar: p.avatar ?? undefined,
+  }));
+
+  const serverState = initializeServerGame(game.id, playerData, gameRules);
+  activeGames.set(game.id, serverState);
+
+  lobby.gameId = game.id;
+
+  broadcastToMatchmakingLobby(lobbyId, {
+    type: 'matchmaking_game_starting',
+    gameId: game.id,
+  });
+
+  lobby.players.forEach(player => {
+    playerToLobby.delete(player.odId);
+    playerToGameReady.set(player.odId, game.id);
+    setTimeout(() => {
+      playerToGameReady.delete(player.odId);
+    }, 60000);
+  });
+  matchmakingLobbies.delete(lobbyId);
+}
+
 function calculateEloChange(
   playerElo: number,
   opponentElos: number[],
@@ -946,6 +1065,187 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('CPU chat error:', error);
       res.json({ message: "Let's play! 🎮" });
+    }
+  });
+
+  app.post('/api/matchmaking/join', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const existingLobbyId = playerToLobby.get(userId);
+      if (existingLobbyId) {
+        const lobby = matchmakingLobbies.get(existingLobbyId);
+        if (lobby) {
+          return res.json({ 
+            lobbyId: existingLobbyId,
+            players: lobby.players.map(p => ({
+              odId: p.odId,
+              displayName: p.displayName,
+              avatar: p.avatar,
+              elo: p.elo,
+            })),
+            timeRemaining: Math.max(0, MATCHMAKING_TIMEOUT_MS - (Date.now() - lobby.createdAt)),
+          });
+        }
+      }
+
+      let targetLobby: MatchmakingLobby | null = null;
+      
+      for (const [lobbyId, lobby] of matchmakingLobbies.entries()) {
+        if (lobby.players.length < MAX_PLAYERS && !lobby.gameId) {
+          targetLobby = lobby;
+          break;
+        }
+      }
+
+      if (!targetLobby) {
+        const lobbyId = uuidv4();
+        targetLobby = {
+          id: lobbyId,
+          players: [],
+          maxPlayers: MAX_PLAYERS,
+          createdAt: Date.now(),
+        };
+        matchmakingLobbies.set(lobbyId, targetLobby);
+
+        targetLobby.timeoutId = setTimeout(async () => {
+          const lobby = matchmakingLobbies.get(lobbyId);
+          if (lobby && lobby.players.length >= 1 && !lobby.gameId) {
+            await startMatchmakingGame(lobbyId);
+          }
+        }, MATCHMAKING_TIMEOUT_MS);
+      }
+
+      const newPlayer: MatchmakingEntry = {
+        odId: userId,
+        displayName: user.displayName || user.username,
+        avatar: user.avatar ?? undefined,
+        elo: user.elo ?? 1000,
+        joinedAt: Date.now(),
+      };
+
+      targetLobby.players.push(newPlayer);
+      playerToLobby.set(userId, targetLobby.id);
+
+      broadcastToMatchmakingLobby(targetLobby.id, {
+        type: 'matchmaking_player_joined',
+        player: {
+          odId: newPlayer.odId,
+          displayName: newPlayer.displayName,
+          avatar: newPlayer.avatar,
+          elo: newPlayer.elo,
+        },
+        playerCount: targetLobby.players.length,
+      });
+
+      if (targetLobby.players.length >= MAX_PLAYERS) {
+        await startMatchmakingGame(targetLobby.id);
+      }
+
+      res.json({ 
+        lobbyId: targetLobby.id,
+        players: targetLobby.players.map(p => ({
+          odId: p.odId,
+          displayName: p.displayName,
+          avatar: p.avatar,
+          elo: p.elo,
+        })),
+        timeRemaining: Math.max(0, MATCHMAKING_TIMEOUT_MS - (Date.now() - targetLobby.createdAt)),
+      });
+    } catch (error) {
+      console.error('Matchmaking join error:', error);
+      res.status(500).json({ message: "Failed to join matchmaking" });
+    }
+  });
+
+  app.post('/api/matchmaking/leave', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const lobbyId = playerToLobby.get(userId);
+      
+      if (!lobbyId) {
+        return res.json({ success: true });
+      }
+
+      const lobby = matchmakingLobbies.get(lobbyId);
+      if (lobby) {
+        lobby.players = lobby.players.filter(p => p.odId !== userId);
+        
+        broadcastToMatchmakingLobby(lobbyId, {
+          type: 'matchmaking_player_left',
+          odId: userId,
+          playerCount: lobby.players.length,
+        });
+
+        if (lobby.players.length === 0) {
+          if (lobby.timeoutId) {
+            clearTimeout(lobby.timeoutId);
+          }
+          matchmakingLobbies.delete(lobbyId);
+        }
+      }
+      
+      playerToLobby.delete(userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Matchmaking leave error:', error);
+      res.status(500).json({ message: "Failed to leave matchmaking" });
+    }
+  });
+
+  app.get('/api/matchmaking/status', isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      
+      const gameReadyId = playerToGameReady.get(userId);
+      if (gameReadyId) {
+        playerToGameReady.delete(userId);
+        return res.json({
+          inQueue: false,
+          gameReady: true,
+          gameId: gameReadyId,
+        });
+      }
+      
+      const lobbyId = playerToLobby.get(userId);
+      
+      if (!lobbyId) {
+        return res.json({ inQueue: false });
+      }
+
+      const lobby = matchmakingLobbies.get(lobbyId);
+      if (!lobby) {
+        playerToLobby.delete(userId);
+        return res.json({ inQueue: false });
+      }
+
+      if (lobby.gameId) {
+        return res.json({
+          inQueue: false,
+          gameReady: true,
+          gameId: lobby.gameId,
+        });
+      }
+
+      res.json({
+        inQueue: true,
+        lobbyId,
+        players: lobby.players.map(p => ({
+          odId: p.odId,
+          displayName: p.displayName,
+          avatar: p.avatar,
+          elo: p.elo,
+        })),
+        timeRemaining: Math.max(0, MATCHMAKING_TIMEOUT_MS - (Date.now() - lobby.createdAt)),
+      });
+    } catch (error) {
+      console.error('Matchmaking status error:', error);
+      res.status(500).json({ message: "Failed to get matchmaking status" });
     }
   });
 

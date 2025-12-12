@@ -18,7 +18,8 @@ import {
   Trophy, 
   Shield,
   LogOut,
-  Coins
+  Coins,
+  Search
 } from 'lucide-react';
 
 interface MainMenuProps {
@@ -26,9 +27,10 @@ interface MainMenuProps {
   onCreateGame: () => void;
   onJoinGame: (code: string) => Promise<{ success: boolean; error?: string }>;
   onHowToPlay: () => void;
+  onFindMatch?: () => void;
 }
 
-export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay }: MainMenuProps) {
+export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay, onFindMatch }: MainMenuProps) {
   const { user, logout } = useAuth();
   const [showJoinInput, setShowJoinInput] = useState(false);
   const [joinCode, setJoinCode] = useState('');
@@ -317,12 +319,59 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
             <Globe size={28} />
           </div>
           <div style={{ textAlign: 'left' }}>
-            <div>Create Online Game</div>
+            <div>Create Private Game</div>
             <div style={{ fontSize: '13px', opacity: 0.8, fontWeight: '400', marginTop: '4px' }}>
               Host a game for friends to join
             </div>
           </div>
         </button>
+
+        {onFindMatch && (
+          <button
+            onClick={onFindMatch}
+            style={{
+              padding: '24px 32px',
+              borderRadius: '20px',
+              border: 'none',
+              background: 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
+              color: 'white',
+              fontSize: '18px',
+              fontWeight: '700',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '16px',
+              boxShadow: '0 10px 40px rgba(139, 92, 246, 0.35)',
+              transition: 'all 0.3s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-3px)';
+              e.currentTarget.style.boxShadow = '0 15px 50px rgba(139, 92, 246, 0.45)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 10px 40px rgba(139, 92, 246, 0.35)';
+            }}
+          >
+            <div style={{
+              width: '56px',
+              height: '56px',
+              borderRadius: '16px',
+              background: 'rgba(255,255,255,0.2)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+              <Search size={28} />
+            </div>
+            <div style={{ textAlign: 'left' }}>
+              <div>Find Match</div>
+              <div style={{ fontSize: '13px', opacity: 0.8, fontWeight: '400', marginTop: '4px' }}>
+                Play ranked with random players
+              </div>
+            </div>
+          </button>
+        )}
 
         {!showJoinInput ? (
           <button

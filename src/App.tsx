@@ -4,6 +4,7 @@ import { LandingPage } from "./components/LandingPage";
 import { AuthForm } from "./components/AuthForm";
 import { MainMenu } from "./components/MainMenu";
 import { GameLobby } from "./components/GameLobby";
+import { MatchmakingLobby } from "./components/MatchmakingLobby";
 import { Game } from "./components/Game";
 import { HowToPlay } from "./components/HowToPlay";
 import "./App.css";
@@ -13,6 +14,7 @@ type AppState =
   | { screen: "auth" }
   | { screen: "menu" }
   | { screen: "lobby"; gameId: string }
+  | { screen: "matchmaking" }
   | { screen: "game"; gameState?: any; isOnline: boolean }
   | { screen: "offline" }
   | { screen: "howtoplay" };
@@ -219,6 +221,7 @@ function AppContent() {
             return { success: false, error: "Failed to join game" };
           }
         }}
+        onFindMatch={() => setState({ screen: "matchmaking" })}
       />
     );
   }
@@ -239,6 +242,15 @@ function AppContent() {
           setState({ screen: "game", gameState, isOnline: true })
         }
         onLeave={() => setState({ screen: "menu" })}
+      />
+    );
+  }
+
+  if (state.screen === "matchmaking") {
+    return (
+      <MatchmakingLobby
+        onGameReady={(gameId) => setState({ screen: "lobby", gameId })}
+        onCancel={() => setState({ screen: "menu" })}
       />
     );
   }
