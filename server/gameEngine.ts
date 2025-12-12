@@ -744,10 +744,11 @@ function resolveCardEffect(
   
   if (card.effect.takeJackpot) {
     const maxTake = card.effect.maxTake;
-    const jackpot = maxTake ? Math.min(state.pot, maxTake) : state.pot;
+    console.log(`[DEBUG] takeJackpot card: ${card.name}, maxTake: ${maxTake}, pot: ${state.pot}, effect:`, JSON.stringify(card.effect));
+    const jackpot = (maxTake !== undefined && maxTake > 0) ? Math.min(state.pot, maxTake) : state.pot;
     attacker.beans += jackpot;
     state.pot -= jackpot;
-    log += maxTake ? ` Raided ${jackpot} beans from the Pot!` : ` JACKPOT! Took ${jackpot} beans!`;
+    log += (maxTake !== undefined && maxTake > 0) ? ` Raided ${jackpot} beans from the Pot!` : ` JACKPOT! Took ${jackpot} beans!`;
   }
   
   if (card.effect.skipOpponentTurn && target) {
