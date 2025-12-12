@@ -331,6 +331,70 @@ const CARD_DATABASE: CardData[] = [
     counters: ['Pot Raid (steals some first)', 'Another Big Spoon (race to claim)', 'Empty pot (nothing to take)']
   },
   {
+    id: 'wild-bean',
+    name: 'Wild Bean',
+    emoji: '🌈',
+    type: 'wildcard',
+    description: 'Random chaos! Performs a random card effect.',
+    effect: 'Triggers a random effect: 2 damage, 3 heal, 2 steal, draw 2 cards, or bonus action.',
+    count: 2,
+    color: 'rainbow',
+    isWildcard: true,
+    tips: 'The ultimate gamble! Could be amazing or useless depending on the situation.',
+    strategies: [
+      'High risk, high reward play',
+      'Use when any effect would help',
+      'Exciting when you\'re desperate',
+      'Can swing momentum unpredictably',
+      'Costs 2 actions but could be worth it'
+    ],
+    synergies: ['Coffee Bean (afford the 2-action cost)', 'Desperate plays (any help is good)', 'Fun factor (embrace the chaos)'],
+    counters: ['Unpredictable (might not get what you need)', 'High action cost (2 actions)', 'RNG dependent']
+  },
+  {
+    id: 'soul-reaper',
+    name: 'Soul Reaper',
+    emoji: '💀',
+    type: 'wildcard',
+    description: 'Instantly turn an opponent into a Ghost!',
+    effect: 'Target player immediately loses ALL their beans to the pot and becomes a Ghost.',
+    count: 1,
+    color: 'rainbow',
+    isWildcard: true,
+    ghostOk: false,
+    tips: 'The most devastating card in the game! Instantly eliminates someone to Ghost status.',
+    strategies: [
+      'Save for the biggest threat',
+      'Use on bean-rich players for maximum pot',
+      'Game-changing assassination',
+      'Eliminates defensive players instantly',
+      'No defense can block this'
+    ],
+    synergies: ['The Big Spoon (ghost them then claim their beans)', 'Market Crash (even bigger pot)', 'Late game (remove final opponent)'],
+    counters: ['Being a Ghost already (can\'t be reaped twice)', 'Low beans (less impactful)', 'Only 1 in deck (rare)']
+  },
+  {
+    id: 'can-crusher',
+    name: 'Can Crusher',
+    emoji: '💪',
+    type: 'wildcard',
+    description: 'Dump the Can! Take ALL beans from The Can for yourself.',
+    effect: 'Claims every single bean from The Can (the healing supply) for yourself.',
+    count: 1,
+    color: 'rainbow',
+    isWildcard: true,
+    tips: 'Massive bean gain AND denies healing to everyone else! Economy-breaking card.',
+    strategies: [
+      'Early game = 50+ beans if Can is full',
+      'Denies Fresh Can healing to opponents',
+      'Sets you up for victory',
+      'Economic warfare - cripple healing',
+      'Best when Can hasn\'t been used much'
+    ],
+    synergies: ['Early game (full Can = 50 beans)', 'Aggressive play (deny all healing)', 'Soul Reaper (can\'t heal what\'s gone)'],
+    counters: ['Empty Can (nothing to crush)', 'Late game (fewer beans left)', 'Only 1 in deck (rare)']
+  },
+  {
     id: 'effect-card',
     name: 'Effect Card',
     emoji: '🎭',

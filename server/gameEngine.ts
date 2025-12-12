@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from "uuid";
 
 export interface CardEffect {
   damage?: number;
+  damageAll?: number;
   heal?: number;
   steal?: number;
   draw?: number;
@@ -17,6 +18,11 @@ export interface CardEffect {
   jumbleLetters?: boolean;
   hideCards?: boolean;
   randomVisualEffect?: boolean;
+  swapBeans?: boolean;
+  equallyBalanced?: boolean;
+  randomAction?: boolean;
+  instantGhost?: boolean;
+  dumpCan?: boolean;
 }
 
 export type VisualEffectType = 'jumbleLetters' | 'hideCards';
@@ -108,10 +114,12 @@ const CARD_DEFINITIONS = [
   { name: 'Flick!', type: 'attack', description: 'Deal 1 damage to an opponent.', effect: { damage: 1 }, emoji: '👆', color: '#e74c3c' },
   { name: 'Roast', type: 'attack', description: 'Deal 2 damage to an opponent.', effect: { damage: 2 }, emoji: '🔥', color: '#c0392b' },
   { name: 'Musical Fruit', type: 'attack', description: 'Force opponent to discard 1 random card.', effect: { discardRandom: 1 }, emoji: '🎵', color: '#9b59b6' },
+  { name: 'Bean Bomb', type: 'attack', description: 'BOOM! Deal 1 damage to ALL other players.', effect: { damageAll: 1 }, emoji: '💣', color: '#e74c3c' },
   { name: 'Bean Burrito', type: 'steal', description: 'Steal 1 Bean directly from an opponent. Ghosts can play this!', effect: { steal: 1 }, emoji: '🌯', color: '#f39c12' },
   { name: 'Fresh Can', type: 'healing', description: 'Take 2 Beans from The Can.', effect: { heal: 2 }, emoji: '🥫', color: '#27ae60' },
   { name: 'Magic Stalk', type: 'healing', description: 'Draw 3 cards instantly.', effect: { draw: 3 }, emoji: '🌱', color: '#2ecc71' },
   { name: 'Coffee Bean', type: 'healing', description: 'Gain +2 Actions this turn.', effect: { extraActions: 2 }, emoji: '☕', color: '#8b4513' },
+  { name: 'Lucky Bean', type: 'healing', description: 'Feeling lucky! Draw 2 cards.', effect: { draw: 2 }, emoji: '🍀', color: '#2ecc71' },
   { name: 'Time Out', type: 'special', description: "Skip an opponent's next turn!", effect: { skipOpponentTurn: true }, emoji: '⏭️', color: '#e67e22' },
   { name: 'Tin Can', type: 'defense', description: 'Negate an incoming attack.', effect: { blockAttack: true }, emoji: '🛡️', color: '#3498db' },
   { name: 'Pickpocket', type: 'steal', description: 'Steal 2 beans from an opponent. Ghosts can play this!', effect: { steal: 2 }, emoji: '🕵️', color: '#f39c12' },
@@ -120,6 +128,11 @@ const CARD_DEFINITIONS = [
   { name: 'Kick The Can', type: 'special', description: 'Add 3 Beans from The Can to The Pot.', effect: { addToPot: 3 }, emoji: '🦵', color: '#e67e22' },
   { name: 'Market Crash', type: 'special', description: 'Every player loses half their beans to The Pot.', effect: { halfBeansToPot: true }, emoji: '📉', color: '#8e44ad' },
   { name: 'The Big Spoon', type: 'special', description: 'JACKPOT! Take all beans from The Pot. Ghosts can play this!', effect: { takeJackpot: true }, emoji: '🥄', color: '#f1c40f' },
+  { name: 'Bean Swap', type: 'special', description: 'Trade places! Swap your beans with an opponent.', effect: { swapBeans: true }, emoji: '🔄', color: '#9b59b6' },
+  { name: 'Equally Balanced', type: 'special', description: 'Perfect balance! All beans redistributed equally to players, pot, and can.', effect: { equallyBalanced: true }, emoji: '⚖️', color: '#9b59b6' },
+  { name: 'Wild Bean', type: 'wildcard', description: 'Random chaos! Performs a random card effect.', effect: { randomAction: true }, emoji: '🌈', color: 'rainbow' },
+  { name: 'Soul Reaper', type: 'wildcard', description: 'Instantly turn an opponent into a Ghost!', effect: { instantGhost: true }, emoji: '💀', color: 'rainbow' },
+  { name: 'Can Crusher', type: 'wildcard', description: 'Dump the Can! Take ALL beans from The Can for yourself.', effect: { dumpCan: true }, emoji: '💪', color: 'rainbow' },
   { name: 'Effect Card', type: 'wildcard', description: "CHAOS! Random visual effect - screen distortion OR scramble/hide opponent's cards!", effect: { randomVisualEffect: true }, emoji: '🎭', color: 'rainbow' },
 ];
 
@@ -127,10 +140,12 @@ const BASE_CARD_COUNTS: { [cardName: string]: number } = {
   'Flick!': 6,
   'Roast': 5,
   'Musical Fruit': 3,
+  'Bean Bomb': 2,
   'Bean Burrito': 4,
   'Fresh Can': 5,
   'Magic Stalk': 3,
   'Coffee Bean': 3,
+  'Lucky Bean': 3,
   'Time Out': 2,
   'Tin Can': 6,
   'Pickpocket': 3,
@@ -139,6 +154,11 @@ const BASE_CARD_COUNTS: { [cardName: string]: number } = {
   'Kick The Can': 3,
   'Market Crash': 2,
   'The Big Spoon': 2,
+  'Bean Swap': 2,
+  'Equally Balanced': 1,
+  'Wild Bean': 2,
+  'Soul Reaper': 1,
+  'Can Crusher': 1,
   'Effect Card': 2,
 };
 
@@ -342,7 +362,7 @@ export function canPlayerPlayCard(player: Player, card: Card, rules: RulesConfig
 }
 
 export function cardNeedsTarget(card: Card): boolean {
-  if (card.effect.damage || card.effect.steal || card.effect.discardRandom || card.effect.skipOpponentTurn || card.effect.jumbleLetters || card.effect.hideCards) {
+  if (card.effect.damage || card.effect.steal || card.effect.discardRandom || card.effect.skipOpponentTurn || card.effect.jumbleLetters || card.effect.hideCards || card.effect.swapBeans || card.effect.instantGhost) {
     return true;
   }
   
@@ -744,7 +764,6 @@ function resolveCardEffect(
   
   if (card.effect.takeJackpot) {
     const maxTake = card.effect.maxTake;
-    console.log(`[DEBUG] takeJackpot card: ${card.name}, maxTake: ${maxTake}, pot: ${state.pot}, effect:`, JSON.stringify(card.effect));
     const jackpot = (maxTake !== undefined && maxTake > 0) ? Math.min(state.pot, maxTake) : state.pot;
     attacker.beans += jackpot;
     state.pot -= jackpot;
@@ -836,6 +855,109 @@ function resolveCardEffect(
       log += ` 🎭 ${randomEffect.description} on ${randomTarget.name} for ${effectDuration} turns!`;
     } else {
       log += ` 🎭 Screen goes wild!`;
+    }
+  }
+  
+  if (card.effect.damageAll) {
+    const damage = card.effect.damageAll;
+    let totalDamage = 0;
+    for (const p of state.players) {
+      if (p.id !== attacker.id && p.status !== 'eliminated') {
+        const beansTaken = Math.min(p.beans, damage);
+        p.beans -= beansTaken;
+        state.pot += beansTaken;
+        totalDamage += beansTaken;
+        updatePlayerStatus(p, state.rules);
+      }
+    }
+    log += ` BOOM! All opponents take ${damage} damage! (${totalDamage} beans to pot)`;
+  }
+  
+  if (card.effect.swapBeans && target) {
+    const attackerBeans = attacker.beans;
+    const targetBeans = target.beans;
+    attacker.beans = targetBeans;
+    target.beans = attackerBeans;
+    updatePlayerStatus(attacker, state.rules);
+    updatePlayerStatus(target, state.rules);
+    log += ` Swapped beans with ${target.name}! (${attackerBeans} ↔ ${targetBeans})`;
+  }
+  
+  if (card.effect.equallyBalanced) {
+    const alivePlayers = state.players.filter(p => p.status !== 'eliminated');
+    const totalBeans = alivePlayers.reduce((sum, p) => sum + p.beans, 0) + state.pot + state.can;
+    const portions = alivePlayers.length + 2;
+    const perPortion = Math.floor(totalBeans / portions);
+    const remainder = totalBeans % portions;
+    
+    for (const p of alivePlayers) {
+      p.beans = perPortion;
+      updatePlayerStatus(p, state.rules);
+    }
+    state.pot = perPortion;
+    state.can = perPortion + remainder;
+    log += ` ⚖️ Perfect balance! Each player, pot, and can gets ${perPortion} beans!`;
+  }
+  
+  if (card.effect.instantGhost && target) {
+    if (target.status === 'alive') {
+      const lostBeans = target.beans;
+      state.pot += lostBeans;
+      target.beans = 0;
+      target.status = state.rules.enableGhostMode ? 'ghost' : 'eliminated';
+      log += ` 💀 ${target.name} has been reaped! Lost ${lostBeans} beans to the pot!`;
+    } else {
+      log += ` ${target.name} was already a ghost!`;
+    }
+  }
+  
+  if (card.effect.dumpCan) {
+    const canBeans = state.can;
+    attacker.beans += canBeans;
+    state.can = 0;
+    log += ` 💪 Crushed the can! Took all ${canBeans} beans!`;
+  }
+  
+  if (card.effect.randomAction) {
+    const opponents = state.players.filter(p => p.id !== attacker.id && p.status !== 'eliminated');
+    const randomTarget = opponents.length > 0 ? opponents[Math.floor(Math.random() * opponents.length)] : null;
+    
+    const availableEffects = [
+      { type: 'heal', desc: 'Random heal!' },
+      { type: 'draw', desc: 'Random draw!' },
+      { type: 'extraActions', desc: 'Bonus action!' },
+    ];
+    if (randomTarget) {
+      availableEffects.push({ type: 'damage', desc: 'Random Roast!' });
+      availableEffects.push({ type: 'steal', desc: 'Random steal!' });
+    }
+    
+    const randomPick = availableEffects[Math.floor(Math.random() * availableEffects.length)];
+    
+    if (randomPick.type === 'damage' && randomTarget) {
+      const damage = 2;
+      const beansTaken = Math.min(randomTarget.beans, damage);
+      randomTarget.beans -= beansTaken;
+      state.pot += beansTaken;
+      updatePlayerStatus(randomTarget, state.rules);
+      log += ` 🌈 ${randomPick.desc} ${randomTarget.name} loses ${beansTaken} beans!`;
+    } else if (randomPick.type === 'heal') {
+      const healed = Math.min(state.can, 3);
+      attacker.beans += healed;
+      state.can -= healed;
+      log += ` 🌈 ${randomPick.desc} Gained ${healed} beans!`;
+    } else if (randomPick.type === 'steal' && randomTarget) {
+      const stolen = Math.min(randomTarget.beans, 2);
+      randomTarget.beans -= stolen;
+      attacker.beans += stolen;
+      updatePlayerStatus(randomTarget, state.rules);
+      log += ` 🌈 ${randomPick.desc} Stole ${stolen} beans from ${randomTarget.name}!`;
+    } else if (randomPick.type === 'draw') {
+      const drawn = drawCardsForPlayer(state, attacker, 2);
+      log += ` 🌈 ${randomPick.desc} Drew ${drawn.length} cards!`;
+    } else if (randomPick.type === 'extraActions') {
+      state.actionsRemaining += 1;
+      log += ` 🌈 ${randomPick.desc}`;
     }
   }
   
