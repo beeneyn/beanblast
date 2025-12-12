@@ -33,6 +33,7 @@ The game features a wooden tabletop aesthetic. Visual feedback includes floating
 *   **Multiplayer & Social:**
     *   Offline play against CPU.
     *   Online multiplayer with 6-digit game codes.
+    *   **Online Matchmaking:** Queue-based system with 5-minute timeout; fills remaining seats with CPU players up to 4 total. Uses playerToGameReady tracking for reliable game transitions.
     *   Real-time chat.
     *   ELO Rating System: 8 tiers (Bronze to Legend) with K-factor 32.
 *   **Economy & Progression:**
