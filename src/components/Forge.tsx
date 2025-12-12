@@ -136,66 +136,108 @@ export default function Forge({ onClose }: ForgeProps) {
   }, {} as Record<string, CardUpgrade[]>);
 
   return (
-    <div style={{
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      background: 'rgba(0,0,0,0.9)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 1000,
-    }}>
-      <div style={{
-        background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)',
-        borderRadius: '16px',
-        width: '95%',
-        maxWidth: '1200px',
-        height: '90vh',
+    <div 
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: 'linear-gradient(180deg, rgba(10, 10, 21, 0.97) 0%, rgba(26, 26, 46, 0.98) 100%)',
         display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden',
-        border: '2px solid #f39c12',
-        boxShadow: '0 0 40px rgba(243, 156, 18, 0.3)',
-      }}>
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 1000,
+        backdropFilter: 'blur(8px)',
+      }}
+      onClick={onClose}
+    >
+      <div style={{
+        position: 'absolute',
+        top: '10%',
+        left: '5%',
+        width: '300px',
+        height: '300px',
+        background: 'radial-gradient(circle, rgba(243, 156, 18, 0.1) 0%, transparent 70%)',
+        borderRadius: '50%',
+        filter: 'blur(60px)',
+        pointerEvents: 'none',
+      }} />
+      <div style={{
+        position: 'absolute',
+        bottom: '15%',
+        right: '10%',
+        width: '250px',
+        height: '250px',
+        background: 'radial-gradient(circle, rgba(230, 126, 34, 0.08) 0%, transparent 70%)',
+        borderRadius: '50%',
+        filter: 'blur(50px)',
+        pointerEvents: 'none',
+      }} />
+      <div 
+        onClick={e => e.stopPropagation()}
+        style={{
+          background: 'linear-gradient(180deg, rgba(20, 20, 35, 0.95), rgba(15, 15, 30, 0.98))',
+          backdropFilter: 'blur(30px)',
+          borderRadius: '28px',
+          width: '95%',
+          maxWidth: '1200px',
+          height: '90vh',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+          border: '1px solid rgba(243, 156, 18, 0.25)',
+          boxShadow: '0 25px 80px rgba(0, 0, 0, 0.5), 0 0 60px rgba(243, 156, 18, 0.15)',
+        }}
+      >
         <div style={{
-          padding: '20px',
-          borderBottom: '1px solid #3a3a5a',
+          padding: '24px 28px',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          background: 'linear-gradient(90deg, rgba(243,156,18,0.2) 0%, rgba(230,126,34,0.2) 100%)',
+          background: 'linear-gradient(90deg, rgba(243,156,18,0.08) 0%, rgba(230,126,34,0.08) 100%)',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-            <span style={{ fontSize: '32px' }}>🔥</span>
-            <h2 style={{ margin: 0, color: '#f39c12', fontSize: '28px', textShadow: '0 0 10px rgba(243,156,18,0.5)' }}>
+            <span style={{ fontSize: '36px' }}>🔥</span>
+            <h2 style={{ 
+              margin: 0, 
+              background: 'linear-gradient(135deg, #f39c12, #e67e22)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              fontSize: '28px', 
+              fontWeight: '700',
+            }}>
               The Forge
             </h2>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
             <div style={{
-              background: 'rgba(241, 196, 15, 0.2)',
-              padding: '8px 16px',
-              borderRadius: '20px',
-              border: '1px solid #f1c40f',
+              background: 'rgba(241, 196, 15, 0.1)',
+              padding: '10px 20px',
+              borderRadius: '24px',
+              border: '1px solid rgba(241, 196, 15, 0.25)',
               color: '#f1c40f',
               fontWeight: 'bold',
-              fontSize: '16px',
+              fontSize: '15px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
             }}>
-              {coins} Coins
+              <span>🪙</span> {coins}
             </div>
             <button
               onClick={onClose}
               style={{
-                padding: '10px 20px',
-                background: '#c0392b',
-                color: '#fff',
-                border: 'none',
-                borderRadius: '8px',
+                padding: '10px 22px',
+                background: 'rgba(255, 255, 255, 0.08)',
+                color: 'rgba(255, 255, 255, 0.7)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                borderRadius: '12px',
                 cursor: 'pointer',
-                fontWeight: 'bold',
+                fontWeight: '500',
+                fontSize: '14px',
+                transition: 'all 0.2s',
               }}
             >
               Close
@@ -203,21 +245,24 @@ export default function Forge({ onClose }: ForgeProps) {
           </div>
         </div>
 
-        <div style={{ padding: '15px 20px', borderBottom: '1px solid #3a3a5a' }}>
+        <div style={{ padding: '16px 28px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <span style={{ color: '#aaa' }}>Filter:</span>
+            <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '14px' }}>Filter:</span>
             {(['all', 'available', 'owned'] as const).map(f => (
               <button
                 key={f}
                 onClick={() => setFilter(f)}
                 style={{
-                  padding: '8px 16px',
-                  background: filter === f ? '#f39c12' : '#2a2a4a',
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: '6px',
+                  padding: '10px 20px',
+                  background: filter === f ? 'linear-gradient(135deg, #f39c12, #e67e22)' : 'rgba(255, 255, 255, 0.05)',
+                  color: filter === f ? '#fff' : 'rgba(255,255,255,0.7)',
+                  border: filter === f ? 'none' : '1px solid rgba(255, 255, 255, 0.08)',
+                  borderRadius: '10px',
                   cursor: 'pointer',
                   textTransform: 'capitalize',
+                  fontWeight: filter === f ? '600' : '500',
+                  fontSize: '13px',
+                  transition: 'all 0.2s',
                 }}
               >
                 {f}

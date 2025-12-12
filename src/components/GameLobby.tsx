@@ -141,15 +141,38 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
       <div style={{
         minHeight: '100vh',
         display: 'flex',
+        flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+        background: 'linear-gradient(180deg, #0a0a15 0%, #1a1a2e 50%, #16213e 100%)',
         color: 'white',
+        position: 'relative',
+        overflow: 'hidden',
       }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '48px', marginBottom: '16px' }}>🫘</div>
-          <div style={{ fontSize: '18px', opacity: 0.7 }}>Loading lobby...</div>
+        <div style={{
+          position: 'absolute',
+          top: '30%',
+          left: '20%',
+          width: '200px',
+          height: '200px',
+          background: 'radial-gradient(circle, rgba(255, 107, 53, 0.1) 0%, transparent 70%)',
+          borderRadius: '50%',
+          filter: 'blur(40px)',
+        }} />
+        <div style={{ textAlign: 'center', zIndex: 1 }}>
+          <div style={{ 
+            fontSize: '64px', 
+            marginBottom: '24px',
+            animation: 'bounce 1.5s ease-in-out infinite',
+          }}>🫘</div>
+          <div style={{ fontSize: '18px', color: 'rgba(255,255,255,0.6)' }}>Loading lobby...</div>
         </div>
+        <style>{`
+          @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+          }
+        `}</style>
       </div>
     );
   }
@@ -162,21 +185,28 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+        background: 'linear-gradient(180deg, #0a0a15 0%, #1a1a2e 50%, #16213e 100%)',
         color: 'white',
       }}>
         <div style={{ fontSize: '64px', marginBottom: '24px' }}>😕</div>
-        <p style={{ fontSize: '24px', marginBottom: '24px' }}>Game not found</p>
+        <p style={{ fontSize: '24px', marginBottom: '24px', color: 'rgba(255,255,255,0.8)' }}>Game not found</p>
         <button
           onClick={onLeave}
           style={{
-            padding: '14px 32px',
-            borderRadius: '12px',
-            border: '1px solid rgba(255,255,255,0.2)',
-            background: 'transparent',
+            padding: '16px 36px',
+            borderRadius: '14px',
+            border: '1px solid rgba(255,255,255,0.15)',
+            background: 'rgba(255,255,255,0.05)',
             color: 'white',
             fontSize: '16px',
             cursor: 'pointer',
+            transition: 'all 0.2s',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = 'rgba(255,255,255,0.1)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
           }}
         >
           Back to Menu
@@ -194,10 +224,34 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
-      background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+      background: 'linear-gradient(180deg, #0a0a15 0%, #1a1a2e 30%, #16213e 60%, #0f3460 100%)',
       padding: '40px 20px',
       position: 'relative',
+      overflow: 'hidden',
     }}>
+      <div style={{
+        position: 'absolute',
+        top: '20%',
+        right: '10%',
+        width: '300px',
+        height: '300px',
+        background: 'radial-gradient(circle, rgba(255, 107, 53, 0.1) 0%, transparent 70%)',
+        borderRadius: '50%',
+        filter: 'blur(60px)',
+        pointerEvents: 'none',
+      }} />
+      <div style={{
+        position: 'absolute',
+        bottom: '20%',
+        left: '10%',
+        width: '250px',
+        height: '250px',
+        background: 'radial-gradient(circle, rgba(46, 204, 113, 0.08) 0%, transparent 70%)',
+        borderRadius: '50%',
+        filter: 'blur(50px)',
+        pointerEvents: 'none',
+      }} />
+
       <button
         onClick={onLeave}
         style={{
@@ -206,29 +260,42 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
           left: '24px',
           padding: '12px 20px',
           borderRadius: '12px',
-          border: '1px solid rgba(255,255,255,0.1)',
-          background: 'rgba(255,255,255,0.05)',
-          color: '#aaa',
+          border: '1px solid rgba(255,255,255,0.08)',
+          background: 'rgba(0,0,0,0.3)',
+          backdropFilter: 'blur(10px)',
+          color: 'rgba(255,255,255,0.7)',
           fontSize: '14px',
           cursor: 'pointer',
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
+          transition: 'all 0.2s',
+          zIndex: 10,
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
+          e.currentTarget.style.color = 'white';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.background = 'rgba(0,0,0,0.3)';
+          e.currentTarget.style.color = 'rgba(255,255,255,0.7)';
         }}
       >
         ← Leave
       </button>
 
-      <div style={{ marginTop: '40px', textAlign: 'center', marginBottom: '32px' }}>
+      <div style={{ marginTop: '40px', textAlign: 'center', marginBottom: '32px', zIndex: 1 }}>
         <h1 style={{
-          fontSize: '36px',
+          fontSize: '40px',
           fontWeight: '700',
-          color: 'white',
+          background: 'linear-gradient(135deg, #fff, rgba(255,255,255,0.8))',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
           margin: '0 0 8px',
         }}>
           Game Lobby
         </h1>
-        <p style={{ color: '#888', fontSize: '14px' }}>
+        <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '15px' }}>
           Share this code with friends to join
         </p>
       </div>
@@ -236,41 +303,56 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
       <div
         onClick={copyCode}
         style={{
-          background: 'linear-gradient(135deg, rgba(255,107,53,0.2), rgba(255,107,53,0.1))',
-          border: '2px solid rgba(255,107,53,0.3)',
-          borderRadius: '20px',
-          padding: '24px 48px',
+          background: 'linear-gradient(135deg, rgba(255,107,53,0.15), rgba(255,107,53,0.08))',
+          border: '2px solid rgba(255,107,53,0.25)',
+          borderRadius: '24px',
+          padding: '28px 56px',
           marginBottom: '40px',
           cursor: 'pointer',
           transition: 'all 0.3s ease',
           textAlign: 'center',
+          zIndex: 1,
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.transform = 'scale(1.02)';
+          e.currentTarget.style.borderColor = 'rgba(255,107,53,0.4)';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.transform = 'scale(1)';
+          e.currentTarget.style.borderColor = 'rgba(255,107,53,0.25)';
         }}
       >
         <div style={{
-          fontSize: '48px',
+          fontSize: '52px',
           fontWeight: '800',
-          letterSpacing: '12px',
-          color: '#ff6b35',
+          letterSpacing: '14px',
+          background: 'linear-gradient(135deg, #ff6b35, #f7931e)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
           fontFamily: 'monospace',
+          textShadow: '0 0 40px rgba(255, 107, 53, 0.3)',
         }}>
           {game.joinCode}
         </div>
         <div style={{
-          color: copied ? '#2ecc71' : '#888',
+          color: copied ? '#2ecc71' : 'rgba(255,255,255,0.5)',
           fontSize: '13px',
-          marginTop: '8px',
+          marginTop: '10px',
+          transition: 'color 0.2s',
         }}>
-          {copied ? '✓ Copied!' : 'Click to copy'}
+          {copied ? '✓ Copied to clipboard!' : 'Click to copy'}
         </div>
       </div>
 
       <div style={{
-        background: 'rgba(255,255,255,0.03)',
-        border: '1px solid rgba(255,255,255,0.08)',
-        borderRadius: '24px',
+        background: 'rgba(0, 0, 0, 0.3)',
+        backdropFilter: 'blur(20px)',
+        border: '1px solid rgba(255,255,255,0.06)',
+        borderRadius: '28px',
         padding: '32px',
         maxWidth: '480px',
         width: '100%',
+        zIndex: 1,
       }}>
         <div style={{
           display: 'flex',
@@ -278,14 +360,14 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
           alignItems: 'center',
           marginBottom: '24px',
         }}>
-          <h3 style={{ color: 'white', margin: 0, fontSize: '18px' }}>
+          <h3 style={{ color: 'white', margin: 0, fontSize: '18px', fontWeight: '600' }}>
             Players
           </h3>
           <span style={{
-            background: 'rgba(255,255,255,0.1)',
-            padding: '6px 14px',
+            background: 'rgba(255,255,255,0.08)',
+            padding: '6px 16px',
             borderRadius: '20px',
-            color: '#888',
+            color: 'rgba(255,255,255,0.6)',
             fontSize: '14px',
           }}>
             {game.players.length} / {game.maxPlayers}
@@ -303,52 +385,52 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
                   alignItems: 'center',
                   gap: '16px',
                   padding: '16px 20px',
-                  borderRadius: '16px',
-                  background: player ? 'rgba(46, 204, 113, 0.1)' : 'rgba(255,255,255,0.03)',
-                  border: `1px solid ${player ? 'rgba(46, 204, 113, 0.2)' : 'rgba(255,255,255,0.05)'}`,
+                  borderRadius: '18px',
+                  background: player ? 'rgba(46, 204, 113, 0.08)' : 'rgba(255,255,255,0.02)',
+                  border: `1px solid ${player ? 'rgba(46, 204, 113, 0.15)' : 'rgba(255,255,255,0.04)'}`,
+                  transition: 'all 0.3s',
                 }}
               >
                 <div style={{
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: '14px',
+                  width: '52px',
+                  height: '52px',
+                  borderRadius: '16px',
                   background: player 
                     ? 'linear-gradient(135deg, #2ecc71, #27ae60)'
                     : 'rgba(255,255,255,0.05)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '24px',
+                  fontSize: '26px',
                 }}>
                   {player ? (player.avatar || '👤') : '?'}
                 </div>
                 <div style={{ flex: 1 }}>
                   {player ? (
                     <>
-                      <div style={{ color: 'white', fontWeight: '600', fontSize: '15px' }}>
+                      <div style={{ color: 'white', fontWeight: '600', fontSize: '15px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                         {player.playerName}
                         {player.isHost && (
                           <span style={{
-                            marginLeft: '8px',
-                            background: 'rgba(255,107,53,0.2)',
+                            background: 'linear-gradient(135deg, rgba(255,107,53,0.2), rgba(255,107,53,0.1))',
                             color: '#ff6b35',
-                            padding: '2px 8px',
-                            borderRadius: '6px',
+                            padding: '3px 10px',
+                            borderRadius: '8px',
                             fontSize: '11px',
-                            fontWeight: '500',
+                            fontWeight: '600',
                           }}>
                             HOST
                           </span>
                         )}
                       </div>
                       {player.isCpu && (
-                        <div style={{ color: '#888', fontSize: '12px', marginTop: '2px' }}>
+                        <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '12px', marginTop: '2px' }}>
                           CPU Player
                         </div>
                       )}
                     </>
                   ) : (
-                    <div style={{ color: '#555', fontSize: '14px' }}>
+                    <div style={{ color: 'rgba(255,255,255,0.3)', fontSize: '14px' }}>
                       Waiting for player...
                     </div>
                   )}
@@ -359,7 +441,7 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
                     height: '10px',
                     borderRadius: '50%',
                     background: '#2ecc71',
-                    boxShadow: '0 0 10px rgba(46, 204, 113, 0.5)',
+                    boxShadow: '0 0 12px rgba(46, 204, 113, 0.6)',
                   }} />
                 )}
               </div>
@@ -369,11 +451,11 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
 
         {error && (
           <div style={{
-            background: 'rgba(231, 76, 60, 0.15)',
-            border: '1px solid rgba(231, 76, 60, 0.3)',
+            background: 'rgba(231, 76, 60, 0.1)',
+            border: '1px solid rgba(231, 76, 60, 0.2)',
             color: '#ff6b6b',
             padding: '14px 16px',
-            borderRadius: '12px',
+            borderRadius: '14px',
             marginTop: '20px',
             fontSize: '14px',
             textAlign: 'center',
@@ -391,8 +473,8 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
                   width: '100%',
                   padding: '16px',
                   borderRadius: '14px',
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  background: 'rgba(255,255,255,0.05)',
+                  border: '1px solid rgba(255,255,255,0.08)',
+                  background: 'rgba(255,255,255,0.03)',
                   color: 'white',
                   fontSize: '15px',
                   fontWeight: '500',
@@ -401,6 +483,13 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '10px',
+                  transition: 'all 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
                 }}
               >
                 <span>🤖</span> Add CPU Player
@@ -412,18 +501,19 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
               disabled={!canStart || starting}
               style={{
                 width: '100%',
-                padding: '18px',
-                borderRadius: '14px',
+                padding: '20px',
+                borderRadius: '16px',
                 border: 'none',
                 background: canStart 
                   ? 'linear-gradient(135deg, #ff6b35, #e55a2b)'
-                  : 'rgba(255,255,255,0.1)',
+                  : 'rgba(255,255,255,0.08)',
                 color: 'white',
                 fontSize: '17px',
                 fontWeight: '700',
                 cursor: canStart ? 'pointer' : 'not-allowed',
                 opacity: canStart ? 1 : 0.5,
-                boxShadow: canStart ? '0 8px 30px rgba(255, 107, 53, 0.3)' : 'none',
+                boxShadow: canStart ? '0 10px 40px rgba(255, 107, 53, 0.35)' : 'none',
+                transition: 'all 0.3s',
               }}
             >
               {starting ? 'Starting...' : (canStart ? '🚀 Start Game' : 'Need at least 2 players')}
@@ -434,18 +524,25 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
         {!isHost && (
           <div style={{
             marginTop: '24px',
-            padding: '20px',
-            borderRadius: '14px',
+            padding: '24px',
+            borderRadius: '16px',
             background: 'rgba(255,255,255,0.03)',
             textAlign: 'center',
           }}>
-            <div style={{ fontSize: '32px', marginBottom: '12px' }}>⏳</div>
-            <p style={{ color: '#888', margin: 0, fontSize: '14px' }}>
+            <div style={{ fontSize: '36px', marginBottom: '12px', animation: 'pulse 2s ease-in-out infinite' }}>⏳</div>
+            <p style={{ color: 'rgba(255,255,255,0.5)', margin: 0, fontSize: '14px' }}>
               Waiting for host to start the game...
             </p>
           </div>
         )}
       </div>
+
+      <style>{`
+        @keyframes pulse {
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.1); }
+        }
+      `}</style>
     </div>
   );
 }

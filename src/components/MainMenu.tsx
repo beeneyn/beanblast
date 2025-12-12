@@ -76,37 +76,44 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
-      background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+      background: 'linear-gradient(180deg, #0a0a15 0%, #1a1a2e 30%, #16213e 60%, #0f3460 100%)',
       padding: '40px 20px',
       position: 'relative',
       overflow: 'hidden',
     }}>
-      <img 
-        src="/thesvgicon.svg" 
-        alt="" 
-        style={{
-          position: 'absolute',
-          top: '5%',
-          left: '10%',
-          width: '100px',
-          height: '100px',
-          opacity: 0.08,
-          transform: 'rotate(-10deg)',
-        }} 
-      />
-      <img 
-        src="/thesvgicon.svg" 
-        alt="" 
-        style={{
-          position: 'absolute',
-          bottom: '10%',
-          right: '5%',
-          width: '120px',
-          height: '120px',
-          opacity: 0.08,
-          transform: 'rotate(15deg)',
-        }} 
-      />
+      <div style={{
+        position: 'absolute',
+        top: '15%',
+        left: '10%',
+        width: '250px',
+        height: '250px',
+        background: 'radial-gradient(circle, rgba(255, 107, 53, 0.12) 0%, transparent 70%)',
+        borderRadius: '50%',
+        filter: 'blur(50px)',
+        pointerEvents: 'none',
+      }} />
+      <div style={{
+        position: 'absolute',
+        bottom: '20%',
+        right: '5%',
+        width: '300px',
+        height: '300px',
+        background: 'radial-gradient(circle, rgba(155, 89, 182, 0.1) 0%, transparent 70%)',
+        borderRadius: '50%',
+        filter: 'blur(60px)',
+        pointerEvents: 'none',
+      }} />
+      <div style={{
+        position: 'absolute',
+        top: '60%',
+        left: '5%',
+        width: '200px',
+        height: '200px',
+        background: 'radial-gradient(circle, rgba(52, 152, 219, 0.08) 0%, transparent 70%)',
+        borderRadius: '50%',
+        filter: 'blur(40px)',
+        pointerEvents: 'none',
+      }} />
 
       {user && (
         <div style={{
@@ -116,10 +123,12 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
           display: 'flex',
           alignItems: 'center',
           gap: '12px',
-          background: 'rgba(255,255,255,0.05)',
+          background: 'rgba(0, 0, 0, 0.3)',
+          backdropFilter: 'blur(20px)',
           padding: '12px 20px',
           borderRadius: '50px',
-          border: '1px solid rgba(255,255,255,0.1)',
+          border: '1px solid rgba(255,255,255,0.08)',
+          zIndex: 10,
         }}>
           <div style={{
             display: 'flex',
@@ -127,14 +136,14 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
             alignItems: 'center',
             padding: '4px 12px',
             borderRadius: '12px',
-            background: `linear-gradient(135deg, ${user.rankColor || '#c0c0c0'}22, ${user.rankColor || '#c0c0c0'}44)`,
-            border: `1px solid ${user.rankColor || '#c0c0c0'}66`,
+            background: `linear-gradient(135deg, ${user.rankColor || '#c0c0c0'}15, ${user.rankColor || '#c0c0c0'}30)`,
+            border: `1px solid ${user.rankColor || '#c0c0c0'}44`,
           }}>
             <span style={{ 
               color: user.rankColor || '#c0c0c0', 
               fontWeight: 'bold', 
               fontSize: '13px',
-              textShadow: `0 0 10px ${user.rankColor || '#c0c0c0'}88`,
+              textShadow: `0 0 10px ${user.rankColor || '#c0c0c0'}66`,
             }}>
               {user.rank || 'Silver'}
             </span>
@@ -150,10 +159,10 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            background: 'rgba(255, 215, 0, 0.15)',
+            background: 'rgba(255, 215, 0, 0.1)',
             padding: '6px 12px',
             borderRadius: '20px',
-            border: '1px solid rgba(255, 215, 0, 0.3)',
+            border: '1px solid rgba(255, 215, 0, 0.2)',
           }}>
             <span style={{ fontSize: '14px' }}>🪙</span>
             <span style={{ color: '#ffd700', fontWeight: 'bold', fontSize: '13px' }}>
@@ -176,7 +185,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
             <div style={{ color: 'white', fontWeight: '600', fontSize: '13px' }}>
               {user.displayName || user.username}
             </div>
-            <div style={{ color: '#888', fontSize: '11px', display: 'flex', gap: '6px' }}>
+            <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '11px', display: 'flex', gap: '6px' }}>
               <span>🏆 {user.gamesWon ?? 0}</span>
               <span>🎮 {user.gamesPlayed ?? 0}</span>
             </div>
@@ -184,14 +193,23 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
           <button
             onClick={logout}
             style={{
-              background: 'rgba(255,255,255,0.1)',
+              background: 'rgba(255,255,255,0.08)',
               border: 'none',
-              color: '#aaa',
+              color: 'rgba(255,255,255,0.6)',
               padding: '6px 12px',
               borderRadius: '20px',
               cursor: 'pointer',
               fontSize: '12px',
               marginLeft: '4px',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(255,255,255,0.15)';
+              e.currentTarget.style.color = 'white';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
+              e.currentTarget.style.color = 'rgba(255,255,255,0.6)';
             }}
           >
             Logout
@@ -205,13 +223,22 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
         gap: '20px',
         marginTop: '60px',
         marginBottom: '48px',
+        animation: 'fadeInDown 0.6s ease-out',
       }}>
-        <span style={{ fontSize: '72px' }}>🫘</span>
+        <img 
+          src="/favicon.svg" 
+          alt="Bean Blast" 
+          style={{ 
+            width: '80px', 
+            height: '80px',
+            filter: 'drop-shadow(0 0 30px rgba(255, 107, 53, 0.5))',
+          }} 
+        />
         <div>
           <h1 style={{
-            fontSize: '64px',
+            fontSize: '56px',
             fontWeight: '800',
-            background: 'linear-gradient(135deg, #ff6b35, #f7c59f)',
+            background: 'linear-gradient(135deg, #ff6b35, #f7931e)',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
             margin: 0,
@@ -220,12 +247,13 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
             Bean Blast
           </h1>
           <p style={{
-            color: '#666',
-            fontSize: '16px',
+            color: 'rgba(255,255,255,0.4)',
+            fontSize: '14px',
             margin: '8px 0 0 4px',
-            letterSpacing: '2px',
+            letterSpacing: '3px',
+            textTransform: 'uppercase',
           }}>
-            BATTLE ROYALE CARD GAME
+            Battle Royale Card Game
           </p>
         </div>
       </div>
@@ -235,6 +263,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
         gap: '16px',
         maxWidth: '500px',
         width: '100%',
+        animation: 'fadeInUp 0.6s ease-out 0.1s both',
       }}>
         <button
           onClick={onCreateGame}
@@ -250,8 +279,16 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
             display: 'flex',
             alignItems: 'center',
             gap: '16px',
-            boxShadow: '0 10px 40px rgba(255, 107, 53, 0.3)',
+            boxShadow: '0 10px 40px rgba(255, 107, 53, 0.35)',
             transition: 'all 0.3s ease',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'translateY(-3px)';
+            e.currentTarget.style.boxShadow = '0 15px 50px rgba(255, 107, 53, 0.45)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = '0 10px 40px rgba(255, 107, 53, 0.35)';
           }}
         >
           <div style={{
@@ -280,8 +317,8 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
             style={{
               padding: '24px 32px',
               borderRadius: '20px',
-              border: '1px solid rgba(255,255,255,0.15)',
-              background: 'rgba(255,255,255,0.05)',
+              border: '1px solid rgba(255,255,255,0.1)',
+              background: 'rgba(255,255,255,0.03)',
               backdropFilter: 'blur(10px)',
               color: 'white',
               fontSize: '18px',
@@ -292,12 +329,20 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
               gap: '16px',
               transition: 'all 0.3s ease',
             }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
+              e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
+              e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)';
+            }}
           >
             <div style={{
               width: '56px',
               height: '56px',
               borderRadius: '16px',
-              background: 'rgba(255,255,255,0.1)',
+              background: 'rgba(255,255,255,0.08)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -307,7 +352,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
             </div>
             <div style={{ textAlign: 'left' }}>
               <div>Join with Code</div>
-              <div style={{ fontSize: '13px', opacity: 0.6, fontWeight: '400', marginTop: '4px' }}>
+              <div style={{ fontSize: '13px', opacity: 0.5, fontWeight: '400', marginTop: '4px' }}>
                 Enter a friend's game code
               </div>
             </div>
@@ -316,8 +361,8 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
           <div style={{
             padding: '24px',
             borderRadius: '20px',
-            border: '1px solid rgba(255,255,255,0.15)',
-            background: 'rgba(255,255,255,0.05)',
+            border: '1px solid rgba(255,255,255,0.1)',
+            background: 'rgba(255,255,255,0.03)',
             backdropFilter: 'blur(10px)',
           }}>
             <div style={{ display: 'flex', gap: '12px', marginBottom: '12px' }}>
@@ -370,7 +415,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#888',
+                color: 'rgba(255,255,255,0.5)',
                 cursor: 'pointer',
                 width: '100%',
                 padding: '12px',
@@ -385,7 +430,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
 
         <div style={{
           height: '1px',
-          background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent)',
+          background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)',
           margin: '8px 0',
         }} />
 
@@ -394,9 +439,9 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
           style={{
             padding: '24px 32px',
             borderRadius: '20px',
-            border: '1px solid rgba(255,255,255,0.08)',
+            border: '1px solid rgba(255,255,255,0.06)',
             background: 'rgba(255,255,255,0.02)',
-            color: '#aaa',
+            color: 'rgba(255,255,255,0.7)',
             fontSize: '18px',
             fontWeight: '600',
             cursor: 'pointer',
@@ -404,6 +449,14 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
             alignItems: 'center',
             gap: '16px',
             transition: 'all 0.3s ease',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
+            e.currentTarget.style.color = 'white';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = 'rgba(255,255,255,0.02)';
+            e.currentTarget.style.color = 'rgba(255,255,255,0.7)';
           }}
         >
           <div style={{
@@ -420,7 +473,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
           </div>
           <div style={{ textAlign: 'left' }}>
             <div>Play Offline</div>
-            <div style={{ fontSize: '13px', opacity: 0.6, fontWeight: '400', marginTop: '4px' }}>
+            <div style={{ fontSize: '13px', opacity: 0.5, fontWeight: '400', marginTop: '4px' }}>
               Practice against CPU opponents
             </div>
           </div>
@@ -431,119 +484,58 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
           gridTemplateColumns: '1fr 1fr 1fr',
           gap: '12px',
         }}>
-          <button
-            onClick={() => { playSound('buttonClick'); setShowShop(true); }}
-            style={{
-              padding: '16px 12px',
-              borderRadius: '20px',
-              border: '1px solid rgba(251, 191, 36, 0.3)',
-              background: 'rgba(251, 191, 36, 0.1)',
-              color: '#fbbf24',
-              fontSize: '14px',
-              fontWeight: '600',
-              cursor: 'pointer',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '8px',
-              transition: 'all 0.3s ease',
-            }}
-          >
-            <div style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '12px',
-              background: 'rgba(251, 191, 36, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '22px',
-            }}>
-              🛒
-            </div>
-            <div style={{ textAlign: 'center' }}>
-              <div>Shop</div>
-              <div style={{ fontSize: '10px', opacity: 0.6, fontWeight: '400', marginTop: '2px' }}>
-                Card skins
+          {[
+            { label: 'Shop', sublabel: 'Card skins', icon: '🛒', color: '#fbbf24', onClick: () => { playSound('buttonClick'); setShowShop(true); } },
+            { label: 'Forge', sublabel: 'Upgrade cards', icon: '🔥', color: '#f39c12', onClick: () => { playSound('buttonClick'); setShowForge(true); } },
+            { label: 'How to Play', sublabel: 'Rules & tips', icon: '📖', color: '#3498db', onClick: onHowToPlay },
+          ].map((item, i) => (
+            <button
+              key={i}
+              onClick={item.onClick}
+              style={{
+                padding: '16px 12px',
+                borderRadius: '20px',
+                border: `1px solid ${item.color}25`,
+                background: `${item.color}10`,
+                color: item.color,
+                fontSize: '14px',
+                fontWeight: '600',
+                cursor: 'pointer',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '8px',
+                transition: 'all 0.3s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = `${item.color}20`;
+                e.currentTarget.style.transform = 'translateY(-2px)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = `${item.color}10`;
+                e.currentTarget.style.transform = 'translateY(0)';
+              }}
+            >
+              <div style={{
+                width: '44px',
+                height: '44px',
+                borderRadius: '12px',
+                background: `${item.color}15`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '22px',
+              }}>
+                {item.icon}
               </div>
-            </div>
-          </button>
-
-          <button
-            onClick={() => { playSound('buttonClick'); setShowForge(true); }}
-            style={{
-              padding: '16px 12px',
-              borderRadius: '20px',
-              border: '1px solid rgba(243, 156, 18, 0.3)',
-              background: 'rgba(243, 156, 18, 0.1)',
-              color: '#f39c12',
-              fontSize: '14px',
-              fontWeight: '600',
-              cursor: 'pointer',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '8px',
-              transition: 'all 0.3s ease',
-            }}
-          >
-            <div style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '12px',
-              background: 'rgba(243, 156, 18, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '22px',
-            }}>
-              🔥
-            </div>
-            <div style={{ textAlign: 'center' }}>
-              <div>Forge</div>
-              <div style={{ fontSize: '10px', opacity: 0.6, fontWeight: '400', marginTop: '2px' }}>
-                Upgrade cards
+              <div style={{ textAlign: 'center' }}>
+                <div>{item.label}</div>
+                <div style={{ fontSize: '10px', opacity: 0.6, fontWeight: '400', marginTop: '2px' }}>
+                  {item.sublabel}
+                </div>
               </div>
-            </div>
-          </button>
-
-          <button
-            onClick={onHowToPlay}
-            style={{
-              padding: '16px 12px',
-              borderRadius: '20px',
-              border: '1px solid rgba(52, 152, 219, 0.3)',
-              background: 'rgba(52, 152, 219, 0.1)',
-              color: '#3498db',
-              fontSize: '14px',
-              fontWeight: '600',
-              cursor: 'pointer',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '8px',
-              transition: 'all 0.3s ease',
-            }}
-          >
-            <div style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '12px',
-              background: 'rgba(52, 152, 219, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '22px',
-            }}>
-              📖
-            </div>
-            <div style={{ textAlign: 'center' }}>
-              <div>How to Play</div>
-              <div style={{ fontSize: '10px', opacity: 0.6, fontWeight: '400', marginTop: '2px' }}>
-                Rules & tips
-              </div>
-            </div>
-          </button>
+            </button>
+          ))}
         </div>
 
         {user && (
@@ -558,7 +550,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
               style={{
                 padding: '20px 24px',
                 borderRadius: '20px',
-                border: '1px solid rgba(155, 89, 182, 0.3)',
+                border: '1px solid rgba(155, 89, 182, 0.25)',
                 background: 'rgba(155, 89, 182, 0.1)',
                 color: '#9b59b6',
                 fontSize: '16px',
@@ -568,6 +560,14 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
                 alignItems: 'center',
                 gap: '12px',
                 transition: 'all 0.3s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(155, 89, 182, 0.2)';
+                e.currentTarget.style.transform = 'translateY(-2px)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(155, 89, 182, 0.1)';
+                e.currentTarget.style.transform = 'translateY(0)';
               }}
             >
               <div style={{
@@ -595,7 +595,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
               style={{
                 padding: '20px 24px',
                 borderRadius: '20px',
-                border: '1px solid rgba(241, 196, 15, 0.3)',
+                border: '1px solid rgba(241, 196, 15, 0.25)',
                 background: 'rgba(241, 196, 15, 0.1)',
                 color: '#f1c40f',
                 fontSize: '16px',
@@ -605,6 +605,14 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
                 alignItems: 'center',
                 gap: '12px',
                 transition: 'all 0.3s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(241, 196, 15, 0.2)';
+                e.currentTarget.style.transform = 'translateY(-2px)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(241, 196, 15, 0.1)';
+                e.currentTarget.style.transform = 'translateY(0)';
               }}
             >
               <div style={{
@@ -626,7 +634,6 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
                 </div>
               </div>
             </button>
-
           </div>
         )}
 
@@ -636,13 +643,19 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
             marginTop: '12px',
             padding: '12px 20px',
             borderRadius: '12px',
-            border: '1px solid rgba(231, 76, 60, 0.3)',
-            background: 'rgba(231, 76, 60, 0.1)',
+            border: '1px solid rgba(231, 76, 60, 0.2)',
+            background: 'rgba(231, 76, 60, 0.08)',
             color: '#e74c3c',
             fontSize: '14px',
             fontWeight: '600',
             cursor: 'pointer',
             transition: 'all 0.3s ease',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = 'rgba(231, 76, 60, 0.15)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = 'rgba(231, 76, 60, 0.08)';
           }}
         >
           Admin Review Panel
@@ -658,16 +671,27 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
       <div style={{
         marginTop: '48px',
         display: 'flex',
-        gap: '32px',
-        color: '#555',
+        gap: '24px',
+        color: 'rgba(255,255,255,0.3)',
         fontSize: '13px',
       }}>
         <span>2-5 Players</span>
-        <span>•</span>
+        <span style={{ opacity: 0.5 }}>•</span>
         <span>Battle Royale</span>
-        <span>•</span>
+        <span style={{ opacity: 0.5 }}>•</span>
         <span>Cards</span>
       </div>
+
+      <style>{`
+        @keyframes fadeInDown {
+          from { opacity: 0; transform: translateY(-20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
     </div>
   );
 }

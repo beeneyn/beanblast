@@ -59,25 +59,52 @@ export const Leaderboard = ({ onClose, currentUserId }: LeaderboardProps) => {
         left: 0,
         right: 0,
         bottom: 0,
-        background: 'rgba(0, 0, 0, 0.9)',
+        background: 'linear-gradient(180deg, rgba(10, 10, 21, 0.97) 0%, rgba(26, 26, 46, 0.98) 100%)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         zIndex: 1000,
         padding: '20px',
+        backdropFilter: 'blur(8px)',
       }}
+      onClick={onClose}
     >
+      <div style={{
+        position: 'absolute',
+        top: '20%',
+        left: '10%',
+        width: '300px',
+        height: '300px',
+        background: 'radial-gradient(circle, rgba(241, 196, 15, 0.08) 0%, transparent 70%)',
+        borderRadius: '50%',
+        filter: 'blur(50px)',
+        pointerEvents: 'none',
+      }} />
+      <div style={{
+        position: 'absolute',
+        bottom: '20%',
+        right: '10%',
+        width: '250px',
+        height: '250px',
+        background: 'radial-gradient(circle, rgba(255, 107, 53, 0.06) 0%, transparent 70%)',
+        borderRadius: '50%',
+        filter: 'blur(50px)',
+        pointerEvents: 'none',
+      }} />
       <div
+        onClick={e => e.stopPropagation()}
         style={{
-          background: 'linear-gradient(180deg, #3d2817, #2c1810)',
-          borderRadius: '20px',
-          padding: '24px',
-          border: '4px solid #8b5a2b',
+          background: 'linear-gradient(180deg, rgba(20, 20, 35, 0.95), rgba(15, 15, 30, 0.98))',
+          backdropFilter: 'blur(30px)',
+          borderRadius: '28px',
+          padding: '32px',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
           maxWidth: '800px',
           width: '100%',
           maxHeight: '85vh',
           display: 'flex',
           flexDirection: 'column',
+          boxShadow: '0 25px 80px rgba(0, 0, 0, 0.5)',
         }}
       >
         <div
@@ -85,32 +112,36 @@ export const Leaderboard = ({ onClose, currentUserId }: LeaderboardProps) => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: '20px',
+            marginBottom: '24px',
           }}
         >
           <h2
             style={{
-              color: '#f5deb3',
+              background: 'linear-gradient(135deg, #f1c40f, #f39c12)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
               margin: 0,
               fontSize: '28px',
+              fontWeight: '700',
               display: 'flex',
               alignItems: 'center',
-              gap: '10px',
+              gap: '12px',
             }}
           >
-            🏆 ELO Leaderboard
+            <span style={{ WebkitTextFillColor: 'initial' }}>🏆</span> ELO Leaderboard
           </h2>
           <button
             onClick={onClose}
             style={{
-              background: '#e74c3c',
-              color: 'white',
-              border: 'none',
-              borderRadius: '8px',
-              padding: '8px 16px',
+              background: 'rgba(255, 255, 255, 0.1)',
+              color: 'rgba(255, 255, 255, 0.7)',
+              border: '1px solid rgba(255, 255, 255, 0.15)',
+              borderRadius: '12px',
+              padding: '10px 20px',
               cursor: 'pointer',
-              fontSize: '16px',
-              fontWeight: 'bold',
+              fontSize: '14px',
+              fontWeight: '500',
+              transition: 'all 0.2s',
             }}
           >
             Close
@@ -121,7 +152,7 @@ export const Leaderboard = ({ onClose, currentUserId }: LeaderboardProps) => {
           style={{
             display: 'flex',
             gap: '8px',
-            marginBottom: '16px',
+            marginBottom: '20px',
             flexWrap: 'wrap',
             justifyContent: 'center',
           }}
@@ -139,10 +170,10 @@ export const Leaderboard = ({ onClose, currentUserId }: LeaderboardProps) => {
             <div
               key={rank.tier}
               style={{
-                background: 'rgba(0, 0, 0, 0.3)',
-                border: `2px solid ${rank.color}`,
-                borderRadius: '8px',
-                padding: '4px 8px',
+                background: `${rank.color}10`,
+                border: `1px solid ${rank.color}40`,
+                borderRadius: '10px',
+                padding: '6px 12px',
                 fontSize: '11px',
                 color: rank.color,
               }}
@@ -153,13 +184,13 @@ export const Leaderboard = ({ onClose, currentUserId }: LeaderboardProps) => {
         </div>
 
         {loading && (
-          <div style={{ textAlign: 'center', padding: '40px', color: '#f5deb3' }}>
+          <div style={{ textAlign: 'center', padding: '40px', color: 'rgba(255,255,255,0.6)' }}>
             Loading leaderboard...
           </div>
         )}
 
         {error && (
-          <div style={{ textAlign: 'center', padding: '40px', color: '#e74c3c' }}>
+          <div style={{ textAlign: 'center', padding: '40px', color: '#ff6b6b' }}>
             {error}
           </div>
         )}
@@ -169,22 +200,22 @@ export const Leaderboard = ({ onClose, currentUserId }: LeaderboardProps) => {
             style={{
               flex: 1,
               overflowY: 'auto',
-              background: 'rgba(0, 0, 0, 0.2)',
-              borderRadius: '12px',
-              padding: '12px',
+              background: 'rgba(0, 0, 0, 0.15)',
+              borderRadius: '16px',
+              padding: '16px',
             }}
           >
             <table
               style={{
                 width: '100%',
                 borderCollapse: 'collapse',
-                color: '#f5deb3',
+                color: 'rgba(255,255,255,0.9)',
               }}
             >
               <thead>
                 <tr
                   style={{
-                    borderBottom: '2px solid #8b5a2b',
+                    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
                     textAlign: 'left',
                   }}
                 >

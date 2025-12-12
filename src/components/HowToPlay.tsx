@@ -19,39 +19,70 @@ export const HowToPlay = ({ onBack }: HowToPlayProps) => {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+      background: 'linear-gradient(180deg, #0a0a15 0%, #1a1a2e 30%, #16213e 60%, #0f3460 100%)',
       display: 'flex',
       flexDirection: 'column',
       color: 'white',
+      position: 'relative',
+      overflow: 'hidden',
     }}>
       <div style={{
-        padding: '20px',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+        position: 'absolute',
+        top: '10%',
+        right: '5%',
+        width: '300px',
+        height: '300px',
+        background: 'radial-gradient(circle, rgba(255, 107, 53, 0.08) 0%, transparent 70%)',
+        borderRadius: '50%',
+        filter: 'blur(50px)',
+        pointerEvents: 'none',
+      }} />
+      <div style={{
+        position: 'absolute',
+        bottom: '20%',
+        left: '5%',
+        width: '250px',
+        height: '250px',
+        background: 'radial-gradient(circle, rgba(52, 152, 219, 0.08) 0%, transparent 70%)',
+        borderRadius: '50%',
+        filter: 'blur(50px)',
+        pointerEvents: 'none',
+      }} />
+      <div style={{
+        padding: '20px 24px',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
         display: 'flex',
         alignItems: 'center',
         gap: '20px',
+        background: 'rgba(0, 0, 0, 0.2)',
+        backdropFilter: 'blur(10px)',
+        position: 'relative',
+        zIndex: 10,
       }}>
         <button
           onClick={onBack}
           style={{
-            background: 'rgba(255, 255, 255, 0.1)',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
-            borderRadius: '10px',
-            padding: '10px 20px',
-            color: 'white',
+            background: 'rgba(255, 255, 255, 0.05)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            borderRadius: '12px',
+            padding: '12px 20px',
+            color: 'rgba(255,255,255,0.8)',
             fontSize: '14px',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
+            transition: 'all 0.2s',
           }}
         >
           ← Back to Menu
         </button>
         <h1 style={{
           fontSize: '28px',
-          fontWeight: 'bold',
-          color: '#ff6b35',
+          fontWeight: '700',
+          background: 'linear-gradient(135deg, #ff6b35, #f7931e)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
           margin: 0,
         }}>
           🫘 Bean Blast Guide
@@ -60,10 +91,13 @@ export const HowToPlay = ({ onBack }: HowToPlayProps) => {
 
       <div style={{
         display: 'flex',
-        gap: '8px',
-        padding: '16px 20px',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+        gap: '10px',
+        padding: '16px 24px',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
         overflowX: 'auto',
+        background: 'rgba(0, 0, 0, 0.1)',
+        position: 'relative',
+        zIndex: 10,
       }}>
         {tabs.map(tab => (
           <button
@@ -71,19 +105,20 @@ export const HowToPlay = ({ onBack }: HowToPlayProps) => {
             onClick={() => setActiveTab(tab.id)}
             style={{
               background: activeTab === tab.id 
-                ? 'linear-gradient(145deg, #ff6b35, #e55a2b)'
-                : 'rgba(255, 255, 255, 0.05)',
+                ? 'linear-gradient(135deg, #ff6b35, #e55a2b)'
+                : 'rgba(255, 255, 255, 0.03)',
               border: activeTab === tab.id 
                 ? 'none'
-                : '1px solid rgba(255, 255, 255, 0.1)',
-              borderRadius: '10px',
-              padding: '12px 24px',
-              color: 'white',
+                : '1px solid rgba(255, 255, 255, 0.08)',
+              borderRadius: '12px',
+              padding: '14px 28px',
+              color: activeTab === tab.id ? 'white' : 'rgba(255,255,255,0.6)',
               fontSize: '14px',
-              fontWeight: activeTab === tab.id ? 'bold' : 'normal',
+              fontWeight: activeTab === tab.id ? '600' : '500',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
-              transition: 'all 0.2s',
+              transition: 'all 0.3s',
+              boxShadow: activeTab === tab.id ? '0 4px 20px rgba(255, 107, 53, 0.3)' : 'none',
             }}
           >
             {tab.icon} {tab.label}
@@ -107,17 +142,20 @@ export const HowToPlay = ({ onBack }: HowToPlayProps) => {
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <div style={{
-    background: 'rgba(0, 0, 0, 0.3)',
-    borderRadius: '16px',
-    padding: '24px',
+    background: 'rgba(0, 0, 0, 0.25)',
+    backdropFilter: 'blur(10px)',
+    borderRadius: '20px',
+    padding: '28px',
     marginBottom: '20px',
-    border: '1px solid rgba(255, 255, 255, 0.1)',
+    border: '1px solid rgba(255, 255, 255, 0.06)',
   }}>
     <h2 style={{
       fontSize: '20px',
-      fontWeight: 'bold',
-      color: '#ff6b35',
-      marginBottom: '16px',
+      fontWeight: '700',
+      background: 'linear-gradient(135deg, #ff6b35, #f7931e)',
+      WebkitBackgroundClip: 'text',
+      WebkitTextFillColor: 'transparent',
+      marginBottom: '18px',
       marginTop: 0,
     }}>
       {title}

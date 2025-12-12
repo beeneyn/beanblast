@@ -481,33 +481,64 @@ export function Shop({ onClose }: ShopProps) {
   };
 
   return (
-    <div style={{
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      background: 'rgba(0,0,0,0.85)',
-      zIndex: 1000,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '20px',
-    }}>
-      <div style={{
-        background: 'linear-gradient(135deg, #1a1a2e, #16213e)',
-        borderRadius: '20px',
-        width: '100%',
-        maxWidth: '1000px',
-        maxHeight: '90vh',
-        overflow: 'hidden',
+    <div 
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: 'linear-gradient(180deg, rgba(10, 10, 21, 0.97) 0%, rgba(26, 26, 46, 0.98) 100%)',
+        zIndex: 1000,
         display: 'flex',
-        flexDirection: 'column',
-        border: '1px solid rgba(255,255,255,0.1)',
-      }}>
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '20px',
+        backdropFilter: 'blur(8px)',
+      }}
+      onClick={onClose}
+    >
+      <div style={{
+        position: 'absolute',
+        top: '15%',
+        left: '10%',
+        width: '300px',
+        height: '300px',
+        background: 'radial-gradient(circle, rgba(251, 191, 36, 0.08) 0%, transparent 70%)',
+        borderRadius: '50%',
+        filter: 'blur(60px)',
+        pointerEvents: 'none',
+      }} />
+      <div style={{
+        position: 'absolute',
+        bottom: '15%',
+        right: '10%',
+        width: '250px',
+        height: '250px',
+        background: 'radial-gradient(circle, rgba(155, 89, 182, 0.06) 0%, transparent 70%)',
+        borderRadius: '50%',
+        filter: 'blur(50px)',
+        pointerEvents: 'none',
+      }} />
+      <div 
+        onClick={e => e.stopPropagation()}
+        style={{
+          background: 'linear-gradient(180deg, rgba(20, 20, 35, 0.95), rgba(15, 15, 30, 0.98))',
+          backdropFilter: 'blur(30px)',
+          borderRadius: '28px',
+          width: '100%',
+          maxWidth: '1000px',
+          maxHeight: '90vh',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          border: '1px solid rgba(255,255,255,0.08)',
+          boxShadow: '0 25px 80px rgba(0, 0, 0, 0.5)',
+        }}
+      >
         <div style={{
-          padding: '20px 24px',
-          borderBottom: '1px solid rgba(255,255,255,0.1)',
+          padding: '24px 28px',
+          borderBottom: '1px solid rgba(255,255,255,0.06)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -515,15 +546,17 @@ export function Shop({ onClose }: ShopProps) {
           <div>
             <h1 style={{
               margin: 0,
-              color: '#fff',
-              fontSize: '24px',
-              fontWeight: 'bold',
+              background: 'linear-gradient(135deg, #fbbf24, #f59e0b)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              fontSize: '26px',
+              fontWeight: '700',
             }}>
-              Bean Shop
+              🛒 Bean Shop
             </h1>
             <p style={{
-              margin: '4px 0 0',
-              color: 'rgba(255,255,255,0.6)',
+              margin: '6px 0 0',
+              color: 'rgba(255,255,255,0.5)',
               fontSize: '13px',
             }}>
               Card skins & custom cards from players
@@ -539,10 +572,10 @@ export function Shop({ onClose }: ShopProps) {
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '8px 16px',
+              padding: '10px 18px',
               background: 'rgba(251,191,36,0.1)',
               borderRadius: '50px',
-              border: '1px solid rgba(251,191,36,0.3)',
+              border: '1px solid rgba(251,191,36,0.2)',
             }}>
               <span style={{ fontSize: '16px' }}>🪙</span>
               <span style={{
@@ -557,17 +590,18 @@ export function Shop({ onClose }: ShopProps) {
             <button
               onClick={onClose}
               style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '50%',
-                border: 'none',
-                background: 'rgba(255,255,255,0.1)',
-                color: '#fff',
-                fontSize: '18px',
+                width: '40px',
+                height: '40px',
+                borderRadius: '12px',
+                border: '1px solid rgba(255,255,255,0.1)',
+                background: 'rgba(255,255,255,0.05)',
+                color: 'rgba(255,255,255,0.6)',
+                fontSize: '20px',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                transition: 'all 0.2s',
               }}
             >
               ×
@@ -576,24 +610,25 @@ export function Shop({ onClose }: ShopProps) {
         </div>
 
         <div style={{
-          padding: '12px 24px',
-          borderBottom: '1px solid rgba(255,255,255,0.1)',
+          padding: '16px 28px',
+          borderBottom: '1px solid rgba(255,255,255,0.06)',
           display: 'flex',
-          gap: '8px',
+          gap: '10px',
           flexWrap: 'wrap',
           alignItems: 'center',
         }}>
           <button
             onClick={() => setSelectedTab('skins')}
             style={{
-              padding: '8px 16px',
-              borderRadius: '8px',
-              border: 'none',
-              background: selectedTab === 'skins' ? '#4299e1' : 'rgba(255,255,255,0.1)',
-              color: '#fff',
-              fontWeight: 'bold',
+              padding: '10px 20px',
+              borderRadius: '10px',
+              border: selectedTab === 'skins' ? 'none' : '1px solid rgba(255,255,255,0.08)',
+              background: selectedTab === 'skins' ? 'linear-gradient(135deg, #4299e1, #3182ce)' : 'rgba(255,255,255,0.03)',
+              color: selectedTab === 'skins' ? '#fff' : 'rgba(255,255,255,0.7)',
+              fontWeight: selectedTab === 'skins' ? '600' : '500',
               cursor: 'pointer',
               fontSize: '13px',
+              transition: 'all 0.2s',
             }}
           >
             🎴 Card Skins
@@ -601,12 +636,12 @@ export function Shop({ onClose }: ShopProps) {
           <button
             onClick={() => setSelectedTab('owned')}
             style={{
-              padding: '8px 16px',
-              borderRadius: '8px',
-              border: 'none',
-              background: selectedTab === 'owned' ? '#48bb78' : 'rgba(255,255,255,0.1)',
-              color: '#fff',
-              fontWeight: 'bold',
+              padding: '10px 20px',
+              borderRadius: '10px',
+              border: selectedTab === 'owned' ? 'none' : '1px solid rgba(255,255,255,0.08)',
+              background: selectedTab === 'owned' ? 'linear-gradient(135deg, #48bb78, #38a169)' : 'rgba(255,255,255,0.03)',
+              color: selectedTab === 'owned' ? '#fff' : 'rgba(255,255,255,0.7)',
+              fontWeight: selectedTab === 'owned' ? '600' : '500',
               cursor: 'pointer',
               fontSize: '13px',
             }}
