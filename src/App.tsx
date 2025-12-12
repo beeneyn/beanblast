@@ -28,15 +28,117 @@ function AppContent() {
         style={{
           minHeight: "100vh",
           display: "flex",
+          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background:
-            "linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)",
-          color: "#f4e4bc",
-          fontSize: "24px",
+          background: "linear-gradient(180deg, #0a0a15 0%, #1a1a2e 50%, #16213e 100%)",
+          position: "relative",
+          overflow: "hidden",
         }}
       >
-        Loading
+        <div style={{
+          position: "absolute",
+          top: "30%",
+          left: "20%",
+          width: "200px",
+          height: "200px",
+          background: "radial-gradient(circle, rgba(255, 107, 53, 0.15) 0%, transparent 70%)",
+          borderRadius: "50%",
+          filter: "blur(40px)",
+          animation: "pulse 3s ease-in-out infinite",
+        }} />
+        <div style={{
+          position: "absolute",
+          bottom: "30%",
+          right: "20%",
+          width: "250px",
+          height: "250px",
+          background: "radial-gradient(circle, rgba(155, 89, 182, 0.1) 0%, transparent 70%)",
+          borderRadius: "50%",
+          filter: "blur(50px)",
+          animation: "pulse 3s ease-in-out infinite 1s",
+        }} />
+        
+        <div style={{
+          position: "relative",
+          zIndex: 1,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+        }}>
+          <div style={{
+            width: "100px",
+            height: "100px",
+            marginBottom: "32px",
+            animation: "bounce 1.5s ease-in-out infinite",
+          }}>
+            <img 
+              src="/favicon.svg" 
+              alt="Bean Blast" 
+              style={{ 
+                width: "100%", 
+                height: "100%",
+                filter: "drop-shadow(0 0 30px rgba(255, 107, 53, 0.5))",
+              }} 
+            />
+          </div>
+          
+          <h1 style={{
+            fontSize: "36px",
+            fontWeight: "bold",
+            background: "linear-gradient(135deg, #ff6b35, #f7931e)",
+            backgroundClip: "text",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+            margin: "0 0 24px 0",
+            letterSpacing: "-1px",
+          }}>
+            Bean Blast
+          </h1>
+          
+          <div style={{
+            display: "flex",
+            gap: "8px",
+            marginBottom: "16px",
+          }}>
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                style={{
+                  width: "12px",
+                  height: "12px",
+                  borderRadius: "50%",
+                  background: "linear-gradient(135deg, #ff6b35, #f7931e)",
+                  animation: "loadingDot 1.4s ease-in-out infinite",
+                  animationDelay: `${i * 0.2}s`,
+                }}
+              />
+            ))}
+          </div>
+          
+          <p style={{
+            color: "rgba(255, 255, 255, 0.5)",
+            fontSize: "16px",
+            margin: 0,
+          }}>
+            Preparing your beans...
+          </p>
+        </div>
+        
+        <style>{`
+          @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+          }
+          @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+          }
+          @keyframes loadingDot {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+          }
+        `}</style>
       </div>
     );
   }
