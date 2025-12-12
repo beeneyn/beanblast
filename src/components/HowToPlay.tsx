@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, ReactNode } from 'react';
+import { BookOpen, Layers, Brain, Settings, ArrowLeft } from 'lucide-react';
 
 interface HowToPlayProps {
   onBack: () => void;
@@ -9,11 +10,11 @@ type TabType = 'basics' | 'cards' | 'strategies' | 'advanced';
 export const HowToPlay = ({ onBack }: HowToPlayProps) => {
   const [activeTab, setActiveTab] = useState<TabType>('basics');
 
-  const tabs: { id: TabType; label: string; icon: string }[] = [
-    { id: 'basics', label: 'How to Play', icon: '📖' },
-    { id: 'cards', label: 'Card Guide', icon: '🃏' },
-    { id: 'strategies', label: 'Strategies', icon: '🧠' },
-    { id: 'advanced', label: 'Advanced', icon: '⚙️' },
+  const tabs: { id: TabType; label: string; icon: ReactNode }[] = [
+    { id: 'basics', label: 'How to Play', icon: <BookOpen size={18} /> },
+    { id: 'cards', label: 'Card Guide', icon: <Layers size={18} /> },
+    { id: 'strategies', label: 'Strategies', icon: <Brain size={18} /> },
+    { id: 'advanced', label: 'Advanced', icon: <Settings size={18} /> },
   ];
 
   return (
@@ -75,7 +76,7 @@ export const HowToPlay = ({ onBack }: HowToPlayProps) => {
             transition: 'all 0.2s',
           }}
         >
-          ← Back to Menu
+          <ArrowLeft size={16} /> Back to Menu
         </button>
         <h1 style={{
           fontSize: '28px',

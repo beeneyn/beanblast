@@ -6,6 +6,20 @@ import Forge from './Forge';
 import CardCreator from './CardCreator';
 import AdminReview from './AdminReview';
 import { Leaderboard } from './Leaderboard';
+import { 
+  Gamepad2, 
+  Globe, 
+  Users, 
+  Bot, 
+  ShoppingCart, 
+  Flame, 
+  BookOpen, 
+  Palette, 
+  Trophy, 
+  Shield,
+  LogOut,
+  Coins
+} from 'lucide-react';
 
 interface MainMenuProps {
   onPlayOffline: () => void;
@@ -299,9 +313,8 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: '28px',
           }}>
-            🎮
+            <Globe size={28} />
           </div>
           <div style={{ textAlign: 'left' }}>
             <div>Create Online Game</div>
@@ -346,9 +359,8 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '28px',
             }}>
-              🔗
+              <Users size={28} />
             </div>
             <div style={{ textAlign: 'left' }}>
               <div>Join with Code</div>
@@ -467,9 +479,8 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: '28px',
           }}>
-            🤖
+            <Bot size={28} />
           </div>
           <div style={{ textAlign: 'left' }}>
             <div>Play Offline</div>
@@ -485,9 +496,9 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
           gap: '12px',
         }}>
           {[
-            { label: 'Shop', sublabel: 'Card skins', icon: '🛒', color: '#fbbf24', onClick: () => { playSound('buttonClick'); setShowShop(true); } },
-            { label: 'Forge', sublabel: 'Upgrade cards', icon: '🔥', color: '#f39c12', onClick: () => { playSound('buttonClick'); setShowForge(true); } },
-            { label: 'How to Play', sublabel: 'Rules & tips', icon: '📖', color: '#3498db', onClick: onHowToPlay },
+            { label: 'Shop', sublabel: 'Card skins', icon: <ShoppingCart size={22} />, color: '#fbbf24', onClick: () => { playSound('buttonClick'); setShowShop(true); } },
+            { label: 'Forge', sublabel: 'Upgrade cards', icon: <Flame size={22} />, color: '#f39c12', onClick: () => { playSound('buttonClick'); setShowForge(true); } },
+            { label: 'How to Play', sublabel: 'Rules & tips', icon: <BookOpen size={22} />, color: '#3498db', onClick: onHowToPlay },
           ].map((item, i) => (
             <button
               key={i}
@@ -578,9 +589,8 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '24px',
               }}>
-                🎨
+                <Palette size={24} />
               </div>
               <div style={{ textAlign: 'left' }}>
                 <div>Card Creator</div>
@@ -623,9 +633,8 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '24px',
               }}>
-                🏆
+                <Trophy size={24} />
               </div>
               <div style={{ textAlign: 'left' }}>
                 <div>Leaderboard</div>

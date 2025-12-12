@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { Flame, Coins, X, Zap, Sparkles, ArrowUpCircle } from 'lucide-react';
 
 interface CardUpgrade {
   id: string;

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Trophy, Medal, Award, Crown, X } from 'lucide-react';
 
 interface LeaderboardEntry {
   id: string;
@@ -45,9 +46,9 @@ export const Leaderboard = ({ onClose, currentUserId }: LeaderboardProps) => {
   };
 
   const getRankMedal = (rank: number) => {
-    if (rank === 1) return '🥇';
-    if (rank === 2) return '🥈';
-    if (rank === 3) return '🥉';
+    if (rank === 1) return <Crown size={18} color="#FFD700" />;
+    if (rank === 2) return <Medal size={18} color="#C0C0C0" />;
+    if (rank === 3) return <Award size={18} color="#CD7F32" />;
     return `#${rank}`;
   };
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { playSound } from '../hooks/useSound';
+import { ShoppingCart, Package, Store, X, Coins, Tag, Sparkles, Gem } from 'lucide-react';
 
 interface CardSkin {
   id: string;
