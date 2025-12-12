@@ -23,7 +23,7 @@ The game features a wooden tabletop aesthetic. Visual feedback includes floating
 
 ### Feature Specifications
 *   **Core Gameplay:** Players manage beans across three locations (Plate, Pot, Can) with a turn-based action point system. Includes an optional "Ghost Mode" for eliminated players.
-*   **Card System:** All standard card types (Attack, Steal, Healing, Defense, Special, Wildcard) are implemented.
+*   **Card System:** 23 total cards including Attack, Steal, Healing, Defense, Special, and Wildcard types. Wildcards include Effect Card, Wild Bean (random effect), Soul Reaper (instant ghost), and Can Crusher (take all can beans).
 *   **Customization:**
     *   **Game Mode Presets:** Normal, Hardcore (no healing), Shields Out (no defense), Custom.
     *   **Rules Customization:** Persistent rules dashboard.
