@@ -108,7 +108,7 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
     Steal: ["Bean Burrito", "Pickpocket", "Bean Heist", "Pot Raid"],
     Healing: ["Fresh Can", "Magic Stalk", "Coffee Bean", "Lucky Bean"],
     Defense: ["Tin Can"],
-    Special: ["Kick The Can", "Market Crash", "The Big Spoon", "Bean Swap", "Equally Balanced", "Time Out", "Mind Scramble", "Blind Bean"],
+    Special: ["Kick The Can", "Market Crash", "The Big Spoon", "Bean Swap", "Equally Balanced", "Time Out"],
     Wildcard: ["Wild Bean", "Soul Reaper", "Can Crusher", "Effect Card"],
   };
 
@@ -132,8 +132,6 @@ export const RulesPanel = ({ rules, onChange, onClose }: RulesPanelProps) => {
     "The Big Spoon": "🥄",
     "Bean Swap": "🔄",
     "Equally Balanced": "⚖️",
-    "Mind Scramble": "🌀",
-    "Blind Bean": "🙈",
     "Wild Bean": "🌈",
     "Soul Reaper": "💀",
     "Can Crusher": "💪",

@@ -15,12 +15,12 @@ import { RulesPanel } from './RulesPanel';
 import SuddenDeath from './SuddenDeath';
 import { EffectStatusBar } from './EffectStatusBar';
 import { RulesConfig, DEFAULT_RULES, GAME_MODE_PRESETS, ChatMessage, Card as CardType } from '../types/game';
-import drawCardIcon from '/drawcard.svg';
-import playCardIcon from '/playcard.svg';
-import endTurnIcon from '/endturn.svg';
-import actionsIcon from '/actions.svg';
-import discardIcon from '/discard.svg';
-import flipcardIcon from '/flipcard.svg';
+import drawCardIcon from '/icons/drawcard.svg';
+import playCardIcon from '/icons/playcard.svg';
+import endTurnIcon from '/icons/endturn.svg';
+import actionsIcon from '/icons/actions.svg';
+import discardIcon from '/icons/discard.svg';
+import flipcardIcon from '/icons/flipcard.svg';
 
 const STORAGE_KEY = 'lottaBeans_customRules';
 

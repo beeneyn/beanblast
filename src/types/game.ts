@@ -57,10 +57,8 @@ export const BASE_CARD_COUNTS: { [cardName: string]: number } = {
   'Wild Bean': 1,
   'Soul Reaper': 1,
   'Can Crusher': 1,
-  'Effect Card': 1,
+  'Effect Card': 2,
   'Equally Balanced': 2,
-  'Mind Scramble': 2,
-  'Blind Bean': 2,
 };
 
 export const DEFAULT_RULES: RulesConfig = {
