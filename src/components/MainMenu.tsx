@@ -178,7 +178,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
             borderRadius: '20px',
             border: '1px solid rgba(255, 215, 0, 0.2)',
           }}>
-            <span style={{ fontSize: '14px' }}>🪙</span>
+            <Coins size={14} color="#ffd700" />
             <span style={{ color: '#ffd700', fontWeight: 'bold', fontSize: '13px' }}>
               {user.coins ?? 0}
             </span>
@@ -199,9 +199,9 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay 
             <div style={{ color: 'white', fontWeight: '600', fontSize: '13px' }}>
               {user.displayName || user.username}
             </div>
-            <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '11px', display: 'flex', gap: '6px' }}>
-              <span>🏆 {user.gamesWon ?? 0}</span>
-              <span>🎮 {user.gamesPlayed ?? 0}</span>
+            <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '11px', display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '3px' }}><Trophy size={11} /> {user.gamesWon ?? 0}</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '3px' }}><Gamepad2 size={11} /> {user.gamesPlayed ?? 0}</span>
             </div>
           </div>
           <button

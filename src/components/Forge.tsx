@@ -200,7 +200,7 @@ export default function Forge({ onClose }: ForgeProps) {
           background: 'linear-gradient(90deg, rgba(243,156,18,0.08) 0%, rgba(230,126,34,0.08) 100%)',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-            <span style={{ fontSize: '36px' }}>🔥</span>
+            <Flame size={36} color="#f39c12" />
             <h2 style={{ 
               margin: 0, 
               background: 'linear-gradient(135deg, #f39c12, #e67e22)',

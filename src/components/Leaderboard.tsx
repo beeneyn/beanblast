@@ -129,7 +129,7 @@ export const Leaderboard = ({ onClose, currentUserId }: LeaderboardProps) => {
               gap: '12px',
             }}
           >
-            <span style={{ WebkitTextFillColor: 'initial' }}>🏆</span> ELO Leaderboard
+            <Trophy size={28} color="#f1c40f" style={{ marginRight: '10px' }} /> ELO Leaderboard
           </h2>
           <button
             onClick={onClose}

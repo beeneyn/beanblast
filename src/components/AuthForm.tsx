@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { Bot, BookOpen } from 'lucide-react';
 
 interface AuthFormProps {
   onPlayOffline: () => void;
@@ -379,7 +380,7 @@ export function AuthForm({ onPlayOffline, onHowToPlay }: AuthFormProps) {
                 e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
               }}
             >
-              <span style={{ fontSize: '18px' }}>🤖</span>
+              <Bot size={18} />
               Play vs CPU
             </button>
             {onHowToPlay && (
@@ -408,7 +409,7 @@ export function AuthForm({ onPlayOffline, onHowToPlay }: AuthFormProps) {
                   e.currentTarget.style.background = 'rgba(52, 152, 219, 0.1)';
                 }}
               >
-                <span style={{ fontSize: '18px' }}>📖</span>
+                <BookOpen size={18} />
                 How to Play
               </button>
             )}

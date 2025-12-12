@@ -553,7 +553,7 @@ export function Shop({ onClose }: ShopProps) {
               fontSize: '26px',
               fontWeight: '700',
             }}>
-              🛒 Bean Shop
+              <ShoppingCart size={24} style={{ marginRight: '8px' }} /> Bean Shop
             </h1>
             <p style={{
               margin: '6px 0 0',

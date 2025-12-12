@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { Bot, Rocket, Clock } from 'lucide-react';
 
 interface Player {
   id?: string;
@@ -492,7 +493,7 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
                   e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
                 }}
               >
-                <span>🤖</span> Add CPU Player
+                <Bot size={18} /> Add CPU Player
               </button>
             )}
 
@@ -516,7 +517,7 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
                 transition: 'all 0.3s',
               }}
             >
-              {starting ? 'Starting...' : (canStart ? '🚀 Start Game' : 'Need at least 2 players')}
+              {starting ? 'Starting...' : (canStart ? <><Rocket size={18} /> Start Game</> : 'Need at least 2 players')}
             </button>
           </div>
         )}
@@ -529,7 +530,7 @@ export function GameLobby({ gameId, onStart, onLeave }: GameLobbyProps) {
             background: 'rgba(255,255,255,0.03)',
             textAlign: 'center',
           }}>
-            <div style={{ fontSize: '36px', marginBottom: '12px', animation: 'pulse 2s ease-in-out infinite' }}>⏳</div>
+            <div style={{ marginBottom: '12px', animation: 'pulse 2s ease-in-out infinite' }}><Clock size={36} /></div>
             <p style={{ color: 'rgba(255,255,255,0.5)', margin: 0, fontSize: '14px' }}>
               Waiting for host to start the game...
             </p>
