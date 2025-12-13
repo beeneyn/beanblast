@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useGameState } from '../hooks/useGameState';
 import { useAuth } from '../context/AuthContext';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { playSound, playRandomGameMusic, stopMusic, playMusic } from '../hooks/useSound';
 import { Card, CardSkinStyle } from './Card';
 import { BeanContainer } from './BeanContainer';
@@ -60,6 +61,7 @@ interface GameProps {
 }
 
 export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit }: GameProps) => {
+  const isMobile = useIsMobile();
   const {
     gameState,
     floatingTexts,
@@ -1041,25 +1043,27 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        padding: '12px 20px',
+        padding: isMobile ? '8px 12px' : '12px 20px',
         background: 'rgba(0, 0, 0, 0.3)',
         backdropFilter: 'blur(10px)',
         borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
         flexShrink: 0,
+        flexWrap: isMobile ? 'wrap' : 'nowrap',
+        gap: isMobile ? '8px' : '0',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '8px' : '16px' }}>
           <div style={{ 
             color: '#ff6b35', 
-            fontSize: '20px', 
+            fontSize: isMobile ? '16px' : '20px', 
             fontWeight: 'bold',
             letterSpacing: '1px',
           }}>
-            🫘 Bean Blast
+            {isMobile ? '🫘' : '🫘 Bean Blast'}
           </div>
           <div style={{ 
             color: 'rgba(255, 255, 255, 0.5)', 
-            fontSize: '13px',
-            padding: '4px 12px',
+            fontSize: isMobile ? '11px' : '13px',
+            padding: isMobile ? '3px 8px' : '4px 12px',
             background: 'rgba(255, 255, 255, 0.1)',
             borderRadius: '20px',
           }}>
@@ -1111,14 +1115,15 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
         flex: 1,
         display: 'flex',
         flexDirection: 'column',
-        padding: '16px',
-        gap: '12px',
+        padding: isMobile ? '8px' : '16px',
+        gap: isMobile ? '8px' : '12px',
         minHeight: 0,
+        paddingBottom: isMobile ? '80px' : '16px',
       }}>
         <div style={{
           display: 'flex',
           justifyContent: 'center',
-          gap: '12px',
+          gap: isMobile ? '6px' : '12px',
           flexWrap: 'wrap',
           flexShrink: 0,
         }}>
@@ -1138,8 +1143,9 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          gap: '32px',
+          gap: isMobile ? '16px' : '32px',
           minHeight: 0,
+          flexWrap: isMobile ? 'wrap' : 'nowrap',
         }}>
           <div style={{ position: 'relative' }}>
             <BeanContainer 

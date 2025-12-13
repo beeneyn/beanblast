@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { playMusic, playSound, isMusicPlaying } from '../hooks/useSound';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { Shop } from './Shop';
 import Forge from './Forge';
 import CardCreator from './CardCreator';
@@ -32,6 +33,7 @@ interface MainMenuProps {
 
 export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay, onFindMatch }: MainMenuProps) {
   const { user, logout } = useAuth();
+  const isMobile = useIsMobile();
   const [showJoinInput, setShowJoinInput] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [error, setError] = useState('');
@@ -93,7 +95,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
       flexDirection: 'column',
       alignItems: 'center',
       background: 'linear-gradient(180deg, #0a0a15 0%, #1a1a2e 30%, #16213e 60%, #0f3460 100%)',
-      padding: '40px 20px',
+      padding: isMobile ? '70px 12px 20px' : '40px 20px',
       position: 'relative',
       overflow: 'hidden',
     }}>
@@ -133,18 +135,20 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
 
       {user && (
         <div style={{
-          position: 'absolute',
-          top: '24px',
-          right: '24px',
+          position: 'fixed',
+          top: isMobile ? '8px' : '24px',
+          right: isMobile ? '8px' : '24px',
+          left: isMobile ? '8px' : 'auto',
           display: 'flex',
           alignItems: 'center',
-          gap: '12px',
-          background: 'rgba(0, 0, 0, 0.3)',
+          gap: isMobile ? '6px' : '12px',
+          background: 'rgba(0, 0, 0, 0.4)',
           backdropFilter: 'blur(20px)',
-          padding: '12px 20px',
+          padding: isMobile ? '8px 10px' : '12px 20px',
           borderRadius: '50px',
           border: '1px solid rgba(255,255,255,0.08)',
-          zIndex: 10,
+          zIndex: 100,
+          justifyContent: isMobile ? 'space-between' : 'flex-start',
         }}>
           <div style={{
             display: 'flex',
@@ -276,7 +280,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
 
       <div style={{
         display: 'grid',
-        gap: '16px',
+        gap: isMobile ? '10px' : '16px',
         maxWidth: '500px',
         width: '100%',
         animation: 'fadeInUp 0.6s ease-out 0.1s both',
@@ -284,17 +288,17 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
         <button
           onClick={onCreateGame}
           style={{
-            padding: '24px 32px',
-            borderRadius: '20px',
+            padding: isMobile ? '14px 16px' : '24px 32px',
+            borderRadius: isMobile ? '16px' : '20px',
             border: 'none',
             background: 'linear-gradient(135deg, #ff6b35, #e55a2b)',
             color: 'white',
-            fontSize: '18px',
+            fontSize: isMobile ? '15px' : '18px',
             fontWeight: '700',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
-            gap: '16px',
+            gap: isMobile ? '12px' : '16px',
             boxShadow: '0 10px 40px rgba(255, 107, 53, 0.35)',
             transition: 'all 0.3s ease',
           }}
@@ -308,19 +312,20 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
           }}
         >
           <div style={{
-            width: '56px',
-            height: '56px',
-            borderRadius: '16px',
+            width: isMobile ? '40px' : '56px',
+            height: isMobile ? '40px' : '56px',
+            minWidth: isMobile ? '40px' : '56px',
+            borderRadius: isMobile ? '12px' : '16px',
             background: 'rgba(255,255,255,0.2)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
           }}>
-            <Globe size={28} />
+            <Globe size={isMobile ? 20 : 28} />
           </div>
-          <div style={{ textAlign: 'left' }}>
+          <div style={{ textAlign: 'left', flex: 1 }}>
             <div>Create Private Game</div>
-            <div style={{ fontSize: '13px', opacity: 0.8, fontWeight: '400', marginTop: '4px' }}>
+            <div style={{ fontSize: isMobile ? '11px' : '13px', opacity: 0.8, fontWeight: '400', marginTop: '2px' }}>
               Host a game for friends to join
             </div>
           </div>
@@ -330,17 +335,17 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
           <button
             onClick={onFindMatch}
             style={{
-              padding: '24px 32px',
-              borderRadius: '20px',
+              padding: isMobile ? '14px 16px' : '24px 32px',
+              borderRadius: isMobile ? '16px' : '20px',
               border: 'none',
               background: 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
               color: 'white',
-              fontSize: '18px',
+              fontSize: isMobile ? '15px' : '18px',
               fontWeight: '700',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
-              gap: '16px',
+              gap: isMobile ? '12px' : '16px',
               boxShadow: '0 10px 40px rgba(139, 92, 246, 0.35)',
               transition: 'all 0.3s ease',
             }}
@@ -354,19 +359,20 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
             }}
           >
             <div style={{
-              width: '56px',
-              height: '56px',
-              borderRadius: '16px',
+              width: isMobile ? '40px' : '56px',
+              height: isMobile ? '40px' : '56px',
+              minWidth: isMobile ? '40px' : '56px',
+              borderRadius: isMobile ? '12px' : '16px',
               background: 'rgba(255,255,255,0.2)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-              <Search size={28} />
+              <Search size={isMobile ? 20 : 28} />
             </div>
-            <div style={{ textAlign: 'left' }}>
+            <div style={{ textAlign: 'left', flex: 1 }}>
               <div>Find Match</div>
-              <div style={{ fontSize: '13px', opacity: 0.8, fontWeight: '400', marginTop: '4px' }}>
+              <div style={{ fontSize: isMobile ? '11px' : '13px', opacity: 0.8, fontWeight: '400', marginTop: '2px' }}>
                 Play ranked with random players
               </div>
             </div>
@@ -377,18 +383,18 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
           <button
             onClick={() => setShowJoinInput(true)}
             style={{
-              padding: '24px 32px',
-              borderRadius: '20px',
+              padding: isMobile ? '14px 16px' : '24px 32px',
+              borderRadius: isMobile ? '16px' : '20px',
               border: '1px solid rgba(255,255,255,0.1)',
               background: 'rgba(255,255,255,0.03)',
               backdropFilter: 'blur(10px)',
               color: 'white',
-              fontSize: '18px',
+              fontSize: isMobile ? '15px' : '18px',
               fontWeight: '700',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
-              gap: '16px',
+              gap: isMobile ? '12px' : '16px',
               transition: 'all 0.3s ease',
             }}
             onMouseEnter={(e) => {
@@ -401,27 +407,28 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
             }}
           >
             <div style={{
-              width: '56px',
-              height: '56px',
-              borderRadius: '16px',
+              width: isMobile ? '40px' : '56px',
+              height: isMobile ? '40px' : '56px',
+              minWidth: isMobile ? '40px' : '56px',
+              borderRadius: isMobile ? '12px' : '16px',
               background: 'rgba(255,255,255,0.08)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-              <Users size={28} />
+              <Users size={isMobile ? 20 : 28} />
             </div>
-            <div style={{ textAlign: 'left' }}>
+            <div style={{ textAlign: 'left', flex: 1 }}>
               <div>Join with Code</div>
-              <div style={{ fontSize: '13px', opacity: 0.5, fontWeight: '400', marginTop: '4px' }}>
+              <div style={{ fontSize: isMobile ? '11px' : '13px', opacity: 0.5, fontWeight: '400', marginTop: '2px' }}>
                 Enter a friend's game code
               </div>
             </div>
           </button>
         ) : (
           <div style={{
-            padding: '24px',
-            borderRadius: '20px',
+            padding: isMobile ? '16px' : '24px',
+            borderRadius: isMobile ? '16px' : '20px',
             border: '1px solid rgba(255,255,255,0.1)',
             background: 'rgba(255,255,255,0.03)',
             backdropFilter: 'blur(10px)',
@@ -498,17 +505,17 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
         <button
           onClick={onPlayOffline}
           style={{
-            padding: '24px 32px',
-            borderRadius: '20px',
+            padding: isMobile ? '14px 16px' : '24px 32px',
+            borderRadius: isMobile ? '16px' : '20px',
             border: '1px solid rgba(255,255,255,0.06)',
             background: 'rgba(255,255,255,0.02)',
             color: 'rgba(255,255,255,0.7)',
-            fontSize: '18px',
+            fontSize: isMobile ? '15px' : '18px',
             fontWeight: '600',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
-            gap: '16px',
+            gap: isMobile ? '12px' : '16px',
             transition: 'all 0.3s ease',
           }}
           onMouseEnter={(e) => {
@@ -521,19 +528,20 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
           }}
         >
           <div style={{
-            width: '56px',
-            height: '56px',
-            borderRadius: '16px',
+            width: isMobile ? '40px' : '56px',
+            height: isMobile ? '40px' : '56px',
+            minWidth: isMobile ? '40px' : '56px',
+            borderRadius: isMobile ? '12px' : '16px',
             background: 'rgba(255,255,255,0.05)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
           }}>
-            <Bot size={28} />
+            <Bot size={isMobile ? 20 : 28} />
           </div>
-          <div style={{ textAlign: 'left' }}>
+          <div style={{ textAlign: 'left', flex: 1 }}>
             <div>Play Offline</div>
-            <div style={{ fontSize: '13px', opacity: 0.5, fontWeight: '400', marginTop: '4px' }}>
+            <div style={{ fontSize: isMobile ? '11px' : '13px', opacity: 0.5, fontWeight: '400', marginTop: '2px' }}>
               Practice against CPU opponents
             </div>
           </div>
@@ -541,8 +549,8 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
 
         <div style={{
           display: 'grid',
-          gridTemplateColumns: '1fr 1fr 1fr',
-          gap: '12px',
+          gridTemplateColumns: isMobile ? '1fr 1fr' : '1fr 1fr 1fr',
+          gap: isMobile ? '8px' : '12px',
         }}>
           {[
             { label: 'Shop', sublabel: 'Card skins', icon: <ShoppingCart size={22} />, color: '#fbbf24', onClick: () => { playSound('buttonClick'); setShowShop(true); } },

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { Users, Clock, X, Loader2 } from 'lucide-react';
 
 interface MatchmakingPlayer {
@@ -16,6 +17,7 @@ interface MatchmakingLobbyProps {
 
 export function MatchmakingLobby({ onGameReady, onCancel }: MatchmakingLobbyProps) {
   const { user } = useAuth();
+  const isMobile = useIsMobile();
   const [players, setPlayers] = useState<MatchmakingPlayer[]>([]);
   const [timeRemaining, setTimeRemaining] = useState(5 * 60 * 1000);
   const [error, setError] = useState('');
@@ -149,8 +151,8 @@ export function MatchmakingLobby({ onGameReady, onCancel }: MatchmakingLobbyProp
         background: 'rgba(0, 0, 0, 0.4)',
         backdropFilter: 'blur(20px)',
         border: '1px solid rgba(255,255,255,0.08)',
-        borderRadius: '32px',
-        padding: '48px',
+        borderRadius: isMobile ? '20px' : '32px',
+        padding: isMobile ? '24px 16px' : '48px',
         maxWidth: '500px',
         width: '100%',
         textAlign: 'center',
