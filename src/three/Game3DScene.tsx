@@ -81,16 +81,23 @@ export const Game3DScene = ({
             <group position={[0, 0.5, 5.5]}>
               {localPlayer.hand.map((card, index) => {
                 const totalCards = localPlayer.hand.length;
-                const cardSpacing = Math.min(0.9, 6 / totalCards);
-                const startX = -((totalCards - 1) * cardSpacing) / 2;
-                const x = startX + index * cardSpacing;
-                const rotation: [number, number, number] = [-0.3, 0, 0];
+                const fanRadius = 4;
+                const maxFanAngle = Math.min(Math.PI * 0.4, totalCards * 0.12);
+                const angleStep = totalCards > 1 ? maxFanAngle / (totalCards - 1) : 0;
+                const startAngle = -maxFanAngle / 2;
+                const cardAngle = startAngle + index * angleStep;
+                
+                const x = Math.sin(cardAngle) * fanRadius;
+                const z = -Math.cos(cardAngle) * fanRadius + fanRadius;
+                const y = Math.cos(cardAngle * 2) * 0.15;
+                
+                const rotation: [number, number, number] = [-0.4, -cardAngle, 0];
 
                 return (
                   <Card3D
                     key={card.id}
                     card={card}
-                    position={[x, 0, 0]}
+                    position={[x, y, z]}
                     rotation={rotation}
                     isSelected={card.id === selectedCardId}
                     isPlayable={isMyTurn && canPlayCard(localPlayer, card)}
@@ -108,20 +115,27 @@ export const Game3DScene = ({
           {gameState.players.map((player, playerIndex) => {
             if (player.id === localPlayer?.id) return null;
             const basePos = playerPositions[playerIndex] || [0, 0, 0];
+            const facingAngle = Math.atan2(-basePos[0], -basePos[2]);
             
             return (
               <group key={player.id} position={[basePos[0], basePos[1] + 0.5, basePos[2] - 0.5]}>
                 {player.hand.slice(0, 5).map((_, cardIndex) => {
                   const totalCards = Math.min(player.hand.length, 5);
-                  const cardSpacing = 0.4;
-                  const startX = -((totalCards - 1) * cardSpacing) / 2;
-                  const x = startX + cardIndex * cardSpacing;
+                  const fanRadius = 1.5;
+                  const maxFanAngle = Math.min(Math.PI * 0.25, totalCards * 0.1);
+                  const angleStep = totalCards > 1 ? maxFanAngle / (totalCards - 1) : 0;
+                  const startAngle = -maxFanAngle / 2;
+                  const cardAngle = startAngle + cardIndex * angleStep;
+                  
+                  const x = Math.sin(cardAngle) * fanRadius;
+                  const z = -Math.cos(cardAngle) * fanRadius + fanRadius * 0.3;
+                  const y = Math.cos(cardAngle * 2) * 0.08;
 
                   return (
                     <CardBack3D
                       key={cardIndex}
-                      position={[x, 0, 0]}
-                      rotation={[0.3, 0, 0]}
+                      position={[x, y, z]}
+                      rotation={[0.3, facingAngle - cardAngle, 0]}
                     />
                   );
                 })}
