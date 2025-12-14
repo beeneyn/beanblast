@@ -20,6 +20,7 @@ The game features a wooden tabletop aesthetic. Visual feedback includes floating
 *   **Styling:** Inline CSS (CSS-in-JS).
 *   **Game Engine:** Server-authoritative game logic.
 *   **AI:** CPU players use Gemini AI for contextual chat, with fallback responses.
+*   **3D Rendering (Experimental):** React Three Fiber with @react-three/drei for optional 3D game view. Toggle switch in game UI (desktop only). All 3D code is isolated in `src/three/` folder. Uses lazy loading with ErrorBoundary for graceful fallback.
 
 ### Feature Specifications
 *   **Core Gameplay:** Players manage beans across three locations (Plate, Pot, Can) with a turn-based action point system. Includes an optional "Ghost Mode" for eliminated players.
