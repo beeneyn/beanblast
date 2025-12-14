@@ -1,12 +1,8 @@
-import { useEffect, useState, useRef, useCallback, lazy, Suspense } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useGameState } from '../hooks/useGameState';
 import { useAuth } from '../context/AuthContext';
 import { useIsMobile } from '../hooks/useIsMobile';
-import { useRenderMode } from '../hooks/useRenderMode';
 import { playSound, playRandomGameMusic, stopMusic, playMusic } from '../hooks/useSound';
-
-const Game3DScene = lazy(() => import('../three/Game3DScene').then(m => ({ default: m.Game3DScene })));
-import { ErrorBoundary } from './ErrorBoundary';
 import { Card, CardSkinStyle } from './Card';
 import { BeanContainer } from './BeanContainer';
 import { PlayerArea } from './PlayerArea';
@@ -66,7 +62,6 @@ interface GameProps {
 
 export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit }: GameProps) => {
   const isMobile = useIsMobile();
-  const { renderMode, toggleRenderMode, is3D } = useRenderMode();
   const {
     gameState,
     floatingTexts,
@@ -898,85 +893,6 @@ export const Game = ({ initialGameState, isOnline = false, currentUserId, onExit
       ...getScreenEffectStyle(),
     }}>
       <Confetti show={showConfetti} />
-
-      {!isMobile && (
-        <button
-          onClick={toggleRenderMode}
-          style={{
-            position: 'absolute',
-            top: 16,
-            right: 16,
-            zIndex: 100,
-            background: is3D ? 'linear-gradient(145deg, #9b59b6, #8e44ad)' : 'rgba(255, 255, 255, 0.1)',
-            border: is3D ? 'none' : '2px solid rgba(255, 255, 255, 0.2)',
-            borderRadius: 8,
-            padding: '8px 16px',
-            color: 'white',
-            fontSize: 12,
-            fontWeight: 'bold',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            transition: 'all 0.2s',
-          }}
-        >
-          {is3D ? '🎮 3D Mode' : '📐 2D Mode'}
-        </button>
-      )}
-
-      {is3D && !isMobile && gameState.phase !== 'suddenDeath' && (
-        <ErrorBoundary fallback={
-          <div style={{
-            position: 'absolute',
-            top: 60,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            background: 'rgba(231, 76, 60, 0.9)',
-            padding: '12px 20px',
-            borderRadius: 8,
-            color: 'white',
-            fontSize: 14,
-            zIndex: 100,
-          }}>
-            3D mode unavailable - falling back to 2D
-          </div>
-        }>
-          <Suspense fallback={
-            <div style={{ 
-              position: 'absolute', 
-              inset: 0, 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'center',
-              background: 'rgba(0,0,0,0.5)',
-              color: 'white',
-              fontSize: 18,
-              zIndex: 1,
-            }}>
-              Loading 3D...
-            </div>
-          }>
-            <div style={{ 
-              position: 'absolute', 
-              top: 0, 
-              left: 0, 
-              right: 0, 
-              bottom: 200,
-              zIndex: 1,
-            }}>
-              <Game3DScene
-                gameState={gameState}
-                selectedCardId={selectedCardId}
-                onCardClick={(cardId) => setSelectedCardId(cardId === selectedCardId ? null : cardId)}
-                canPlayCard={canPlayCard}
-                currentUserId={currentUserId}
-                isOnline={isOnline}
-              />
-            </div>
-          </Suspense>
-        </ErrorBoundary>
-      )}
       
       {localPlayer.activeEffects && localPlayer.activeEffects.length > 0 && (
         <EffectStatusBar activeEffects={localPlayer.activeEffects} />
