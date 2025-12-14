@@ -38,6 +38,88 @@ const TYPE_ICONS: Record<string, string> = {
   wildcard: '🎲',
 };
 
+interface CardTemplate {
+  name: string;
+  type: string;
+  description: string;
+  actionCost: number;
+  effectDsl: EffectAction[];
+  icon: string;
+}
+
+const CARD_TEMPLATES: CardTemplate[] = [
+  {
+    name: 'Quick Strike',
+    type: 'attack',
+    description: 'Deal 1 damage to an opponent.',
+    actionCost: 1,
+    effectDsl: [{ action: 'damage', target: 'opponent', amount: 1 }],
+    icon: '👆',
+  },
+  {
+    name: 'Heavy Blow',
+    type: 'attack',
+    description: 'Deal 3 damage to an opponent.',
+    actionCost: 2,
+    effectDsl: [{ action: 'damage', target: 'opponent', amount: 3 }],
+    icon: '💥',
+  },
+  {
+    name: 'Bean Snatcher',
+    type: 'steal',
+    description: 'Steal 2 beans from an opponent.',
+    actionCost: 1,
+    effectDsl: [{ action: 'steal', target: 'opponent', amount: 2 }],
+    icon: '🫳',
+  },
+  {
+    name: 'Healing Touch',
+    type: 'healing',
+    description: 'Take 3 beans from the can.',
+    actionCost: 1,
+    effectDsl: [{ action: 'takeFromCan', target: 'self', amount: 3 }],
+    icon: '💚',
+  },
+  {
+    name: 'Card Draw',
+    type: 'healing',
+    description: 'Draw 2 cards.',
+    actionCost: 1,
+    effectDsl: [{ action: 'draw', amount: 2 }],
+    icon: '🃏',
+  },
+  {
+    name: 'Skip Turn',
+    type: 'special',
+    description: 'Skip an opponent\'s turn.',
+    actionCost: 2,
+    effectDsl: [{ action: 'skipTurn', target: 'opponent' }],
+    icon: '⏭️',
+  },
+  {
+    name: 'Combo Attack',
+    type: 'attack',
+    description: 'Deal 2 damage and steal 1 bean.',
+    actionCost: 2,
+    effectDsl: [
+      { action: 'damage', target: 'opponent', amount: 2 },
+      { action: 'steal', target: 'opponent', amount: 1 },
+    ],
+    icon: '⚡',
+  },
+  {
+    name: 'Ghost Revenge',
+    type: 'special',
+    description: 'If ghost: steal 3 beans. Otherwise: steal 1 bean.',
+    actionCost: 1,
+    effectDsl: [
+      { action: 'steal', target: 'opponent', amount: 3, condition: { type: 'if_ghost' } },
+      { action: 'steal', target: 'opponent', amount: 1 },
+    ],
+    icon: '👻',
+  },
+];
+
 function CardPreview({ name, type, actionCost, description }: { name: string; type: string; actionCost: number; description: string }) {
   const colors = TYPE_COLORS[type] || TYPE_COLORS.attack;
   const icon = TYPE_ICONS[type] || '🎴';
@@ -534,6 +616,65 @@ export default function CardCreator({ onClose, onCardCreated }: CardCreatorProps
               borderRight: '1px solid #3a3a5a',
               overflowY: 'auto',
             }}>
+              <div style={{ marginBottom: '20px' }}>
+                <label style={{ color: '#aaa', display: 'block', marginBottom: '8px', fontWeight: 'bold' }}>Quick Templates</label>
+                <div style={{ 
+                  display: 'grid', 
+                  gridTemplateColumns: 'repeat(2, 1fr)', 
+                  gap: '8px',
+                  maxHeight: '200px',
+                  overflowY: 'auto',
+                  padding: '4px',
+                }}>
+                  {CARD_TEMPLATES.map((template, index) => (
+                    <button
+                      key={index}
+                      onClick={() => {
+                        setCardName(template.name);
+                        setCardType(template.type);
+                        setCardDescription(template.description);
+                        setActionCost(template.actionCost);
+                        setEffectDsl(template.effectDsl);
+                        setAdvancedCode(JSON.stringify(template.effectDsl, null, 2));
+                      }}
+                      style={{
+                        padding: '10px 8px',
+                        background: `${TYPE_COLORS[template.type]?.bg || '#2a2a4a'}20`,
+                        border: `1px solid ${TYPE_COLORS[template.type]?.border || '#3a3a5a'}50`,
+                        borderRadius: '8px',
+                        color: '#fff',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        fontSize: '11px',
+                        textAlign: 'left',
+                        transition: 'all 0.2s',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = `${TYPE_COLORS[template.type]?.bg || '#2a2a4a'}40`;
+                        e.currentTarget.style.transform = 'scale(1.02)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = `${TYPE_COLORS[template.type]?.bg || '#2a2a4a'}20`;
+                        e.currentTarget.style.transform = 'scale(1)';
+                      }}
+                    >
+                      <span style={{ fontSize: '16px' }}>{template.icon}</span>
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {template.name}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ 
+                height: '1px', 
+                background: 'linear-gradient(90deg, transparent, #3a3a5a, transparent)',
+                margin: '16px 0',
+              }} />
+
               <div style={{ marginBottom: '20px' }}>
                 <label style={{ color: '#aaa', display: 'block', marginBottom: '5px' }}>Card Name</label>
                 <input

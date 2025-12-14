@@ -7,6 +7,7 @@ import Forge from './Forge';
 import CardCreator from './CardCreator';
 import AdminReview from './AdminReview';
 import { Leaderboard } from './Leaderboard';
+import DevCardRenderer from './DevCardRenderer';
 import { 
   Gamepad2, 
   Globe, 
@@ -20,7 +21,8 @@ import {
   Shield,
   LogOut,
   Coins,
-  Search
+  Search,
+  Sparkles
 } from 'lucide-react';
 
 interface MainMenuProps {
@@ -37,9 +39,12 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
   
   const isDevEnvironment = typeof window !== 'undefined' && (
     window.location.hostname.includes('replit.dev') ||
+    window.location.hostname.includes('.repl.co') ||
     window.location.hostname === 'localhost' ||
     window.location.hostname === '127.0.0.1' ||
-    window.location.port !== ''
+    window.location.hostname.startsWith('192.168.') ||
+    window.location.hostname.startsWith('10.') ||
+    window.location.hostname.startsWith('172.')
   );
   const [showJoinInput, setShowJoinInput] = useState(false);
   const [joinCode, setJoinCode] = useState('');
@@ -49,6 +54,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
   const [showCardCreator, setShowCardCreator] = useState(false);
   const [showAdminReview, setShowAdminReview] = useState(false);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [showDevCardRenderer, setShowDevCardRenderer] = useState(false);
   const musicStartedRef = useRef(false);
 
   useEffect(() => {
@@ -751,6 +757,48 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
         >
           Admin Review Panel
         </button>
+
+        {isDevEnvironment && (
+          <button
+            onClick={() => { playSound('buttonClick'); setShowDevCardRenderer(true); }}
+            style={{
+              marginTop: '12px',
+              padding: '12px 20px',
+              borderRadius: '12px',
+              border: '1px solid rgba(139, 92, 246, 0.3)',
+              background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(124, 58, 237, 0.15))',
+              color: '#a78bfa',
+              fontSize: '14px',
+              fontWeight: '600',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              transition: 'all 0.3s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(124, 58, 237, 0.25))';
+              e.currentTarget.style.borderColor = 'rgba(139, 92, 246, 0.5)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(124, 58, 237, 0.15))';
+              e.currentTarget.style.borderColor = 'rgba(139, 92, 246, 0.3)';
+            }}
+          >
+            <Sparkles size={16} />
+            Dev Card Renderer
+            <span style={{
+              background: 'rgba(139, 92, 246, 0.3)',
+              padding: '2px 6px',
+              borderRadius: '4px',
+              fontSize: '9px',
+              fontWeight: 'bold',
+            }}>
+              DEV
+            </span>
+          </button>
+        )}
       </div>
 
       {showShop && <Shop onClose={() => setShowShop(false)} />}
@@ -758,6 +806,7 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
       {showCardCreator && <CardCreator onClose={() => setShowCardCreator(false)} />}
       {showAdminReview && <AdminReview onClose={() => setShowAdminReview(false)} />}
       {showLeaderboard && <Leaderboard onClose={() => setShowLeaderboard(false)} currentUserId={user?.id} />}
+      {showDevCardRenderer && <DevCardRenderer onClose={() => setShowDevCardRenderer(false)} />}
 
       <div style={{
         marginTop: '48px',
