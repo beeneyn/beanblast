@@ -34,6 +34,13 @@ interface MainMenuProps {
 export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay, onFindMatch }: MainMenuProps) {
   const { user, logout } = useAuth();
   const isMobile = useIsMobile();
+  
+  const isDevEnvironment = typeof window !== 'undefined' && (
+    window.location.hostname.includes('replit.dev') ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1' ||
+    window.location.port !== ''
+  );
   const [showJoinInput, setShowJoinInput] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [error, setError] = useState('');
@@ -255,17 +262,35 @@ export function MainMenu({ onPlayOffline, onCreateGame, onJoinGame, onHowToPlay,
           }} 
         />
         <div>
-          <h1 style={{
-            fontSize: '56px',
-            fontWeight: '800',
-            background: 'linear-gradient(135deg, #ff6b35, #f7931e)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            margin: 0,
-            letterSpacing: '-2px',
-          }}>
-            Bean Blast
-          </h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <h1 style={{
+              fontSize: '56px',
+              fontWeight: '800',
+              background: 'linear-gradient(135deg, #ff6b35, #f7931e)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              margin: 0,
+              letterSpacing: '-2px',
+            }}>
+              Bean Blast
+            </h1>
+            {isDevEnvironment && (
+              <span style={{
+                background: 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
+                color: 'white',
+                padding: '4px 10px',
+                borderRadius: '6px',
+                fontSize: '12px',
+                fontWeight: '700',
+                letterSpacing: '1px',
+                textTransform: 'uppercase',
+                boxShadow: '0 4px 12px rgba(139, 92, 246, 0.4)',
+                animation: 'pulse 2s ease-in-out infinite',
+              }}>
+                BETA
+              </span>
+            )}
+          </div>
           <p style={{
             color: 'rgba(255,255,255,0.4)',
             fontSize: '14px',
