@@ -163,7 +163,6 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
 
   return (
     <div
-      className={canClick && !isSelected ? 'card-group' : ''}
       onClick={canClick ? onClick : undefined}
       style={{
         position: 'absolute',
@@ -192,7 +191,7 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
         }}
       >
         <div
-          className={`card-hover-target ${isWildcard ? 'wildcard-card' : ''}`}
+          className={isWildcard ? 'wildcard-card' : ''}
           style={{
             position: 'absolute',
             width: '100%',
@@ -218,7 +217,7 @@ export const Card = ({ card, onClick, disabled, isBack, isFlipped = true, isSele
                   : `0 6px 16px rgba(0,0,0,0.4), 0 0 20px ${disabled ? 'transparent' : colors.glow}`,
             color: 'white',
             filter: disabled ? 'grayscale(30%)' : 'none',
-            transition: 'transform 0.2s ease-out, box-shadow 0.25s ease-out, border 0.25s ease-out',
+            transition: 'box-shadow 0.25s ease-out, border 0.25s ease-out',
             overflow: 'hidden',
           }}
         >
