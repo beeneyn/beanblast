@@ -257,6 +257,42 @@ export default function GameScreen() {
             const rotationAngle = offsetFromMiddle * 8;
             const verticalOffset = Math.abs(offsetFromMiddle) * 8;
             const horizontalOffset = offsetFromMiddle * (CARD_WIDTH * 0.65);
+            const isRainbow = card.color === 'rainbow' || card.type === 'wildcard';
+            
+            if (isRainbow) {
+              return (
+                <TouchableOpacity
+                  key={card.id}
+                  style={[
+                    styles.fanCard,
+                    { 
+                      transform: [
+                        { translateX: horizontalOffset },
+                        { translateY: isSelected ? -30 : verticalOffset },
+                        { rotate: isSelected ? '0deg' : `${rotationAngle}deg` }
+                      ],
+                      zIndex: isSelected ? 100 : index,
+                      overflow: 'hidden',
+                    },
+                    isSelected && styles.cardSelected,
+                    !playable && styles.cardDisabled
+                  ]}
+                  onPress={() => handleCardPress(card)}
+                  disabled={!isMyTurn}
+                >
+                  <LinearGradient
+                    colors={['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff', '#5f27cd']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.rainbowGradient}
+                  >
+                    <Text style={styles.cardEmoji}>{card.emoji}</Text>
+                    <Text style={[styles.cardName, styles.rainbowCardName]} numberOfLines={2}>{card.name}</Text>
+                    <Text style={[styles.cardCost, styles.rainbowCardCost]}>{card.actionCost} AP</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              );
+            }
             
             return (
               <TouchableOpacity
@@ -264,7 +300,7 @@ export default function GameScreen() {
                 style={[
                   styles.fanCard,
                   { 
-                    backgroundColor: card.color === 'rainbow' ? '#e91e63' : card.color,
+                    backgroundColor: card.color,
                     transform: [
                       { translateX: horizontalOffset },
                       { translateY: isSelected ? -30 : verticalOffset },
@@ -619,6 +655,25 @@ const styles = StyleSheet.create({
   cardCost: {
     color: 'rgba(255,255,255,0.7)',
     fontSize: 8,
+  },
+  rainbowGradient: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 6,
+    borderRadius: 10,
+  },
+  rainbowCardName: {
+    color: '#fff',
+    textShadowColor: 'rgba(0,0,0,0.5)',
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 2,
+  },
+  rainbowCardCost: {
+    color: '#fff',
+    fontWeight: 'bold',
     marginTop: 2,
   },
   actionBar: {
