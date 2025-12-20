@@ -1,65 +1,119 @@
-import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Colors } from '../constants/Colors';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export default function HomeScreen() {
   const router = useRouter();
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.emoji}>🫘</Text>
-        <Text style={styles.title}>Bean Blast</Text>
-        <Text style={styles.subtitle}>Battle Royale Card Game</Text>
-      </View>
+    <LinearGradient
+      colors={[Colors.backgroundGradientStart, Colors.backgroundGradientMid, Colors.backgroundGradientEnd]}
+      style={styles.gradient}
+    >
+      <SafeAreaView style={styles.container}>
+        <View style={styles.glowOrb1} />
+        <View style={styles.glowOrb2} />
+        
+        <View style={styles.header}>
+          <Text style={styles.emoji}>🫘</Text>
+          <Text style={styles.title}>Bean Blast</Text>
+          <Text style={styles.subtitle}>Battle Royale Card Game</Text>
+        </View>
 
-      <View style={styles.menuContainer}>
-        <TouchableOpacity
-          style={[styles.button, styles.primaryButton]}
-          onPress={() => router.push('/lobby')}
-        >
-          <Text style={styles.buttonEmoji}>🎮</Text>
-          <Text style={styles.buttonText}>Play Now</Text>
-        </TouchableOpacity>
+        <View style={styles.menuContainer}>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() => router.push('/lobby')}
+            activeOpacity={0.8}
+          >
+            <LinearGradient
+              colors={Colors.buttonGradients.primary}
+              style={styles.buttonGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+            >
+              <Text style={styles.buttonEmoji}>🎮</Text>
+              <Text style={styles.buttonText}>Play Now</Text>
+            </LinearGradient>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.button, styles.secondaryButton]}
-          onPress={() => router.push('/login')}
-        >
-          <Text style={styles.buttonEmoji}>👤</Text>
-          <Text style={styles.buttonText}>Sign In</Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() => router.push('/login')}
+            activeOpacity={0.8}
+          >
+            <LinearGradient
+              colors={Colors.buttonGradients.secondary}
+              style={styles.buttonGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+            >
+              <Text style={styles.buttonEmoji}>👤</Text>
+              <Text style={styles.buttonText}>Sign In</Text>
+            </LinearGradient>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.button, styles.secondaryButton]}
-          onPress={() => router.push('/register')}
-        >
-          <Text style={styles.buttonEmoji}>✨</Text>
-          <Text style={styles.buttonText}>Create Account</Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() => router.push('/register')}
+            activeOpacity={0.8}
+          >
+            <LinearGradient
+              colors={Colors.buttonGradients.special}
+              style={styles.buttonGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+            >
+              <Text style={styles.buttonEmoji}>✨</Text>
+              <Text style={styles.buttonText}>Create Account</Text>
+            </LinearGradient>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.button, styles.outlineButton]}
-          onPress={() => {}}
-        >
-          <Text style={styles.buttonEmoji}>📖</Text>
-          <Text style={[styles.buttonText, styles.outlineButtonText]}>How to Play</Text>
-        </TouchableOpacity>
-      </View>
+          <TouchableOpacity
+            style={[styles.button, styles.outlineButton]}
+            onPress={() => {}}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.buttonEmoji}>📖</Text>
+            <Text style={[styles.buttonText, styles.outlineButtonText]}>How to Play</Text>
+          </TouchableOpacity>
+        </View>
 
-      <View style={styles.footer}>
-        <Text style={styles.footerText}>Version 1.0.0</Text>
-      </View>
-    </SafeAreaView>
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>Version 1.0.0</Text>
+        </View>
+      </SafeAreaView>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
+  gradient: {
+    flex: 1,
+  },
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
     padding: 20,
+  },
+  glowOrb1: {
+    position: 'absolute',
+    top: '15%',
+    left: '10%',
+    width: 200,
+    height: 200,
+    backgroundColor: 'rgba(255, 107, 53, 0.12)',
+    borderRadius: 100,
+  },
+  glowOrb2: {
+    position: 'absolute',
+    bottom: '20%',
+    right: '5%',
+    width: 180,
+    height: 180,
+    backgroundColor: 'rgba(52, 152, 219, 0.1)',
+    borderRadius: 90,
   },
   header: {
     alignItems: 'center',
@@ -74,6 +128,9 @@ const styles = StyleSheet.create({
     fontSize: 42,
     fontWeight: 'bold',
     color: Colors.accent,
+    textShadowColor: 'rgba(255, 107, 53, 0.5)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 10,
   },
   subtitle: {
     fontSize: 18,
@@ -85,27 +142,25 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   button: {
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  buttonGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 18,
-    borderRadius: 16,
     gap: 12,
-  },
-  primaryButton: {
-    backgroundColor: Colors.primary,
-    borderWidth: 2,
-    borderColor: Colors.accent,
-  },
-  secondaryButton: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.surfaceLight,
   },
   outlineButton: {
     backgroundColor: 'transparent',
     borderWidth: 2,
     borderColor: Colors.textSecondary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 18,
+    gap: 12,
   },
   buttonEmoji: {
     fontSize: 24,

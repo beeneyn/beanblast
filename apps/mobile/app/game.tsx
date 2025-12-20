@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Dimensions, Modal
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Colors } from '../constants/Colors';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { GameState, Player, Card } from '@bean-blast/shared';
 import { 
   createInitialGameState, 
@@ -162,9 +163,13 @@ export default function GameScreen() {
   const isMyTurn = currentPlayer.isHuman && !isProcessing;
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={handleExit}>
+    <LinearGradient
+      colors={[Colors.backgroundGradientStart, Colors.backgroundGradientMid, Colors.backgroundGradientEnd]}
+      style={styles.gradient}
+    >
+      <SafeAreaView style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.backButton} onPress={handleExit}>
           <Text style={styles.backButtonText}>← Exit</Text>
         </TouchableOpacity>
         <View style={styles.turnInfo}>
@@ -356,14 +361,17 @@ export default function GameScreen() {
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
+      </SafeAreaView>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
+  gradient: {
+    flex: 1,
+  },
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
   },
   loadingContainer: {
     flex: 1,
@@ -379,7 +387,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 16,
-    backgroundColor: Colors.primaryDark,
   },
   backButton: {
     padding: 8,
@@ -557,11 +564,11 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   handContainer: {
-    backgroundColor: Colors.surface,
+    backgroundColor: 'rgba(26, 26, 46, 0.8)',
     paddingVertical: 10,
     paddingBottom: 20,
     borderTopWidth: 1,
-    borderTopColor: Colors.surfaceLight,
+    borderTopColor: 'rgba(22, 33, 62, 0.5)',
   },
   handLabel: {
     color: Colors.textSecondary,
