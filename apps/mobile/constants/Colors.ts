@@ -1,0 +1,23 @@
+export const Colors = {
+  primary: '#8B4513',
+  primaryDark: '#5D2E0C',
+  secondary: '#D2691E',
+  background: '#2C1810',
+  surface: '#3D2314',
+  surfaceLight: '#4A2A18',
+  text: '#FFFFFF',
+  textSecondary: '#A89078',
+  accent: '#FFD700',
+  success: '#27ae60',
+  danger: '#e74c3c',
+  warning: '#f39c12',
+  info: '#3498db',
+  cardTypes: {
+    attack: '#e74c3c',
+    steal: '#f39c12',
+    healing: '#27ae60',
+    defense: '#3498db',
+    special: '#9b59b6',
+    wildcard: '#e91e63',
+  },
+};

@@ -48,7 +48,33 @@ The game features a wooden tabletop aesthetic. Visual feedback includes floating
 ### System Design Choices
 The application is full-stack, with a clear separation between frontend and backend. The server handles all game logic for authoritative gameplay. Authentication is custom for flexibility. Data persistence is managed via PostgreSQL and Drizzle ORM. The custom card system includes a robust DSL for defining card effects, validated and executed server-side.
 
+## Mobile App (React Native + Expo)
+The project now includes a mobile app skeleton in `apps/mobile/` using React Native with Expo and Expo Router for navigation.
+
+### Mobile Structure
+*   `apps/mobile/` - Expo mobile app
+*   `packages/shared/` - Shared game logic, types, and card definitions
+*   Root - Existing web app (server + Vite frontend)
+
+### Mobile Screens (MVP)
+*   **Home** - Main menu with Play, Sign In, Create Account
+*   **Login/Register** - Authentication screens
+*   **Lobby** - Game mode selection, play vs CPU, create/join games
+*   **Game** - Core gameplay board with cards, opponents, pot/can
+
+### Running Mobile
+*   `npm run mobile` - Start Expo dev server
+*   `npm run mobile:web` - Start Expo for web preview
+
+### Mobile MVP Priorities
+1. Authentication flow connected to existing server
+2. Lobby and matchmaking
+3. Core gameplay loop with WebSocket sync
+4. Card viewing (read-only initially)
+
 ## External Dependencies
 *   **Gemini AI:** Used by CPU players for generating chat messages.
 *   **Blockly:** Visual programming editor for the Custom Card Creator.
 *   **Monaco Editor:** Code editor for advanced custom card effects.
+*   **Expo:** Mobile app framework for React Native
+*   **Expo Router:** File-based navigation for mobile app
