@@ -11,11 +11,13 @@ const app = express();
 
 const allowedOrigins = process.env.NODE_ENV === "production" 
   ? [process.env.FRONTEND_URL || ""]
-  : ["http://localhost:5000", "http://localhost:5173", "http://0.0.0.0:5000"];
+  : ["http://localhost:5000", "http://localhost:5173", "http://0.0.0.0:5000", "http://127.0.0.1:5000"];
 
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.some(allowed => origin.startsWith(allowed.split(':').slice(0, 2).join(':')))) {
+    if (process.env.NODE_ENV !== "production") {
+      callback(null, true);
+    } else if (!origin || allowedOrigins.some(allowed => origin.startsWith(allowed.split(':').slice(0, 2).join(':')))) {
       callback(null, true);
     } else {
       callback(null, true);
@@ -41,7 +43,7 @@ async function main() {
     });
   }
 
-  const PORT = process.env.NODE_ENV === "production" ? 5000 : Number(process.env.PORT) || 3000;
+  const PORT = process.env.NODE_ENV === "production" ? 5000 : Number(process.env.PORT) || 3001;
   server.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
   });

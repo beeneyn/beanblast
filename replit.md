@@ -49,28 +49,34 @@ The game features a wooden tabletop aesthetic. Visual feedback includes floating
 The application is full-stack, with a clear separation between frontend and backend. The server handles all game logic for authoritative gameplay. Authentication is custom for flexibility. Data persistence is managed via PostgreSQL and Drizzle ORM. The custom card system includes a robust DSL for defining card effects, validated and executed server-side.
 
 ## Mobile App (React Native + Expo)
-The project now includes a mobile app skeleton in `apps/mobile/` using React Native with Expo and Expo Router for navigation.
+The project now includes a mobile app in `apps/mobile/` using React Native with Expo SDK 54 and Expo Router for navigation.
 
 ### Mobile Structure
 *   `apps/mobile/` - Expo mobile app
+*   `apps/mobile/lib/api.ts` - API client for server communication
+*   `apps/mobile/lib/websocket.ts` - WebSocket manager for real-time game state
+*   `apps/mobile/context/AuthContext.tsx` - Authentication context provider
 *   `packages/shared/` - Shared game logic, types, and card definitions
 *   Root - Existing web app (server + Vite frontend)
 
-### Mobile Screens (MVP)
-*   **Home** - Main menu with Play, Sign In, Create Account
-*   **Login/Register** - Authentication screens
-*   **Lobby** - Game mode selection, play vs CPU, create/join games
-*   **Game** - Core gameplay board with cards, opponents, pot/can
+### Mobile Screens
+*   **Home (index.tsx)** - Main menu with Play, Sign In, Create Account, shows auth status
+*   **Login/Register** - Authentication screens connected to backend API
+*   **Lobby** - Game mode selection, play vs CPU, create/join games, online matchmaking
+*   **Game** - Full gameplay with card fan effect, rainbow wildcards, turn-based actions
+
+### Mobile Features
+*   **Card Fan Effect** - Cards displayed in a natural fan with rotation and overlap
+*   **Rainbow Wildcard Cards** - 6-color gradient effect for wildcard cards (same size as normal cards)
+*   **Dark Theme** - Matches web app with dark blue gradients and orange accents
+*   **Server Connection** - API and WebSocket clients for online multiplayer
 
 ### Running Mobile
-*   `npm run mobile` - Start Expo dev server
-*   `npm run mobile:web` - Start Expo for web preview
+*   Backend runs on port 3001 (`npm run server`)
+*   Mobile app runs on port 5000 via Expo (`cd apps/mobile && npx expo start --web --port 5000`)
 
-### Mobile MVP Priorities
-1. Authentication flow connected to existing server
-2. Lobby and matchmaking
-3. Core gameplay loop with WebSocket sync
-4. Card viewing (read-only initially)
+### Mobile Server Connection
+The mobile app connects to the backend at `http://127.0.0.1:3001` for local development. For production, configure the API URL in `apps/mobile/lib/api.ts`.
 
 ## External Dependencies
 *   **Gemini AI:** Used by CPU players for generating chat messages.

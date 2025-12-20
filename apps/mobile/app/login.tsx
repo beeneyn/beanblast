@@ -3,9 +3,11 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityInd
 import { useRouter } from 'expo-router';
 import { Colors } from '../constants/Colors';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '../context/AuthContext';
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -18,7 +20,12 @@ export default function LoginScreen() {
 
     setLoading(true);
     try {
-      Alert.alert('Coming Soon', 'Authentication will be connected to the Bean Blast server');
+      const result = await login(email, password);
+      if (result.success) {
+        router.replace('/lobby');
+      } else {
+        Alert.alert('Error', result.error || 'Login failed');
+      }
     } catch (error) {
       Alert.alert('Error', 'Login failed. Please try again.');
     } finally {

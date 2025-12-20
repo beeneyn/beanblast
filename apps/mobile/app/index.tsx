@@ -3,9 +3,11 @@ import { useRouter } from 'expo-router';
 import { Colors } from '../constants/Colors';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useAuth } from '../context/AuthContext';
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { user, logout } = useAuth();
 
   return (
     <LinearGradient
@@ -20,6 +22,12 @@ export default function HomeScreen() {
           <Text style={styles.emoji}>🫘</Text>
           <Text style={styles.title}>Bean Blast</Text>
           <Text style={styles.subtitle}>Battle Royale Card Game</Text>
+          {user && (
+            <View style={styles.userInfo}>
+              <Text style={styles.welcomeText}>Welcome, {user.displayName}!</Text>
+              <Text style={styles.statsText}>Wins: {user.wins} | Coins: {user.coins}</Text>
+            </View>
+          )}
         </View>
 
         <View style={styles.menuContainer}>
@@ -39,37 +47,50 @@ export default function HomeScreen() {
             </LinearGradient>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.button}
-            onPress={() => router.push('/login')}
-            activeOpacity={0.8}
-          >
-            <LinearGradient
-              colors={Colors.buttonGradients.secondary}
-              style={styles.buttonGradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-            >
-              <Text style={styles.buttonEmoji}>👤</Text>
-              <Text style={styles.buttonText}>Sign In</Text>
-            </LinearGradient>
-          </TouchableOpacity>
+          {!user ? (
+            <>
+              <TouchableOpacity
+                style={styles.button}
+                onPress={() => router.push('/login')}
+                activeOpacity={0.8}
+              >
+                <LinearGradient
+                  colors={Colors.buttonGradients.secondary}
+                  style={styles.buttonGradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                >
+                  <Text style={styles.buttonEmoji}>👤</Text>
+                  <Text style={styles.buttonText}>Sign In</Text>
+                </LinearGradient>
+              </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.button}
-            onPress={() => router.push('/register')}
-            activeOpacity={0.8}
-          >
-            <LinearGradient
-              colors={Colors.buttonGradients.special}
-              style={styles.buttonGradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
+              <TouchableOpacity
+                style={styles.button}
+                onPress={() => router.push('/register')}
+                activeOpacity={0.8}
+              >
+                <LinearGradient
+                  colors={Colors.buttonGradients.special}
+                  style={styles.buttonGradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                >
+                  <Text style={styles.buttonEmoji}>✨</Text>
+                  <Text style={styles.buttonText}>Create Account</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <TouchableOpacity
+              style={[styles.button, styles.outlineButton]}
+              onPress={logout}
+              activeOpacity={0.8}
             >
-              <Text style={styles.buttonEmoji}>✨</Text>
-              <Text style={styles.buttonText}>Create Account</Text>
-            </LinearGradient>
-          </TouchableOpacity>
+              <Text style={styles.buttonEmoji}>🚪</Text>
+              <Text style={[styles.buttonText, styles.outlineButtonText]}>Sign Out</Text>
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             style={[styles.button, styles.outlineButton]}
@@ -118,7 +139,7 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     marginTop: 40,
-    marginBottom: 60,
+    marginBottom: 40,
   },
   emoji: {
     fontSize: 80,
@@ -136,6 +157,24 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: Colors.textSecondary,
     marginTop: 8,
+  },
+  userInfo: {
+    marginTop: 16,
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 12,
+  },
+  welcomeText: {
+    fontSize: 16,
+    color: Colors.text,
+    fontWeight: '600',
+  },
+  statsText: {
+    fontSize: 14,
+    color: Colors.textSecondary,
+    marginTop: 4,
   },
   menuContainer: {
     flex: 1,
