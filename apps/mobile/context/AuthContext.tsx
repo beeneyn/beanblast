@@ -61,17 +61,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const storedUser = await storage.getItem('user');
       if (storedUser) {
-        setUser(JSON.parse(storedUser));
-      }
-      const result = await api.getMe();
-      if (result.success && result.user) {
-        setUser(result.user);
-        await storage.setItem('user', JSON.stringify(result.user));
-      } else if (!storedUser) {
-        setUser(null);
+        try {
+          setUser(JSON.parse(storedUser));
+        } catch {
+          await storage.removeItem('user');
+        }
       }
     } catch (error) {
-      console.error('Auth check failed:', error);
+      // Storage access failed, continue without cached user
     } finally {
       setIsLoading(false);
     }
