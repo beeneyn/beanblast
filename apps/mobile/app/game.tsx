@@ -16,8 +16,8 @@ import {
 } from '../lib/gameEngine';
 import { simulateCPUTurn } from '../lib/cpuAI';
 
-const { width } = Dimensions.get('window');
-const CARD_WIDTH = (width - 60) / 4;
+const { width, height } = Dimensions.get('window');
+const CARD_WIDTH = Math.min((width - 60) / 5, 100);
 
 export default function GameScreen() {
   const router = useRouter();
@@ -242,20 +242,32 @@ export default function GameScreen() {
 
       <View style={styles.handContainer}>
         <Text style={styles.handLabel}>Your Hand ({humanPlayer.hand.length} cards)</Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.handScroll}
-        >
-          {humanPlayer.hand.map((card) => {
+        <View style={styles.fanContainer}>
+          {humanPlayer.hand.map((card, index) => {
             const playable = isMyTurn && canPlayCard(gameState, card);
+            const isSelected = selectedCard?.id === card.id;
+            const totalCards = humanPlayer.hand.length;
+            const middleIndex = (totalCards - 1) / 2;
+            const offsetFromMiddle = index - middleIndex;
+            const rotationAngle = offsetFromMiddle * 8;
+            const verticalOffset = Math.abs(offsetFromMiddle) * 8;
+            const horizontalOffset = offsetFromMiddle * (CARD_WIDTH * 0.65);
+            
             return (
               <TouchableOpacity
                 key={card.id}
                 style={[
-                  styles.card,
-                  { backgroundColor: card.color === 'rainbow' ? '#e91e63' : card.color },
-                  selectedCard?.id === card.id && styles.cardSelected,
+                  styles.fanCard,
+                  { 
+                    backgroundColor: card.color === 'rainbow' ? '#e91e63' : card.color,
+                    transform: [
+                      { translateX: horizontalOffset },
+                      { translateY: isSelected ? -30 : verticalOffset },
+                      { rotate: isSelected ? '0deg' : `${rotationAngle}deg` }
+                    ],
+                    zIndex: isSelected ? 100 : index,
+                  },
+                  isSelected && styles.cardSelected,
                   !playable && styles.cardDisabled
                 ]}
                 onPress={() => handleCardPress(card)}
@@ -267,7 +279,7 @@ export default function GameScreen() {
               </TouchableOpacity>
             );
           })}
-        </ScrollView>
+        </View>
       </View>
 
       <View style={styles.actionBar}>
@@ -547,6 +559,7 @@ const styles = StyleSheet.create({
   handContainer: {
     backgroundColor: Colors.surface,
     paddingVertical: 10,
+    paddingBottom: 20,
     borderTopWidth: 1,
     borderTopColor: Colors.surfaceLight,
   },
@@ -558,21 +571,28 @@ const styles = StyleSheet.create({
     marginLeft: 16,
     marginBottom: 6,
   },
-  handScroll: {
-    paddingHorizontal: 12,
-    gap: 6,
+  fanContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: CARD_WIDTH * 1.8,
+    marginTop: 10,
   },
-  card: {
+  fanCard: {
+    position: 'absolute',
     width: CARD_WIDTH,
     height: CARD_WIDTH * 1.3,
     borderRadius: 10,
     padding: 6,
     alignItems: 'center',
     justifyContent: 'center',
-    marginHorizontal: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 5,
   },
   cardSelected: {
-    transform: [{ translateY: -10 }],
     borderWidth: 3,
     borderColor: Colors.accent,
   },
