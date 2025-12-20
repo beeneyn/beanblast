@@ -8,9 +8,10 @@ export default function LobbyScreen() {
   const router = useRouter();
   const [joinCode, setJoinCode] = useState('');
   const [showJoinInput, setShowJoinInput] = useState(false);
+  const [playerCount, setPlayerCount] = useState(4);
 
   const handlePlayOffline = () => {
-    router.push('/game?mode=offline');
+    router.push(`/game?mode=offline&playerCount=${playerCount}`);
   };
 
   const handleCreateGame = () => {
@@ -44,6 +45,27 @@ export default function LobbyScreen() {
               <Text style={styles.cardDescription}>Practice against AI opponents</Text>
             </View>
           </TouchableOpacity>
+
+          <View style={styles.playerCountContainer}>
+            <Text style={styles.playerCountLabel}>Players:</Text>
+            <View style={styles.playerCountButtons}>
+              {[2, 3, 4, 5].map((count) => (
+                <TouchableOpacity
+                  key={count}
+                  style={[
+                    styles.playerCountButton,
+                    playerCount === count && styles.playerCountButtonActive
+                  ]}
+                  onPress={() => setPlayerCount(count)}
+                >
+                  <Text style={[
+                    styles.playerCountText,
+                    playerCount === count && styles.playerCountTextActive
+                  ]}>{count}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
 
           <TouchableOpacity
             style={[styles.card, styles.highlightCard]}
@@ -257,5 +279,44 @@ const styles = StyleSheet.create({
     color: Colors.text,
     fontSize: 14,
     fontWeight: '600',
+  },
+  playerCountContainer: {
+    backgroundColor: Colors.surface,
+    borderRadius: 12,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: Colors.surfaceLight,
+  },
+  playerCountLabel: {
+    color: Colors.text,
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  playerCountButtons: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  playerCountButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.surfaceLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  playerCountButtonActive: {
+    backgroundColor: Colors.accent,
+  },
+  playerCountText: {
+    color: Colors.text,
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  playerCountTextActive: {
+    color: Colors.background,
   },
 });
