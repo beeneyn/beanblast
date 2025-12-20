@@ -1,12 +1,36 @@
 import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 
 const getApiUrl = () => {
-  if (__DEV__) {
-    const devDomain = Constants.expoConfig?.extra?.apiUrl;
-    if (devDomain) return devDomain;
-    return 'http://127.0.0.1:3001';
+  // Check for configured API URL first
+  const configuredUrl = Constants.expoConfig?.extra?.apiUrl;
+  if (configuredUrl) return configuredUrl;
+  
+  // For web platform in Replit, construct the backend URL
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    const currentHost = window.location.hostname;
+    const protocol = window.location.protocol;
+    
+    console.log('[API] Current hostname:', currentHost);
+    
+    // If running on Replit dev domain, modify the hostname for port 3001
+    // Format: {uuid}-00-{region}.{cluster}.replit.dev (port 5000)
+    // For port 3001: {uuid}-3001-00-{region}.{cluster}.replit.dev
+    if (currentHost.includes('replit.dev') || currentHost.includes('repl.co')) {
+      // Replace -00- with -3001-00- to target port 3001
+      const newHost = currentHost.replace('-00-', '-3001-00-');
+      const url = `${protocol}//${newHost}`;
+      console.log('[API] Using Replit URL:', url);
+      return url;
+    }
+    
+    // Local development
+    console.log('[API] Using localhost:3001');
+    return 'http://localhost:3001';
   }
-  return Constants.expoConfig?.extra?.apiUrl || '';
+  
+  // For native apps, use localhost
+  return 'http://127.0.0.1:3001';
 };
 
 export const API_URL = getApiUrl();
